@@ -5,7 +5,7 @@ import { Columns, TimeChart } from "../components/charts.tsx";
 import { Frame, Note, Plot, Swatch, WarmingUp } from "../components/Frame.tsx";
 import { CorporateTable, EventBadge, Kpi } from "../components/shared.tsx";
 import { addressUrl, chartColor, clock, countdown, pct, price, shares, short, span, txUrl, usd } from "../format.ts";
-import { WINDOW_PHRASE, gapWords, normalReading, paceReading, quoteAt } from "../insights.ts";
+import { WINDOW_PHRASE, gapWords, normalReading, paceReading, quoteAt, quoteNote } from "../insights.ts";
 import { WindowBar } from "./Main.tsx";
 
 const QUOTE_SIZES = [1_000, 10_000, 50_000];
@@ -55,8 +55,10 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
   }
 
   const quote10 = quoteAt(signal, 10_000);
-  const costAnswer = quote10
-    ? `Buying $10K of ${detail.symbol} right now would cost about ${Math.abs(quote10.impactPct).toFixed(2)}% ${quote10.impactPct >= 0 ? "more" : "less"} than the stock price, through ${quote10.route}.`
+  const costAnswer = quote10 && quote10.impactPct !== null
+    ? `Buying $10K of ${detail.symbol} right now would cost about ${Math.abs(quote10.impactPct).toFixed(2)}% ${quote10.impactPct >= 0 ? "more" : "less"} than ${signal.slippageBaseline === "1k" ? "a $1K order" : "the stock price"}, through ${quote10.route}.${signal.slippageBaseline === "1k" ? " The stock price is over 5 minutes old." : ""}`
+    : quote10
+    ? `A $10K buy of ${detail.symbol} is quoted at ${price(quote10.price)} a share, through ${quote10.route}. There is no fresh stock price or $1K quote to compare it with.`
     : `No live quote for ${detail.symbol} in the last 3 minutes. Quotes cover the five busiest tickers and any close to an alert.`;
 
   let volumeAnswer = detail.trades > 0 ? `${usd(detail.volumeUsd)} of ${detail.symbol} traded ${when}, in ${detail.trades.toLocaleString("en-US")} ${detail.trades === 1 ? "trade" : "trades"}.` : `No ${detail.symbol} trades ${when}.`;
@@ -164,7 +166,7 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
         <Frame
           label="Cost by order size"
           answer={costAnswer}
-          how={<span>Live Jupiter Swap API quotes for a USDC buy, refreshed once a minute, against the stock price. Each figure includes the current gap and the extra cost of the order's size. A negative figure means the token is cheaper than the stock.</span>}
+          how={<span>Live Jupiter Swap API quotes for a USDC buy, refreshed once a minute, against the stock price. Each figure includes the current gap and the extra cost of the order's size. A negative figure means the token is cheaper than the stock. When the stock price is over 5 minutes old, sizes are compared with the $1K quote. With no $1K quote either, only the price is shown.</span>}
         >
           {signal.slippage ? (
             <div className="grid grid-cols-3 gap-3">
@@ -173,8 +175,8 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
                 return (
                   <div key={size} className="flex flex-col gap-1 border border-(--border) bg-(--background-elevated) p-3">
                     <span className="xs-num text-xs uppercase text-(--foreground-medium)">Buy ${size / 1000}K</span>
-                    <span className="xs-num text-2xl text-(--foreground)">{quote ? pct(quote.impactPct) : "No route"}</span>
-                    <span className="xs-num text-xs text-(--foreground-medium)">{quote ? `${price(quote.price)} a share` : ""}</span>
+                    <span className="xs-num text-2xl text-(--foreground)">{!quote ? "No route" : quote.impactPct !== null ? pct(quote.impactPct) : price(quote.price)}</span>
+                    <span className="xs-num text-xs text-(--foreground-medium)">{quote ? quoteNote(quote.impactPct, quote.price, signal.slippageBaseline) : ""}</span>
                   </div>
                 );
               })}

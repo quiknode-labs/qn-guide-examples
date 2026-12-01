@@ -292,11 +292,23 @@ export function classifyTransaction(
         if (change !== taker && change.delta > 0n !== taker.delta > 0n && ctx.poolOwners.size < 100_000) ctx.poolOwners.add(change.owner);
       }
     } else {
-      const outsiders = paired.filter((change) => !ctx.poolOwners.has(change.owner));
-      const pool = outsiders.length > 0 ? outsiders : paired;
-      taker = pool.reduce((smallest, change) =>
-        (held.get(`${change.owner}|${mintAddress}`) ?? 0n) < (held.get(`${smallest.owner}|${mintAddress}`) ?? 0n) ? change : smallest,
-      );
+      // A pool's payment leg always shows, because it holds both tokens in token accounts. When
+      // every paired owner moved the same way, the trader is the opposite side whose payment did
+      // not show, for example native SOL routed through a temporary account.
+      const poolSells = paired[0].delta < 0n;
+      const opposite = paired.every((change) => change.delta < 0n === poolSells)
+        ? changes.filter((change) => !paired.includes(change) && change.delta < 0n !== poolSells && !ctx.poolOwners.has(change.owner))
+        : [];
+      if (opposite.length > 0) {
+        const size = (change: { delta: bigint }) => (change.delta < 0n ? -change.delta : change.delta);
+        taker = opposite.reduce((largest, change) => (size(change) > size(largest) ? change : largest));
+      } else {
+        const outsiders = paired.filter((change) => !ctx.poolOwners.has(change.owner));
+        const pool = outsiders.length > 0 ? outsiders : paired;
+        taker = pool.reduce((smallest, change) =>
+          (held.get(`${change.owner}|${mintAddress}`) ?? 0n) < (held.get(`${smallest.owner}|${mintAddress}`) ?? 0n) ? change : smallest,
+        );
+      }
     }
     const buying = taker.delta > 0n;
     let traded = buying ? taker.delta : -taker.delta;

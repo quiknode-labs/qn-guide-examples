@@ -1,7 +1,7 @@
 // Plain-language readings of the live data: verdicts for table cells, and the short notes a
 // panel shows when it has no data yet or is still learning a baseline.
 import type { SignalRow, Snapshot, WindowKey } from "../../shared/types.ts";
-import { span } from "./format.ts";
+import { price, span } from "./format.ts";
 
 /** A gap inside this band counts as "priced in line with the stock". */
 export const FAIR_BAND_PCT = 0.5;
@@ -61,6 +61,12 @@ export function learningNote(signals: SignalRow[]): string | null {
 /** The quote for one size, if Jupiter found a route. */
 export function quoteAt(row: SignalRow, sizeUsd: number) {
   return row.slippage?.find((s) => s.usd === sizeUsd) ?? null;
+}
+
+/** The small line under a quote figure. Names the baseline when it is not the stock price. */
+export function quoteNote(impactPct: number | null, sharePrice: number, baseline: SignalRow["slippageBaseline"]): string {
+  if (impactPct === null) return "a share, no comparison";
+  return baseline === "1k" ? `vs $1K, ${price(sharePrice)} a share` : `${price(sharePrice)} a share`;
 }
 
 /** Volume spikes need 30 minutes of trading history. Until then, say how long is left. */

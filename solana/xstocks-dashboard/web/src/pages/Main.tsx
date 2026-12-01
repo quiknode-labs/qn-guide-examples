@@ -8,7 +8,7 @@ import { CorporateTable, GapBar, Insight, OpportunityRow, Premium, ReadingLabel 
 import { EVENT_META, chartColor, clock, pct, price, signedUsd, span, usd } from "../format.ts";
 import {
   WINDOW_PHRASE, emptyFlowsNote, emptyMintNote, normalReading, opportunityNote, paceLearningNote, paceReading,
-  learningNote, quoteAt,
+  learningNote, quoteAt, quoteNote,
 } from "../insights.ts";
 
 export const WINDOWS: WindowKey[] = ["15m", "1h", "all"];
@@ -127,8 +127,8 @@ function CostTable({ rows }: { rows: SignalRow[] }) {
                   <Table.Cell key={size} align="right">
                     {quote ? (
                       <span className="flex flex-col items-end">
-                        <span className="xs-num text-sm">{pct(quote.impactPct)}</span>
-                        <span className="xs-num text-xs whitespace-nowrap text-(--foreground-light)">{price(quote.price)} a share</span>
+                        <span className="xs-num text-sm">{quote.impactPct !== null ? pct(quote.impactPct) : price(quote.price)}</span>
+                        <span className="xs-num text-xs whitespace-nowrap text-(--foreground-light)">{quoteNote(quote.impactPct, quote.price, row.slippageBaseline)}</span>
                       </span>
                     ) : (
                       <span className="text-sm text-(--foreground-light)">No route</span>
@@ -379,7 +379,7 @@ export function Main({ snapshot, controls, setControls }: {
             <>
               <span>Once a minute the app asks Jupiter's Swap API for a USDC buy of $1K, $10K, and $50K on the five busiest tickers, and takes the best route.</span>
               <span>Each figure is the quoted price per share against the stock price. It includes both the current gap and the extra cost of the order's size. A negative figure means the token is cheaper than the stock.</span>
-              <span>When the stock price is over 5 minutes old, sizes are compared with the $1K quote.</span>
+              <span>When the stock price is over 5 minutes old, sizes are compared with the $1K quote. With no $1K quote either, only the price is shown.</span>
             </>
           }
         >

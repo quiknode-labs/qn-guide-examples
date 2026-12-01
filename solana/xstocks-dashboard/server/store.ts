@@ -3,7 +3,7 @@ import { isMarketOpen, marketSessions } from "./market.ts";
 import { type MintState, multiplierAt, rawToShares } from "./registry.ts";
 import type { Classified } from "./classify.ts";
 import type {
-  CorporateAction, DecodedEvent, EventType, Gap, Marker, Opportunity, SignalRow, Slippage, Snapshot, SnapshotParams,
+  CorporateAction, DecodedEvent, EventType, Gap, Marker, Opportunity, SignalRow, Slippage, SlippageBaseline, Snapshot, SnapshotParams,
   StartupStep, Status, TickerDetail,
 } from "../shared/types.ts";
 
@@ -362,7 +362,7 @@ export class Store {
           // The hold and the listing survive the pause only while a live $10K quote still lands
           // below the stock price. An expired or reversed quote drops them.
           const q10 = this.quoteNow(mint, now)?.sizes.find((size) => size.usd === 10_000) ?? null;
-          if (!q10 || q10.impactPct >= 0) continue;
+          if (q10?.impactPct == null || q10.impactPct >= 0) continue;
           if (this.flagSince.has(mint)) holding.add(mint);
           const shown = this.opportunities.find((o) => o.mint === mint);
           if (shown) listed.push({ ...shown, cost10k: q10.impactPct, route: q10.route });
@@ -375,7 +375,7 @@ export class Store {
         if (!below) continue;
         // Unusual enough to be worth quoting, so the cost check has data on the next pass.
         nearMisses.push({ mint, z });
-        if (!q10 || q10.impactPct >= 0) continue;
+        if (q10?.impactPct == null || q10.impactPct >= 0) continue;
         const cost10k = q10.impactPct;
 
         const key = mint;
@@ -396,15 +396,19 @@ export class Store {
   /**
    * The latest quote with each size's cost measured against the current stock price. The quote
    * can be minutes old and the stock may have moved since, so the cost stored with it can be out
-   * of date. With a stale stock price, sizes are compared with the $1K quote, as in the poller.
+   * of date. With a stale stock price, sizes are compared with the $1K quote. With neither, there
+   * is no percentage, only the quoted price.
    */
-  private quoteNow(mint: string, now: number) {
+  private quoteNow(mint: string, now: number): { t: number; baseline: SlippageBaseline; sizes: Slippage[] } | null {
     const quote = this.quotes.get(mint);
     // Tickers that leave the busiest five stop being quoted. Don't show their last quote as current.
     if (!quote || quote.sizes.length === 0 || now - quote.t >= FLAG_QUOTE_MS) return null;
     const ref = this.refs.get(mint);
-    const base = ref && now - ref.updatedAt < REF_STALE_MS ? ref.price : quote.sizes[0].price;
-    return { t: quote.t, sizes: quote.sizes.map((size) => ({ ...size, impactPct: (size.price / base - 1) * 100 })) };
+    const fresh = ref && now - ref.updatedAt < REF_STALE_MS ? ref.price : null;
+    const k1 = quote.sizes.find((size) => size.usd === 1_000)?.price ?? null;
+    const base = fresh ?? k1;
+    const baseline: SlippageBaseline = fresh !== null ? "stock" : k1 !== null ? "1k" : null;
+    return { t: quote.t, baseline, sizes: quote.sizes.map((size) => ({ ...size, impactPct: base !== null ? (size.price / base - 1) * 100 : null })) };
   }
 
   private signal(mint: string, now: number): SignalRow {
@@ -422,8 +426,9 @@ export class Store {
       const from = Math.max(this.startedAt, now - DAY_MS);
       for (let i = this.events.length - 1; i >= 0; i--) {
         const event = this.events[i];
-        if (event.t < from) break;
-        if (event.mint !== mint || !TRADE.has(event.type) || event.usd === null) continue;
+        // Events arrive in slot order, not time order, so scan a minute past the cutoff.
+        if (event.t < from - 60_000) break;
+        if (event.t < from || event.mint !== mint || !TRADE.has(event.type) || event.usd === null) continue;
         if (event.t >= now - 5 * 60_000) recent += event.usd;
         else earlier += event.usd;
       }
@@ -450,6 +455,7 @@ export class Store {
       closeMedianSec: median(rt.closeDurations),
       closeEpisodes: rt.closeDurations.length,
       slippage: quote?.sizes ?? null,
+      slippageBaseline: quote?.baseline ?? null,
       slippageAgeSec: quote ? Math.round((now - quote.t) / 1000) : null,
     };
   }
@@ -504,9 +510,9 @@ export class Store {
     let chartSymbols = params.chart.filter((symbol) => this.bySymbol.has(symbol)).slice(0, 12);
     if (chartSymbols.length === 0) {
       const all = new Map<string, number>();
-      for (let i = this.events.length - 1; i >= 0 && this.events[i].t >= from; i--) {
+      for (let i = this.events.length - 1; i >= 0 && this.events[i].t >= from - 60_000; i--) {
         const event = this.events[i];
-        if (TRADE.has(event.type)) all.set(event.symbol, (all.get(event.symbol) ?? 0) + (event.usd ?? 0));
+        if (event.t >= from && TRADE.has(event.type)) all.set(event.symbol, (all.get(event.symbol) ?? 0) + (event.usd ?? 0));
       }
       chartSymbols = [...all.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([symbol]) => symbol);
     }
@@ -560,7 +566,7 @@ export class Store {
     const totals = new Map<string, number>();
     for (let i = this.events.length - 1; i >= 0 && this.events[i].t >= from - 60_000; i--) {
       const event = this.events[i];
-      if (TRADE.has(event.type)) totals.set(event.mint, (totals.get(event.mint) ?? 0) + (event.usd ?? 0));
+      if (event.t >= from && TRADE.has(event.type)) totals.set(event.mint, (totals.get(event.mint) ?? 0) + (event.usd ?? 0));
     }
     return [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([mint]) => mint);
   }

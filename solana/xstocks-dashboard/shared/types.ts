@@ -86,7 +86,10 @@ export interface Opportunity {
   route: string;
 }
 
-export interface Slippage { usd: number; price: number; impactPct: number; route: string }
+/** impactPct is null when there is nothing to compare with: no fresh stock price and no $1K quote. */
+export interface Slippage { usd: number; price: number; impactPct: number | null; route: string }
+/** What a quote's impactPct is measured against. "1k" is the $1K quote, used when the stock price is stale. */
+export type SlippageBaseline = "stock" | "1k" | null;
 
 export interface SignalRow {
   symbol: string;
@@ -105,6 +108,7 @@ export interface SignalRow {
   closeMedianSec: number | null;
   closeEpisodes: number;
   slippage: Slippage[] | null;
+  slippageBaseline: SlippageBaseline;
   slippageAgeSec: number | null;
 }
 

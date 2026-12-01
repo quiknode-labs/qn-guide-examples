@@ -1,10 +1,9 @@
-import { config, PRICE_POLL_MS, QUOTE_POLL_MS, REF_STALE_MS, WSOL } from "./config.ts";
+import { config, PRICE_POLL_MS, QUOTE_POLL_MS, WSOL } from "./config.ts";
 import type { Store } from "./store.ts";
 import type { Slippage } from "../shared/types.ts";
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-/** Keyed requests go to api.jup.ag. Without a key, the free lite-api host has the same paths. */
-const JUP_BASE = config.jupApiKey ? "https://api.jup.ag" : "https://lite-api.jup.ag";
+const JUP_BASE = "https://api.jup.ag";
 const PRICE_URL = `${JUP_BASE}/price/v3`;
 const QUOTE_URL = `${JUP_BASE}/swap/v1/quote`;
 export const LABELS_URL = `${JUP_BASE}/swap/v1/program-id-to-label`;
@@ -18,8 +17,7 @@ interface PriceEntry {
 }
 
 export async function getJson<T>(url: string): Promise<T> {
-  const headers: Record<string, string> = config.jupApiKey ? { "x-api-key": config.jupApiKey } : {};
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+  const response = await fetch(url, { headers: { "x-api-key": config.jupApiKey }, signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()) as T;
 }
@@ -29,7 +27,7 @@ export async function getJson<T>(url: string): Promise<T> {
  * The Price API takes up to 50 mints per request and does not use Quicknode credits.
  */
 export function startPricePolling(store: Store) {
-  console.log(`[prices] Jupiter ${config.jupApiKey ? "api.jup.ag with an API key" : "lite-api.jup.ag without a key"}, polling every ${PRICE_POLL_MS / 1000}s`);
+  console.log(`[prices] Jupiter Price API, polling every ${PRICE_POLL_MS / 1000}s`);
   let failures = 0;
   const poll = async () => {
     const seeds = SEED_SYMBOLS.map((symbol) => store.symbolToMint(symbol)).filter((mint): mint is string => Boolean(mint));
@@ -80,19 +78,14 @@ export function startQuotePolling(store: Store) {
           // outAmount is raw. Apply the Scaled UI multiplier to get shares.
           const shares = (Number(quote.outAmount) / 10 ** state.decimals) * multiplierNow(state);
           const price = usd / shares;
-          sizes.push({ usd, price, impactPct: 0, route: [...new Set(quote.routePlan.map((leg) => leg.swapInfo.label))].join(" + ") });
+          // The store measures each size against the stock price when it reads the quote.
+          sizes.push({ usd, price, impactPct: null, route: [...new Set(quote.routePlan.map((leg) => leg.swapInfo.label))].join(" + ") });
         } catch {
           // No route at this size. Leave it out.
         }
         await new Promise((r) => setTimeout(r, 400));
       }
-      if (sizes.length > 0) {
-        // Cost of each size: its price against the reference when fresh, else against the $1K price.
-        const ref = store.refs.get(mint);
-        const base = ref && Date.now() - ref.updatedAt < REF_STALE_MS ? ref.price : sizes[0].price;
-        for (const size of sizes) size.impactPct = (size.price / base - 1) * 100;
-        store.quotes.set(mint, { t: Date.now(), sizes });
-      }
+      if (sizes.length > 0) store.quotes.set(mint, { t: Date.now(), sizes });
     }
     setTimeout(poll, QUOTE_POLL_MS);
   };

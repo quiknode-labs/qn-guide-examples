@@ -10,8 +10,8 @@ export const config = {
   grpcToken: required("QN_GRPC_TOKEN"),
   rpcUrl: required("QN_RPC_URL"),
   port: Number(process.env.PORT ?? 8787),
-  /** Optional. A key from portal.jup.ag moves Jupiter calls to api.jup.ag with higher rate limits. */
-  jupApiKey: process.env.JUP_API_KEY || undefined,
+  /** A free key from portal.jup.ag. The Free tier allows 60 requests a minute across Price and Swap. */
+  jupApiKey: required("JUP_API_KEY"),
 };
 
 /** Backed's xStocks issuer. Mint authority of every xStocks mint on Solana. */
@@ -33,10 +33,10 @@ export const SAMPLE_SECONDS = 15;
 export const MAX_SAMPLES = (24 * 60 * 60) / SAMPLE_SECONDS;
 export const REGISTRY_REFRESH_MS = 10 * 60 * 1000;
 /**
- * Jupiter's stockData updates about once a minute, so polling faster only buys earlier pickup
- * of each update. Without a key, poll gently to stay well under the keyless rate limit.
+ * Jupiter's stockData updates about once a minute, so polling faster does not make it fresher.
+ * Every 30s keeps prices plus quotes near 38 requests a minute, under the Free tier's 60.
  */
-export const PRICE_POLL_MS = config.jupApiKey ? 10_000 : 30_000;
+export const PRICE_POLL_MS = 30_000;
 export const QUOTE_POLL_MS = 60_000;
 /**
  * While the US market is open, a reference older than this may trail the stock, so the premium

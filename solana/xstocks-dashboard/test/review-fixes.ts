@@ -134,6 +134,43 @@ scenario("5", () => {
   console.log("ok 5: quotes over 3 minutes old are no longer shown");
 });
 
+// 5b. Quote percentages name their baseline. A stale stock price with no $1K route has none.
+scenario("5b", () => {
+  const { store, s } = setup(100, 99, OPEN);
+  const at = OPEN + 60_000;
+  const sizes = (list: [number, number][]) => ({ t: OPEN, sizes: list.map(([usd, price]) => ({ usd, price, impactPct: null, route: "Raydium CP" })) });
+  store.quotes.set(MINT, sizes([[10_000, 101]]));
+  let row = s.signal(MINT, at);
+  assert.equal(row.slippageBaseline, "stock", "a fresh stock price is the baseline");
+  assert.ok(Math.abs(row.slippage[0].impactPct - 1) < 1e-9, `expected +1%, got ${row.slippage[0].impactPct}`);
+  store.refs.set(MINT, { price: 100, updatedAt: OPEN - 10 * 60_000 }); // stale
+  row = s.signal(MINT, at);
+  assert.equal(row.slippageBaseline, null, "no fresh stock price and no $1K quote means no baseline");
+  assert.equal(row.slippage[0].impactPct, null, "a $10K quote must not be compared with itself");
+  store.quotes.set(MINT, sizes([[1_000, 100], [10_000, 101]]));
+  row = s.signal(MINT, at);
+  assert.equal(row.slippageBaseline, "1k", "with a stale stock price, the $1K quote is the baseline");
+  assert.ok(Math.abs(row.slippage[1].impactPct - 1) < 1e-9, `expected +1% against $1K, got ${row.slippage[1].impactPct}`);
+  console.log("ok 5b: quote baselines are stock, $1K, or none");
+});
+
+// 5c. A trade just outside the window must not rank a ticker. Events can arrive out of time order.
+scenario("5c", () => {
+  const OTHER_EARLY = "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB";
+  const store = new Store();
+  store.setMints(new Map([[MINT, state], [OTHER_EARLY, { ...state, address: OTHER_EARLY, symbol: "TSLAx" } as MintState]]));
+  const s = store as any;
+  const now = OPEN;
+  const trade = (mint: string, t: number) => ({ mint, symbol: mint === MINT ? "NVDAx" : "TSLAx", t, type: "buy", usd: 1_000 });
+  // An old NVDAx trade arrives after a newer TSLAx one, as with a replay.
+  s.events.push(trade(OTHER_EARLY, now - 14 * 60_000), trade(MINT, now - 15.5 * 60_000));
+  assert.deepEqual(store.topMintsByVolume(now - 15 * 60_000, 10), [OTHER_EARLY], "a 15m30s-old trade is outside the 15m window");
+  // An in-window trade stored behind an older one is still counted.
+  s.events.push(trade(MINT, now - 14.9 * 60_000), trade(OTHER_EARLY, now - 15.2 * 60_000));
+  assert.deepEqual(store.topMintsByVolume(now - 15 * 60_000, 10).sort(), [MINT, OTHER_EARLY].sort(), "an out-of-order trade inside the window counts");
+  console.log("ok 5c: ticker ranking uses the window's exact cutoff");
+});
+
 // 6. One-sided liquidity: xStock only in, a position NFT or LP token minted out. No cash moves.
 scenario("6", () => {
   const user = "User1111111111111111111111111111111111111111";
@@ -179,14 +216,22 @@ scenario("7", () => {
       err: undefined, fee: 5000, preBalances: [1e9], postBalances: [1e9 - 5000],
       innerInstructions: [], loadedWritableAddresses: [], loadedReadonlyAddresses: [],
       preTokenBalances: [bal(10, MINT, vault, 0n), bal(12, MINT, pool, 10n ** 10n), bal(13, WSOL, pool, 10n ** 12n)],
-      postTokenBalances: [bal(10, MINT, vault, 10_000_000n), bal(12, MINT, pool, 10n ** 10n - 10_000_000n), bal(13, WSOL, pool, 10n ** 12n + 666_666_667n)],
+      postTokenBalances: [bal(10, MINT, vault, 10_000_000n), bal(12, MINT, pool, 10n ** 10n - 10_000_000n), bal(13, WSOL, pool, 10n ** 12n + 66_666_667n)],
     },
   };
   const ctx = { mints: new Map([[MINT, state]]), solPrice: 150, refPrice: () => 100, poolOwners: new Set<string>() };
   const events = classifyTransaction(info, keys, 1, OPEN, ctx);
-  // Which side bought is a best guess here (Guide note 9). What matters is that it stays a trade.
-  assert.ok(events[0].type === "buy" || events[0].type === "sell", `expected a trade, got ${events[0].type}`);
-  console.log(`ok 7: native SOL swap through a router stays a trade (${events[0].type}, $${events[0].usd?.toFixed(0)})`);
+  // 0.1 NVDAx for 0.0667 SOL at $150 is $10, so $100 a share.
+  assert.equal(events[0].type, "buy", `expected buy, got ${events[0].type}`);
+  assert.equal(events[0].wallet, vault, `expected the vault as trader, got ${events[0].wallet}`);
+  assert.ok(events[0].price !== null && Math.abs(events[0].price - 100) < 0.01, `expected a $100 price, got ${events[0].price}`);
+  // Mirror: the vault sells NVDAx into the pool and the pool pays out WSOL.
+  info.meta.preTokenBalances = [bal(10, MINT, vault, 10_000_000n), bal(12, MINT, pool, 10n ** 10n), bal(13, WSOL, pool, 10n ** 12n)];
+  info.meta.postTokenBalances = [bal(10, MINT, vault, 0n), bal(12, MINT, pool, 10n ** 10n + 10_000_000n), bal(13, WSOL, pool, 10n ** 12n - 66_666_667n)];
+  const sold = classifyTransaction(info, keys, 1, OPEN, ctx);
+  assert.equal(sold[0].type, "sell", `expected sell, got ${sold[0].type}`);
+  assert.equal(sold[0].wallet, vault, `expected the vault as trader, got ${sold[0].wallet}`);
+  console.log(`ok 7: native SOL swap through a router is a ${events[0].type} and a ${sold[0].type} by the vault ($${events[0].usd?.toFixed(0)})`);
 });
 
 // Shared fixture helpers for the scenarios below.
