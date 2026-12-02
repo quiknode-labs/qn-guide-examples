@@ -1,0 +1,13 @@
+{
+  "name": "allswap-address-validator",
+  "version": "1.0.0",
+  "description": "Pre-flight multi-chain address, checksum, and destination memo/tag validation paired with Quicknode JSON-RPC verification across 46+ networks.",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "npx tsx src/index.ts"
+  },
+  "dependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
