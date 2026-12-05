@@ -18,7 +18,7 @@ export default function TextCard({ content, cardType, editing, onChange }: TextC
           onChange={(e) => onChange?.(e.target.value)}
           className={`w-full h-full bg-transparent resize-none outline-none font-mono ${
             cardType === "heading"
-              ? "text-xl font-bold"
+              ? "text-[22px]"
               : "text-sm"
           }`}
           placeholder={cardType === "heading" ? "Heading..." : "Write markdown..."}
@@ -30,7 +30,7 @@ export default function TextCard({ content, cardType, editing, onChange }: TextC
   if (cardType === "heading") {
     return (
       <div className="h-full flex items-center px-5 py-3">
-        <h2 className="text-2xl font-bold tracking-display leading-tight">{content}</h2>
+        <h2 className="text-[22px] leading-tight">{content}</h2>
       </div>
     );
   }

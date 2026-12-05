@@ -2,197 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-}
+/* qn-kit/index.css is imported in layout.tsx, before this file (the kit README's Next.js setup).
+   Colours, type and radius come from qn-kit; buys use --qn-up and sells --qn-down. */
 
-html, body {
-  height: 100%;
+/* Toolbar: view tabs on the left, the time window on the right. */
+.hl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--qn-border);
 }
-
-body {
-  @apply bg-qn-grey-50 text-qn-grey-950 antialiased;
-  font-feature-settings: "ss01" on, "ss02" on;
-  letter-spacing: -0.02em;
-}
-
-/* Quicknode Dots Pattern Background */
-.qn-dots-bg {
-  background-color: #FAFAFA;
-  background-image: radial-gradient(circle, #D4D4D4 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-/* Alternative: Larger dots with more spacing */
-.qn-dots-bg-lg {
-  background-color: #FAFAFA;
-  background-image: radial-gradient(circle, #CCCCCC 1.5px, transparent 1.5px);
-  background-size: 32px 32px;
-}
-
-/* Quicknode Card Styles */
-.qn-card {
-  background: #FFFFFF;
-  border: 1px solid #E8E8E8;
-  border-radius: 16px;
-}
-
-.qn-card-elevated {
-  background: #FFFFFF;
-  border: 1px solid #E8E8E8;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-/* Quicknode Button Styles */
-.qn-btn {
-  display: inline-flex;
+.hl-toolbar .qn-tabs--line .qn-tabs__list { border-bottom: 0; }
+.hl-toolbar__window {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 20px;
-  font-weight: 500;
-  font-size: 14px;
-  border-radius: 9999px;
-  transition: all 0.15s ease;
+  gap: 10px;
+  padding-bottom: 8px;
 }
 
-.qn-btn-primary {
-  background: #000000;
-  color: #FFFFFF;
-  border: 1px solid #000000;
-}
-
-.qn-btn-primary:hover {
-  background: #292929;
-}
-
-.qn-btn-secondary {
-  background: #FFFFFF;
-  color: #000000;
-  border: 1px solid #DBDBDB;
-}
-
-.qn-btn-secondary:hover {
-  background: #F5F5F5;
-  border-color: #CCCCCC;
-}
-
-.qn-btn-ghost {
-  background: transparent;
-  color: #6B605F;
-  border: 1px solid transparent;
-}
-
-.qn-btn-ghost:hover {
-  background: #F5F5F5;
-}
-
-/* Tab Styles - Lime Green Active */
-.qn-tab {
-  padding: 8px 16px;
-  font-weight: 500;
-  font-size: 14px;
-  border-radius: 9999px;
-  color: #6B605F;
-  transition: all 0.15s ease;
-  border: 1px solid transparent;
-}
-
-.qn-tab:hover {
-  color: #000000;
-  background: #F5F5F5;
-}
-
-.qn-tab-active {
-  background: #3EE148;
-  color: #000000;
-  border: 1px solid #3EE148;
-}
-
-.qn-tab-active:hover {
-  background: #2AC533;
-}
-
-/* Chip/Pill Styles */
-.qn-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 9999px;
-  border: 1px solid #E8E8E8;
-  background: #FFFFFF;
-  color: #6B605F;
-  transition: all 0.15s ease;
-}
-
-.qn-chip:hover {
-  border-color: #CCCCCC;
-}
-
-.qn-chip-active {
-  background: rgba(62, 225, 72, 0.1);
-  border-color: #3EE148;
-  color: #000000;
-}
-
-/* Input Styles */
-.qn-input {
-  padding: 10px 16px;
-  font-size: 14px;
-  border-radius: 12px;
-  border: 1px solid #E8E8E8;
-  background: #FFFFFF;
-  color: #000000;
-  outline: none;
-  transition: all 0.15s ease;
-}
-
-.qn-input:focus {
-  border-color: #3EE148;
-  box-shadow: 0 0 0 3px rgba(62, 225, 72, 0.1);
-}
-
-.qn-input::placeholder {
-  color: #9B9B9B;
-}
-
-/* Trade Side Colors */
-.qn-buy {
-  color: #3EE148;
-}
-
-.qn-sell {
-  color: #7646E7;
-}
-
-.qn-buy-bg {
-  background: rgba(62, 225, 72, 0.1);
-  color: #1A7A1F;
-}
-
-.qn-sell-bg {
-  background: rgba(118, 70, 231, 0.1);
-  color: #5A39B7;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #DBDBDB;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #BDBDBD;
-}
+/* Sparklines are inline SVG: stroke and fill take the up/down tokens. */
+.hl-spark { overflow: visible; flex: 0 0 auto; }

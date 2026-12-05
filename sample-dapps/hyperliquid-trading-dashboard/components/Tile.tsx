@@ -1,5 +1,6 @@
 import clsx from "clsx";
 
+// An edge-to-edge kit card: a title bar (qn-card__bar) over a flush body, so tables run to the edges.
 export default function Tile(props: {
   title: string;
   subtitle?: string;
@@ -8,15 +9,15 @@ export default function Tile(props: {
   className?: string;
 }) {
   return (
-    <section className={clsx("qn-card p-5", props.className)}>
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <h3 className="text-base font-semibold text-qn-grey-900">{props.title}</h3>
+    <section className={clsx("qn-card qn-card--app qn-card--flush", props.className)}>
+      <div className="qn-card__bar !py-2.5">
+        <div className="min-w-0">
+          <h3 className="qn-card__title">{props.title}</h3>
           {props.subtitle && (
-            <p className="text-xs text-qn-grey-500 mt-0.5">{props.subtitle}</p>
+            <p className="text-[13px] text-muted-foreground">{props.subtitle}</p>
           )}
         </div>
-        {props.right}
+        {props.right && <div className="ml-auto flex items-center gap-3">{props.right}</div>}
       </div>
       {props.children}
     </section>

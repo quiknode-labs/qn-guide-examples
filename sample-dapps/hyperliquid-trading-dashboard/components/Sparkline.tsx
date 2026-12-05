@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 
+// Colours are CSS values, so callers pass tokens: "var(--qn-up)", "var(--qn-down)".
 interface SparklineProps {
   data: number[];
   width?: number;
@@ -15,7 +16,7 @@ export default function Sparkline({
   data,
   width = 80,
   height = 24,
-  color = "#3EE148",
+  color = "var(--qn-up)",
   fillColor,
   strokeWidth = 1.5
 }: SparklineProps) {
@@ -74,7 +75,7 @@ export default function Sparkline({
   if (!data || data.length < 2) {
     return (
       <div 
-        className="flex items-center justify-center text-qn-grey-400 text-xs"
+        className="flex items-center justify-center text-muted-foreground text-xs"
         style={{ width, height }}
       >
         —
@@ -83,18 +84,18 @@ export default function Sparkline({
   }
 
   return (
-    <svg width={width} height={height} className="overflow-visible">
+    <svg width={width} height={height} className="hl-spark" aria-hidden="true">
       {fillColor && (
         <path
           d={areaPath}
-          fill={fillColor}
+          style={{ fill: fillColor }}
           opacity={0.15}
         />
       )}
       <path
         d={path}
         fill="none"
-        stroke={color}
+        style={{ stroke: color }}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"

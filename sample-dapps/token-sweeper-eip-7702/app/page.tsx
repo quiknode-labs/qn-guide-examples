@@ -5,22 +5,27 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { Wallet, Sparkles, ArrowRight, CheckCircle2 } from "lucide-react"
+import { Sparkles, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react"
 import WalletConnection from "@/components/wallet-connection"
 import TokenPortfolio from "@/components/token-portfolio"
 import SwapConfiguration from "@/components/swap-configuration"
 import SocialCard from "@/components/social-card"
 import EIP7702Info from "@/components/eip-7702-info"
-import Footer from "@/components/footer"
+import { QnAlert } from "@/qn-kit/react"
 import { useAccount, useChainId, useCapabilities, useAccountEffect } from "wagmi"
 import { Address, Hash } from "viem"
 import { useTokenBalances } from "@/hooks/use-token-balances"
 import { useOutcomeTokens } from "@/hooks/use-outcome-tokens"
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { validateEnvironment, logEnvironmentStatus } from "@/lib/env-validation"
+import { logEnvironmentStatus } from "@/lib/env-validation"
 import { getChainName } from "@/lib/config"
 import type { SupportedChainId, SwapResult } from "@/types"
 import { APP_CONFIG } from "@/types"
+
+const STEPS = [
+  { title: "Connect wallet", description: "Connect your wallet to view your token portfolio on Base or Optimism." },
+  { title: "Select tokens", description: "Choose which dust tokens you want to consolidate, and the token to receive." },
+  { title: "One-click sweep", description: "Execute all swaps in a single transaction." },
+]
 
 export default function TokenSweeperApp() {
   const { address, status } = useAccount()
@@ -33,7 +38,6 @@ export default function TokenSweeperApp() {
   const [outcomeToken, setOutcomeToken] = useState("")
   const [swapStep, setSwapStep] = useState<"select" | "configure" | "execute" | "success">("select")
   const [swapResult, setSwapResult] = useState<SwapResult | null>(null)
-  const [envStatus, setEnvStatus] = useState<ReturnType<typeof validateEnvironment> | null>(null)
 
   // Check if atomic batch is supported
   const atomicSupported =
@@ -42,8 +46,8 @@ export default function TokenSweeperApp() {
 
   // Validate environment on mount
   useEffect(() => {
+    // Missing variables are shown by the setup notice in app/layout.tsx (QnConfigNotice).
     const result = logEnvironmentStatus()
-    setEnvStatus(result)
     
     // Show user-friendly warnings for missing configuration
     if (!result.isValid) {
@@ -131,245 +135,154 @@ export default function TokenSweeperApp() {
 
   if (status !== 'connected') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="mb-8">
-              <div className="inline-flex items-center gap-2 bg-white rounded-full px-6 py-3 shadow-lg mb-6">
-                <Sparkles className="w-6 h-6 text-blue-600" />
-                <span className="font-bold text-xl text-gray-900">
-                  Token Sweeper
-                </span>
-              </div>
+      <div className="grid gap-10">
+        <WalletConnection />
+
+        <section className="qn-section" aria-labelledby="how-it-works">
+          <div className="qn-section__head">
+            <div>
+              <h2 id="how-it-works" className="qn-section__title">How it works</h2>
+              <p className="qn-section__desc">Pick the dust, pick the token you want, sign once.</p>
             </div>
-
-            <h1 className="text-5xl font-bold text-gray-900 mb-6">
-              Clean Up Your Wallet Dust
-            </h1>
-
-            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              Swap multiple small token balances into one preferred token with a
-              single transaction. Powered by EIP-7702 for the ultimate user
-              experience.
-            </p>
-
-            <div className="grid md:grid-cols-3 gap-6 mb-12">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Wallet className="w-5 h-5 text-blue-600" />
-                    Connect Wallet
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    Connect your wallet to view your token portfolio
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
-                    Select Tokens
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    Choose which dust tokens you want to consolidate
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-purple-600" />
-                    One-Click Sweep
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    Execute all swaps in a single transaction
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <WalletConnection />
-
-            <div className="mt-12 mb-12">
-              <EIP7702Info />
-            </div>
-
           </div>
-        </div>
-        <Footer />
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="qn-card qn-card--app">
+                <span className="qn-label qn-label--muted">Step {i + 1}</span>
+                <p className="mt-3 text-base">{step.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <EIP7702Info />
       </div>
     );
   }
 
   if (swapStep === "success" && swapResult) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="mb-8">
-              <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">Wallet Dust Cleared!</h1>
-              <p className="text-lg text-gray-600">Your tokens have been successfully consolidated</p>
-            </div>
-
-            <SocialCard result={swapResult} />
-
-            <div className="mt-8 flex gap-4 justify-center">
-              <Button onClick={handleNewSweep} size="lg">
-                <Sparkles className="w-4 h-4 mr-2" />
-                New Sweep
-              </Button>
-            </div>
-          </div>
+      <div className="mx-auto grid w-full max-w-2xl gap-6">
+        <div className="text-center">
+          <CheckCircle2 className="mx-auto mb-4 h-10 w-10 text-up" strokeWidth={1.5} />
+          <h2 className="qn-section__title">Wallet dust cleared</h2>
+          <p className="qn-section__desc">Your tokens have been consolidated.</p>
         </div>
-        <Footer />
+
+        <SocialCard result={swapResult} />
+
+        <div className="flex justify-center">
+          <Button onClick={handleNewSweep} variant="secondary">
+            <Sparkles />
+            New sweep
+          </Button>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-blue-600" />
-              <span className="font-bold text-xl">Token Sweeper</span>
-            </div>
+    <div className="grid gap-8">
+      {!atomicSupported && (
+        <QnAlert
+          tone="warning"
+          title="Individual transactions mode"
+          action={
+            <Button size="sm" variant="secondary">
+              Learn more about EIP-7702
+            </Button>
+          }
+        >
+          Your wallet doesn&apos;t support batch transactions yet. You can still sweep your tokens by signing each swap individually, or upgrade to a smart account for one-click batch transactions.
+        </QnAlert>
+      )}
 
-            <div className="flex items-center gap-4">
-              {envStatus && !envStatus.isValid && (
-                <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
-                  Dev Mode
-                </Badge>
-              )}
-              <ConnectButton />
-            </div>
+      {swapStep === "select" && (
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            <TokenPortfolio
+              tokens={tokens}
+              loading={loading}
+              selectedTokens={selectedTokens}
+              onTokenSelect={handleTokenSelection}
+              onSelectAll={handleSelectAll}
+              onDeselectAll={handleDeselectAll}
+              apiStatus={apiStatus}
+              chainId={chainId as SupportedChainId}
+            />
           </div>
-        </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-8">
-        {!atomicSupported && (
-          <div className="mb-8">
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <div className="bg-amber-100 rounded-full p-2">
-                  <Sparkles className="w-5 h-5 text-amber-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-amber-800 mb-1">Individual Transactions Mode</h3>
-                  <p className="text-amber-700 text-sm mb-3">
-                    Your wallet doesn&apos;t support batch transactions yet. You can still sweep your tokens by signing each swap individually, or upgrade to a smart account for one-click batch transactions.
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-amber-300 text-amber-700 hover:bg-amber-100 bg-transparent"
-                  >
-                    Learn More About EIP-7702
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {swapStep === "select" && (
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-              <TokenPortfolio
-                tokens={tokens}
-                loading={loading}
-                selectedTokens={selectedTokens}
-                onTokenSelect={handleTokenSelection}
-                onSelectAll={handleSelectAll}
-                onDeselectAll={handleDeselectAll}
-                apiStatus={apiStatus}
-                chainId={chainId as SupportedChainId}
-              />
-            </div>
-
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Sweep Summary</CardTitle>
-                  <CardDescription>Selected {selectedTokens.length} tokens to sweep</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Receive Token</label>
-                      <select
-                        value={outcomeToken}
-                        onChange={(e) => setOutcomeToken(e.target.value)}
-                        className="w-full p-2 border rounded-md"
-                        disabled={outcomeTokensLoading}
-                      >
-                        <option value="">{outcomeTokensLoading ? "Loading tokens..." : "Select token..."}</option>
-                        {outcomeTokens.map((token) => (
-                          <option key={token.address} value={token.address}>
-                            {token.symbol} - {token.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <Separator />
-
-                    <div className="text-sm text-gray-600">
-                      <div className="flex justify-between">
-                        <span>Slippage:</span>
-                        <span>{(APP_CONFIG.SLIPPAGE_TOLERANCE * 100).toFixed(1)}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Batch Support:</span>
-                        <span className={atomicSupported ? "text-green-600" : "text-amber-600"}>
-                          {atomicSupported ? "✓ Available" : "⚠ Upgrade Required"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <Button
-                      onClick={handlePrepareSwap}
-                      disabled={selectedTokens.length === 0 || !outcomeToken}
-                      className="w-full"
-                      size="lg"
+          <Card>
+            <CardHeader>
+              <CardTitle>Sweep summary</CardTitle>
+              <CardDescription>{selectedTokens.length} tokens selected to sweep</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4">
+                <label className="qn-field">
+                  <span className="qn-field__label">Receive token</span>
+                  <span className="qn-select qn-select--sm">
+                    <select
+                      value={outcomeToken}
+                      onChange={(e) => setOutcomeToken(e.target.value)}
+                      className={outcomeToken ? "qn-input" : "qn-input is-empty"}
+                      disabled={outcomeTokensLoading}
                     >
-                      Prepare Swap
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
+                      <option value="">{outcomeTokensLoading ? "Loading tokens..." : "Select token..."}</option>
+                      {outcomeTokens.map((token) => (
+                        <option key={token.address} value={token.address}>
+                          {token.symbol} - {token.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="qn-select__icon" width={14} height={14} strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                </label>
+
+                <Separator />
+
+                <dl className="grid gap-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <dt className="text-muted-foreground">Slippage</dt>
+                    <dd className="font-mono text-[13px]">{(APP_CONFIG.SLIPPAGE_TOLERANCE * 100).toFixed(1)}%</dd>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        )}
+                  <div className="flex items-center justify-between">
+                    <dt className="text-muted-foreground">Batch support</dt>
+                    <dd>
+                      <Badge variant={atomicSupported ? "success" : "warning"}>
+                        {atomicSupported ? "Available" : "Upgrade required"}
+                      </Badge>
+                    </dd>
+                  </div>
+                </dl>
 
-        {(swapStep === "configure" || swapStep === "execute") && (
-          <SwapConfiguration
-            selectedTokens={selectedTokens}
-            tokens={tokens}
-            outcomeToken={outcomeToken}
-            onExecute={handleExecuteSwap}
-            onBack={() => setSwapStep("select")}
-            executing={swapStep === "execute"}
-            atomicSupported={atomicSupported}
-            chainId={chainId as SupportedChainId}
-          />
-        )}
-      </main>
+                <Button
+                  onClick={handlePrepareSwap}
+                  disabled={selectedTokens.length === 0 || !outcomeToken}
+                  className="w-full"
+                >
+                  Prepare swap
+                  <ArrowRight />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
-      <Footer />
+      {(swapStep === "configure" || swapStep === "execute") && (
+        <SwapConfiguration
+          selectedTokens={selectedTokens}
+          tokens={tokens}
+          outcomeToken={outcomeToken}
+          onExecute={handleExecuteSwap}
+          onBack={() => setSwapStep("select")}
+          executing={swapStep === "execute"}
+          atomicSupported={atomicSupported}
+          chainId={chainId as SupportedChainId}
+        />
+      )}
     </div>
   )
 }

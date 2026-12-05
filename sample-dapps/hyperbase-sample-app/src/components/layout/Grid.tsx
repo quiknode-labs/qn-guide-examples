@@ -15,7 +15,7 @@ interface GridProps {
 
 const DEFAULT_PATTERNS: PatternLayer[] = [
   { dotSize: 2, gridSize: 8 },
-  { dotSize: 2, gridSize: 32, color: "var(--grid-sparse)" },
+  { dotSize: 2, gridSize: 32, color: "var(--qn-input)" },
 ];
 
 function createPatternDataUrl(dotSize: number, gridSize: number): string {
@@ -25,7 +25,8 @@ function createPatternDataUrl(dotSize: number, gridSize: number): string {
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
 
-  ctx.fillStyle = "#ffffff";
+  // Mask only: the alpha matters, the colour does not. The visible colour comes from kit tokens below.
+  ctx.fillStyle = "white";
   const positions = [
     [0, 0],
     [gridSize, 0],
@@ -67,7 +68,7 @@ export default function Grid({
       layer.style.setProperty("-webkit-mask-image", `url(${dataUrl})`);
       layer.style.setProperty("-webkit-mask-size", `${pattern.gridSize}px ${pattern.gridSize}px`);
       layer.style.setProperty("-webkit-mask-repeat", "repeat");
-      layer.style.backgroundColor = pattern.color || "var(--grid)";
+      layer.style.backgroundColor = pattern.color || "var(--qn-border)";
       layer.style.willChange = "mask-image";
       layer.style.contain = "paint";
 

@@ -100,7 +100,7 @@ export default function SQLEditor({ value, onChange, onExecute, tables = [], cla
   return (
     <div
       ref={containerRef}
-      className={`editor-container min-h-[200px] ${className}`}
+      className={`editor-container h-full rounded-none border-0 border-b min-h-[200px] ${className}`}
     />
   );
 }

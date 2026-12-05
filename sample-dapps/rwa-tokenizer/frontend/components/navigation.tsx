@@ -1,55 +1,37 @@
 'use client'
 
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { usePathname } from 'next/navigation'
 
+// The page header is QnAppShell (app/layout.tsx), with the wallet button in headerAction
+// (components/wallet-button.tsx). This is the app's own route switcher, drawn as kit line tabs.
 export function Navigation() {
   const pathname = usePathname()
 
   const links = [
     { href: '/', label: 'Home' },
     { href: '/mint', label: 'Mint' },
-    { href: '/assets', label: 'My Assets' },
+    { href: '/assets', label: 'My assets' },
   ]
 
   return (
-    <nav className="border-b border-border/50 backdrop-blur-md bg-background/80 sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="text-xl font-bold glow-text-pink" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
-              RWA Tokenizer
-            </Link>
-            <div className="hidden md:flex gap-6">
-              {links.map((link) => {
-                const isActive = pathname === link.href
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="relative text-sm font-medium transition-colors hover:text-primary"
-                  >
-                    <span className={isActive ? 'text-foreground' : 'text-muted-foreground'}>
-                      {link.label}
-                    </span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeNav"
-                        className="absolute -bottom-[21px] left-0 right-0 h-0.5 bg-gradient-to-r from-primary via-secondary to-accent"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      />
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <ConnectButton />
-          </div>
-        </div>
+    <nav className="qn-tabs qn-tabs--line" aria-label="RWA tokenizer">
+      <div className="qn-tabs__list">
+      {links.map((link) => {
+        const isActive = pathname === link.href
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            // The kit's line tabs mark the active tab with aria-selected (role="tab"); these are
+            // links, so they use aria-current and the same look (! beats the kit's unlayered rule).
+            className={`qn-tabs__trigger no-underline ${isActive ? '!text-foreground after:!opacity-100' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {link.label}
+          </Link>
+        )
+      })}
       </div>
     </nav>
   )

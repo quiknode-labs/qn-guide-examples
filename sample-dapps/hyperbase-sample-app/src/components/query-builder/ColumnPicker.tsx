@@ -27,10 +27,10 @@ export default function ColumnPicker({ columns, selected, onChange }: ColumnPick
   return (
     <div className="step-card">
       <div className="flex items-center justify-between mb-3">
-        <div className="label-mono">// Pick columns</div>
+        <div className="qn-label qn-label--muted">Pick columns</div>
         <button
           onClick={() => onChange([])}
-          className="text-xs text-accent hover:underline"
+          className="qn-inline-link text-xs"
         >
           {allSelected ? "All selected" : "Select all"}
         </button>
@@ -42,10 +42,10 @@ export default function ColumnPicker({ columns, selected, onChange }: ColumnPick
             <button
               key={col.name}
               onClick={() => toggle(col.name)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-mono transition-colors ${
                 isSelected
-                  ? "bg-accent/10 text-accent ring-1 ring-accent/30"
-                  : "text-foreground-light ring-1 ring-border hover:ring-foreground-light"
+                  ? "bg-secondary text-foreground ring-1 ring-ring"
+                  : "text-muted-foreground ring-1 ring-border hover:ring-ring"
               }`}
             >
               {col.name}

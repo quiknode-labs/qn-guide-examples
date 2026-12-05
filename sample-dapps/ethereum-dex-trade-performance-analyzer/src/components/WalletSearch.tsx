@@ -5,6 +5,9 @@ interface WalletSearchProps {
   onSearch: (address: string) => void;
 }
 
+// The address the guide uses as its example.
+const EXAMPLE_ADDRESS = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045";
+
 const WalletSearch: React.FC<WalletSearchProps> = ({ onSearch }) => {
   const [address, setAddress] = useState("");
   const [isValidAddress, setIsValidAddress] = useState(false);
@@ -20,43 +23,53 @@ const WalletSearch: React.FC<WalletSearchProps> = ({ onSearch }) => {
     }
   };
 
+  const showError = !isValidAddress && !!address;
+
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-      <div className="rounded-md shadow-sm -space-y-px">
-        <div>
-          <label htmlFor="wallet-address" className="sr-only">
-            Wallet Address
-          </label>
-          <input
-            id="wallet-address"
-            name="address"
-            type="text"
-            required
-            className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
-            placeholder="Enter wallet address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </div>
+    <form onSubmit={handleSubmit} className="qn-row" style={{ alignItems: "flex-start" }}>
+      <div className="qn-field" style={{ flex: "1 1 360px", maxWidth: 640 }}>
+        <label htmlFor="wallet-address" className="qn-sr">
+          Wallet address
+        </label>
+        <input
+          id="wallet-address"
+          name="address"
+          type="text"
+          required
+          className="qn-input qn-input--sm qn-mono"
+          placeholder="Enter wallet address"
+          spellCheck={false}
+          autoComplete="off"
+          aria-invalid={showError || undefined}
+          aria-describedby="wallet-address-hint"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+        />
+        {showError ? (
+          <span id="wallet-address-hint" className="qn-field__error">
+            Please enter a valid EVM wallet address.
+          </span>
+        ) : (
+          <span id="wallet-address-hint" className="qn-field__hint">
+            Paste any address, or{" "}
+            <button
+              type="button"
+              className="qn-link qn-link--inline"
+              onClick={() => setAddress(EXAMPLE_ADDRESS)}
+            >
+              try an example
+            </button>
+            .
+          </span>
+        )}
       </div>
-      {!isValidAddress && address && (
-        <p className="text-red-500 text-sm">
-          Please enter a valid EVM wallet address.
-        </p>
-      )}
-      <div>
-        <button
-          type="submit"
-          className={`group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white ${
-            isValidAddress
-              ? "bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              : "bg-gray-300 cursor-not-allowed"
-          }`}
-          disabled={!isValidAddress}
-        >
-          Analyze Wallet
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="qn-btn qn-btn--default qn-btn--size-sm"
+        disabled={!isValidAddress}
+      >
+        Analyze wallet
+      </button>
     </form>
   );
 };

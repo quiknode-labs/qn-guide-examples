@@ -2,8 +2,7 @@
 
 import { ResponsiveLine } from "@nivo/line";
 import type { QueryResult } from "@/lib/types";
-import { CHART_COLORS } from "@/lib/constants";
-import { formatAxisLabel, formatTooltipValue, nivoTheme, tt, computeTickValues, getNumericYKeys, sortAndDedup } from "./chart-utils";
+import { formatAxisLabel, formatTooltipValue, useChartColors, tt, computeTickValues, getNumericYKeys, sortAndDedup } from "./chart-utils";
 
 interface AreaChartProps {
   result: QueryResult;
@@ -19,7 +18,7 @@ function ActivePointLayer(props: any) {
       {currentSlice.points.map((point: any) => (
         <g key={point.id}>
           <circle cx={point.x} cy={point.y} r={7} fill={point.seriesColor} opacity={0.15} />
-          <circle cx={point.x} cy={point.y} r={4} fill={point.seriesColor} stroke="var(--background)" strokeWidth={1.5} />
+          <circle cx={point.x} cy={point.y} r={4} fill={point.seriesColor} stroke="var(--qn-card)" strokeWidth={1.5} />
         </g>
       ))}
     </g>
@@ -27,6 +26,7 @@ function ActivePointLayer(props: any) {
 }
 
 export default function AreaChart({ result }: AreaChartProps) {
+  const { theme, nivoTheme, color } = useChartColors();
   const { columns, rows } = result;
   if (!columns.length || !rows.length) return null;
 
@@ -41,7 +41,7 @@ export default function AreaChart({ result }: AreaChartProps) {
 
   const series = yKeys.map((key, i) => ({
     id: key.replace(/_/g, " "),
-    color: CHART_COLORS[i % CHART_COLORS.length],
+    color: color(i),
     data: cleanRows.map((row) => ({
       x: String(row[0]),
       y: Number(row[columns.indexOf(key)]) || 0,
@@ -55,7 +55,7 @@ export default function AreaChart({ result }: AreaChartProps) {
     <ResponsiveLine
       data={series}
       theme={nivoTheme}
-      colors={yKeys.map((_, i) => CHART_COLORS[i % CHART_COLORS.length])}
+      colors={yKeys.map((_, i) => color(i))}
       margin={{ top: 12, right: 16, bottom: 34, left: 52 }}
       xScale={{ type: "point" }}
       yScale={{ type: "linear", min: "auto", max: "auto", stacked: false }}
@@ -65,18 +65,7 @@ export default function AreaChart({ result }: AreaChartProps) {
       enableGridX={false}
       enableGridY={true}
       enableArea={true}
-      areaOpacity={0.12}
-      defs={[
-        {
-          id: "area-gradient",
-          type: "linearGradient",
-          colors: [
-            { offset: 0, color: "inherit", opacity: 0.35 },
-            { offset: 100, color: "inherit", opacity: 0.02 },
-          ],
-        },
-      ]}
-      fill={[{ match: "*", id: "area-gradient" }]}
+      areaOpacity={0.15}
       layers={["grid", "axes", "areas", "lines", "crosshair", "slices", ActivePointLayer, "mesh", "legends"]}
       axisBottom={{
         tickSize: 0,
@@ -114,7 +103,7 @@ export default function AreaChart({ result }: AreaChartProps) {
         itemHeight: 16,
         symbolSize: 8,
         symbolShape: "circle",
-        itemTextColor: "var(--foreground-light)",
+        itemTextColor: theme.mutedText,
       }] : []}
     />
   );

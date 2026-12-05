@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { TableCell, TableRow, TableBody, Table, TableHeader, TableHead } from "../../ui/table";
 import { Button } from '../../ui/button';
 import TableSkeleton from '../helpers/TableSkeleton';
+import { QnAddress, QnEmptyState, QnErrorState } from '../../../qn-kit/react';
 
 interface Transaction {
     transactionHash: string;
@@ -48,41 +49,44 @@ const TransactionsTable = ({ walletAddress }: TransactionProps) => {
     const nextPage = () => setCurrentPage((prev) => prev + 1);
     const prevPage = () => setCurrentPage((prev) => prev - 1);
 
-    if (error) return <div>Error: {error}</div>;
-    if (!loading && !transactions.length) return <div>No transactions found</div>;
+    if (error) return <QnErrorState title="Couldn't load transactions" error={error} />;
+    if (!loading && !transactions.length) return <QnEmptyState title="No transactions" description="Blockbook returned no transactions for this wallet." />;
+
+    const pageCount = Math.max(1, Math.ceil(transactions.length / transactionsPerPage));
 
     return (
         <>
             <Table>
                 <TableHeader>
-                    <br/>
-                    <br/>
                     <TableRow>
-                        <TableHead>Transaction Hash</TableHead>
-                        <TableHead>Block</TableHead>
+                        <TableHead>Transaction hash</TableHead>
+                        <TableHead className="is-numeric">Block</TableHead>
                         <TableHead>From</TableHead>
                         <TableHead>To</TableHead>
-                        <TableHead>Value</TableHead>
-                        <TableHead>Internal Txn</TableHead>
+                        <TableHead className="is-numeric">Value</TableHead>
+                        <TableHead>Internal</TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y">
-                    {loading ? <TableSkeleton numRows={transactionsPerPage} /> : 
+                <TableBody>
+                    {loading ? <TableSkeleton numRows={transactionsPerPage} numCols={6} /> :
                         transactionsToShow.map((transaction, index) => (
-                            <TableRow className="divide-x" key={index}>
-                                <TableCell>{transaction.transactionHash}</TableCell>
-                                <TableCell>{transaction.blockNumber}</TableCell>
-                                <TableCell>{transaction.from}</TableCell>
-                                <TableCell>{transaction.to}</TableCell>
-                                <TableCell>{transaction.value} ETH</TableCell>
-                                <TableHead>{transaction.internal}</TableHead>
+                            <TableRow key={index}>
+                                <TableCell><QnAddress value={transaction.transactionHash} href={`https://etherscan.io/tx/${transaction.transactionHash}`} /></TableCell>
+                                <TableCell className="is-numeric qn-mono">{transaction.blockNumber}</TableCell>
+                                <TableCell><QnAddress value={transaction.from} chars={4} /></TableCell>
+                                <TableCell>{transaction.to ? <QnAddress value={transaction.to} chars={4} /> : <span className="qn-muted">Contract creation</span>}</TableCell>
+                                <TableCell className="is-numeric qn-mono">{transaction.value} ETH</TableCell>
+                                <TableCell>{transaction.internal === "✅" ? <span className="qn-badge qn-badge--success">Yes</span> : <span className="qn-muted">No</span>}</TableCell>
                             </TableRow>
                         ))}
                 </TableBody>
             </Table>
-            <div className="flex justify-between mt-4">
-                <Button variant="outline" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
-                <Button variant="outline" onClick={nextPage} disabled={(currentPage + 1) * transactionsPerPage >= transactions.length}>Next</Button>
+            <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+                <span className="qn-toolbar__count">{transactions.length} transactions · page {currentPage + 1} of {pageCount}</span>
+                <div className="qn-row" style={{ gap: 8 }}>
+                    <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
+                    <Button variant="outline" size="sm" onClick={nextPage} disabled={(currentPage + 1) * transactionsPerPage >= transactions.length}>Next</Button>
+                </div>
             </div>
         </>
     );

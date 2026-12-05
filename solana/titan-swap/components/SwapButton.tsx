@@ -20,7 +20,7 @@ export function SwapButton({
   hasInsufficientBalance,
 }: SwapButtonProps) {
   const getButtonText = () => {
-    if (!walletConnected) return "Connect Wallet";
+    if (!walletConnected) return "Connect wallet";
     if (!hasAmount) return "Enter amount";
     if (hasInsufficientBalance) return "Insufficient balance";
     if (status === "building") return "Building transaction…";
@@ -35,11 +35,7 @@ export function SwapButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`w-full py-3.5 px-6 font-mono uppercase tracking-wide text-sm font-semibold transition-all ${
-        disabled
-          ? "bg-bg-elev text-fg-ghost border border-border cursor-not-allowed"
-          : "bg-accent text-accent-fg hover:opacity-90"
-      }`}
+      className="qn-btn qn-btn--default qn-btn--size-sm qn-btn--block"
     >
       {getButtonText()}
     </button>

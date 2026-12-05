@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { SwapCard } from "@/components/SwapCard";
-import { WalletButton } from "@/components/WalletButton";
 import { TokenInput } from "@/components/TokenInput";
 import { SwapButton } from "@/components/SwapButton";
 import { StatusMessage } from "@/components/StatusMessage";
@@ -12,6 +11,7 @@ import { useTokenBalances } from "@/hooks/useTokenBalances";
 import { useSwap } from "@/hooks/useSwap";
 import { useQuote } from "@/hooks/useQuote";
 import type { Token } from "@/lib/types";
+import { QnAlert, QnErrorState, QnSkeletonRows } from "../qn-kit/react";
 
 const DEFAULT_FROM_TOKEN: Token = {
   address: "So11111111111111111111111111111111111111112",
@@ -175,68 +175,25 @@ export default function Home() {
 
   return (
     <SwapCard>
-      <div className="space-y-6">
-        <div className="text-center">
-          <div className="inline-flex items-center px-2 py-1 text-xs font-mono uppercase relative text-gray-900 mb-4" style={{ backgroundColor: 'oklch(89% .220298 144.5)' }}>
-            // Jupiter Ultra
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Swap with Jupiter Ultra
-          </h1>
-          <p className="text-sm text-gray-500">Powered by Quicknode</p>
+      <div className="qn-stack">
+        <div className="qn-card__header">
+          <h2 className="qn-card__title">Swap with Jupiter Ultra</h2>
+          <p className="qn-card__description">
+            Verified tokens only. Jupiter Ultra quotes and lands the swap; the wallet connection runs through your Quicknode endpoint.
+          </p>
         </div>
-        
+
         {/* Error message for invalid Jupiter API key */}
         {tokenListError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-            <div className="flex items-center gap-2 text-sm text-red-800">
-              <svg
-                className="w-5 h-5 text-red-600 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span className="font-semibold">Error:</span>
-            </div>
-            <div className="mt-1 text-sm text-red-800">
-              {tokenListError}
-            </div>
-          </div>
+          <QnErrorState title="Could not load the token list" error={tokenListError} />
         )}
 
         {/* Warning about mainnet-beta and real funds */}
-        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <div className="flex items-center gap-2 text-sm text-yellow-800">
-            <svg
-              className="w-5 h-5 text-yellow-600 flex-shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              />
-            </svg>
-            <span className="font-semibold">Warning:</span>
-          </div>
-          <div className="mt-1 text-sm text-yellow-800">
-            This sample app uses Solana mainnet-beta with real funds. Please use at your own risk.
-          </div>
-        </div>
+        <QnAlert tone="warning" title="Warning">
+          This sample app uses Solana mainnet-beta with real funds. Please use at your own risk.
+        </QnAlert>
 
-        <div className="flex justify-end">
-          <WalletButton />
-        </div>
+        <div className="qn-stack qn-stack--sm">
         <TokenInput
           label="From"
           token={fromToken}
@@ -251,6 +208,7 @@ export default function Home() {
         <div className="flex justify-center">
           <button
             type="button"
+            aria-label="Switch the From and To tokens"
             onClick={() => {
               if (status === "idle") {
                 // Swap tokens: use toToken as new fromToken, fromToken as new toToken
@@ -269,10 +227,10 @@ export default function Home() {
               }
             }}
             disabled={status !== "idle"}
-            className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="qn-btn qn-btn--secondary qn-btn--size-icon"
           >
             <svg
-              className="w-6 h-6"
+              className="h-4 w-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -302,86 +260,66 @@ export default function Home() {
           disabled={status !== "idle" || !publicKey}
           readOnly
         />
+        </div>
 
         {/* Quote Details Box - Shows when user has entered an amount */}
         {status === "idle" && hasAmount && fromToken && toToken && publicKey && (
-          <div className="p-5 bg-gray-50/80 border border-gray-200 rounded-xl space-y-3 backdrop-blur-sm">
+          <div className="rounded-sm border border-border bg-muted p-4">
             {/* Error: Same token selected */}
             {fromToken.address === toToken.address ? (
-              <div className="text-sm text-red-600">
+              <div className="text-sm text-destructive">
                 Please select different tokens to swap
               </div>
             ) : quoteInfo.loading ? (
               /* Loading state */
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <svg
-                  className="animate-spin h-4 w-4"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                <span>Fetching best route...</span>
+              <div className="grid gap-2" aria-label="Fetching best route...">
+                <span className="sr-only">Fetching best route...</span>
+                <QnSkeletonRows rows={3} height={16} />
               </div>
             ) : quoteInfo.error ? (
               /* Error state */
-              <div className="text-sm text-red-600">{quoteInfo.error}</div>
+              <div className="font-mono text-sm text-destructive">{quoteInfo.error}</div>
             ) : quoteInfo.outAmount ? (
               /* Success: Show quote details */
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Exchange Rate</span>
-                  <span className="text-gray-900 font-semibold">
+              <dl className="m-0 grid gap-2 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-muted-foreground">Exchange rate</dt>
+                  <dd className="m-0 text-right font-mono tabular-nums">
                     1 {fromToken.symbol} = {quoteInfo.exchangeRate} {toToken.symbol}
-                  </span>
+                  </dd>
                 </div>
 
-                <div className="border-t border-gray-200"></div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Price Impact</span>
-                  <span
-                    className={`font-medium ${
+                <div className="flex items-center justify-between gap-4 border-t border-border pt-2">
+                  <dt className="text-muted-foreground">Price impact</dt>
+                  <dd
+                    className={`m-0 font-mono tabular-nums ${
                       parseFloat(quoteInfo.priceImpactPct) > 1
-                        ? "text-red-600"
+                        ? "text-down"
                         : parseFloat(quoteInfo.priceImpactPct) > 0.5
-                          ? "text-yellow-600"
-                          : "text-gray-900"
+                          ? "text-warning"
+                          : "text-foreground"
                     }`}
                   >
                     {parseFloat(quoteInfo.priceImpactPct).toFixed(4)}%
-                  </span>
+                  </dd>
                 </div>
 
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Slippage Tolerance</span>
-                  <span className="text-gray-900 font-semibold">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-muted-foreground">Slippage tolerance</dt>
+                  <dd className="m-0 font-mono tabular-nums">
                     {(quoteInfo.slippageBps / 100).toFixed(2)}%
-                  </span>
+                  </dd>
                 </div>
 
                 {quoteInfo.routeLabels.length > 0 && (
-                  <div className="pt-2 border-t border-gray-200">
-                    <div className="text-sm text-gray-600 mb-1">Route</div>
-                    <div className="text-sm text-gray-900 font-medium">
+                  <div className="grid gap-1 border-t border-border pt-2">
+                    <dt className="text-muted-foreground">Route</dt>
+                    <dd className="m-0">
                       {quoteInfo.routeLabels.join(" → ")}
-                    </div>
+                    </dd>
                   </div>
                 )}
-              </div>
+              </dl>
             ) : null}
           </div>
         )}
@@ -406,7 +344,7 @@ export default function Home() {
           <button
             type="button"
             onClick={handleReset}
-            className="w-full py-2 px-4 text-sm text-gray-600 hover:text-gray-800 underline"
+            className="qn-btn qn-btn--ghost qn-btn--size-sm w-full"
           >
             Reset
           </button>

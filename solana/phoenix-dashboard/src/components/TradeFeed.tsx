@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { usePhoenix } from "../ws/PhoenixWebSocket";
 import { fmtNotional, fmtPrice, fmtSize, fmtTime } from "../utils/format";
 import type { TradePrint } from "../types";
+import { QnEmptyState } from "../qn-kit/react";
 
 const TRADE_DISPLAY_CAP = 25;
 
@@ -13,17 +14,17 @@ export function TradeFeed() {
   const { trades } = usePhoenix();
 
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="qn-eyebrow">Trades</span>
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="trades-title">
+      <div className="qn-card__bar">
+        <h2 id="trades-title" className="qn-card__title">Trades</h2>
+        <span className="qn-card__bar-meta">
           {trades.length} / {TRADE_DISPLAY_CAP}
         </span>
       </div>
 
       <TradeFlowStrip trades={trades} />
 
-      <div className="grid grid-cols-[4.5rem_3.5rem_1fr_1fr_1fr] gap-2 px-3 py-1.5 font-mono uppercase text-[10px] tracking-wide text-fg-ghost border-b border-border">
+      <div className="qn-thead grid grid-cols-[4.5rem_3.5rem_1fr_1fr_1fr] gap-2 px-4 items-center">
         <span>Time</span>
         <span>Side</span>
         <span className="text-right">Price</span>
@@ -31,34 +32,36 @@ export function TradeFeed() {
         <span className="text-right">Notional</span>
       </div>
 
-      <div className="text-xs">
+      <div>
         {trades.length === 0 ? (
-          <div className="px-3 py-4 font-mono uppercase text-[10px] tracking-wide text-fg-ghost">
-            // Waiting for trades
-          </div>
+          <QnEmptyState
+            bordered={false}
+            title="Waiting for trades"
+            description="Prints arrive on the trades channel as they fill. On a quiet market the first one can take a minute; the order book keeps updating meanwhile."
+          />
         ) : (
           trades.map((t) => {
             const isBuy = isBuySide(t);
-            const sideColor = isBuy ? "text-bull" : "text-bear";
+            const sideColor = isBuy ? "qn-up" : "qn-down";
             return (
               <div
                 key={t.id}
-                className="grid grid-cols-[4.5rem_3.5rem_1fr_1fr_1fr] gap-2 px-3 py-0.5 font-mono tabular-nums hover:bg-bg-hover"
+                className="grid grid-cols-[4.5rem_3.5rem_1fr_1fr_1fr] gap-2 px-4 px-row hover:bg-muted"
               >
-                <span className="text-fg-dim">{fmtTime(t.time)}</span>
-                <span className={`${sideColor} uppercase`}>
+                <span className="text-muted-foreground">{fmtTime(t.time)}</span>
+                <span className={sideColor}>
                   {isBuy ? "Buy" : "Sell"}
                   {t.numFills && t.numFills > 1 ? "*" : ""}
                 </span>
                 <span className={`text-right ${sideColor}`}>{fmtPrice(t.price, 3)}</span>
-                <span className="text-right text-fg">{fmtSize(t.size, 2)}</span>
-                <span className="text-right text-fg-dim">{fmtNotional(t.notional)}</span>
+                <span className="text-right text-foreground">{fmtSize(t.size, 2)}</span>
+                <span className="text-right text-muted-foreground">{fmtNotional(t.notional)}</span>
               </div>
             );
           })
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -86,44 +89,37 @@ function TradeFlowStrip({ trades }: { trades: TradePrint[] }) {
 
   if (!trades.length) {
     return (
-      <div className="border-b border-border px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-fg-ghost">
-        // Flow · waiting for first print
+      <div className="border-b border-border px-4 py-2.5 flex flex-col gap-2" aria-busy="true">
+        <span className="qn-stat__label">Flow · waiting for the first print</span>
+        <span className="qn-skeleton h-2" />
       </div>
     );
   }
 
   const dominant = analytics.buyPct >= analytics.sellPct ? "BUY" : "SELL";
   const dominantPct = Math.max(analytics.buyPct, analytics.sellPct);
-  const dominantTone = dominant === "BUY" ? "text-bull" : "text-bear";
-  const netTone = analytics.net >= 0 ? "text-bull" : "text-bear";
+  const dominantTone = dominant === "BUY" ? "qn-up" : "qn-down";
+  const netTone = analytics.net >= 0 ? "qn-up" : "qn-down";
 
   return (
     <div className="border-b border-border px-4 py-2.5 flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <span className="qn-eyebrow">Flow · window</span>
-        <span className={`font-mono tabular-nums text-[11px] ${dominantTone}`}>
+        <span className="qn-stat__label">Flow · window</span>
+        <span className={`px-row ${dominantTone}`}>
           {dominantPct.toFixed(0)}% {dominant}
         </span>
       </div>
 
-      <div className="h-2 flex bg-bg-elev border border-border overflow-hidden">
-        <div
-          className="h-full"
-          style={{ width: `${analytics.buyPct}%`, background: "rgba(110, 198, 146, 0.85)" }}
-        />
-        <div
-          className="h-full"
-          style={{ width: `${analytics.sellPct}%`, background: "rgba(233, 120, 126, 0.85)" }}
-        />
+      <div className="h-2 flex bg-muted rounded-sm overflow-hidden">
+        <div className="h-full bg-up" style={{ width: `${analytics.buyPct}%` }} />
+        <div className="h-full bg-down" style={{ width: `${analytics.sellPct}%` }} />
       </div>
 
       <div className="flex items-center gap-2 min-w-0">
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost whitespace-nowrap">
-          Net
-        </span>
+        <span className="qn-stat__label">Net</span>
         <FlowSparkline flow={analytics.flow} />
         <span
-          className={`font-mono tabular-nums text-[11px] whitespace-nowrap ${netTone}`}
+          className={`px-row whitespace-nowrap ${netTone}`}
         >
           {analytics.net >= 0 ? "+" : ""}
           {fmtNotional(analytics.net)}
@@ -146,7 +142,7 @@ function FlowSparkline({ flow }: { flow: number[] }) {
     .map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(2)} ${y(v).toFixed(2)}`)
     .join(" ");
   const last = flow[flow.length - 1];
-  const stroke = last >= 0 ? "#6ec692" : "#e9787e";
+  const stroke = last >= 0 ? "var(--qn-up)" : "var(--qn-down)";
   const zeroY = 0 >= min && 0 <= max ? y(0) : null;
 
   return (
@@ -157,7 +153,7 @@ function FlowSparkline({ flow }: { flow: number[] }) {
           x2={W}
           y1={zeroY}
           y2={zeroY}
-          stroke="rgba(255,255,255,0.18)"
+          style={{ stroke: "var(--qn-input)" }}
           strokeWidth="0.5"
           strokeDasharray="2 2"
         />
@@ -165,11 +161,11 @@ function FlowSparkline({ flow }: { flow: number[] }) {
       <path
         d={path}
         fill="none"
-        stroke={stroke}
+        style={{ stroke }}
         strokeWidth="1.25"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx={x(flow.length - 1)} cy={y(last)} r="1.6" fill={stroke} />
+      <circle cx={x(flow.length - 1)} cy={y(last)} r="1.6" style={{ fill: stroke }} />
     </svg>
   );
 }

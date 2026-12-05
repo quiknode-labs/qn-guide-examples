@@ -3,6 +3,14 @@ import { useState } from 'react';
 import { useWeb3ModalProvider, useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { CHAINS } from './utils/ethereum';
 import { BrowserProvider, ethers } from 'ethers';
+import ConnectButton from './components/Connect';
+import { QnAddress, QnAlert, QnErrorState, QnMetric } from '../qn-kit/react';
+
+// Chains with a deployed factory (app/utils/ethereum.ts), for the panel beside the form.
+const FACTORY_CHAINS = [
+  { id: 11155111, name: 'Sepolia' },
+  { id: 17000, name: 'Holesky' },
+];
 
 export default function Home() {
   const [tokenName, setTokenName] = useState('');
@@ -78,77 +86,131 @@ export default function Home() {
     setIsCreatingToken(false);
   };
 
+  const failed = transactionStatus === 'Failed to create token';
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="mb-32 grid text-center lg:mb-0 lg:w-full lg:max-w-5xl lg:grid-cols-1 lg:text-left">
-        <div className="p-8">
-          <h2 className="mb-4 text-2xl font-semibold">ERC-20 Token Factory</h2>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="qn-card qn-card--app" aria-labelledby="factory-title">
+        <div className="qn-card__header">
+          <h2 id="factory-title" className="qn-card__title">ERC-20 token factory</h2>
+          <p className="qn-card__description">
+            The factory contract deploys your token and mints the whole supply to your wallet.
+          </p>
+        </div>
+        <div className="qn-card__content">
           {!isTokenCreated ? (
-            <>
-              <div className="mb-4">
-                <label htmlFor="tokenName" className="block mb-2 text-sm font-bold text-gray-700">Token Name:</label>
+            <div className="grid gap-5">
+              {!isConnected && (
+                <QnAlert tone="info" title="Connect your wallet to create a token" action={<ConnectButton variant="secondary" />}>
+                  <p>Use a wallet on Sepolia or Holesky with some test ETH for gas. The <a className="qn-inline-link" href="https://faucet.quicknode.com/" target="_blank" rel="noreferrer">Quicknode faucet</a> has it.</p>
+                </QnAlert>
+              )}
+              {failed && <QnErrorState title="The token wasn't created" error={transactionStatus} />}
+              <div className="qn-field">
+                <label htmlFor="tokenName" className="qn-field__label">Token name</label>
                 <input
                   id="tokenName"
                   type="text"
                   value={tokenName}
                   onChange={(e) => setTokenName(e.target.value)}
-                  className="w-full p-2 border rounded shadow"
+                  className="qn-input"
                   placeholder="Enter token name"
                 />
               </div>
-              <div className="mb-4">
-                <label htmlFor="tokenSymbol" className="block mb-2 text-sm font-bold text-gray-700">Token Symbol:</label>
-                <input
-                  id="tokenSymbol"
-                  type="text"
-                  value={tokenSymbol}
-                  onChange={(e) => setTokenSymbol(e.target.value)}
-                  className="w-full p-2 border rounded shadow"
-                  placeholder="Enter token symbol"
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="qn-field">
+                  <label htmlFor="tokenSymbol" className="qn-field__label">Token symbol</label>
+                  <input
+                    id="tokenSymbol"
+                    type="text"
+                    value={tokenSymbol}
+                    onChange={(e) => setTokenSymbol(e.target.value)}
+                    className="qn-input"
+                    placeholder="Enter token symbol"
+                  />
+                </div>
+                <div className="qn-field">
+                  <label htmlFor="tokenAmount" className="qn-field__label">Token amount</label>
+                  <input
+                    id="tokenAmount"
+                    type="number"
+                    value={tokenAmount}
+                    onChange={(e) => setTokenAmount(e.target.value)}
+                    className="qn-input"
+                    placeholder="Enter amount to be minted"
+                  />
+                </div>
               </div>
-              <div className="mb-4">
-                <label htmlFor="tokenAmount" className="block mb-2 text-sm font-bold text-gray-700">Token Amount:</label>
-                <input
-                  id="tokenAmount"
-                  type="number"
-                  value={tokenAmount}
-                  onChange={(e) => setTokenAmount(e.target.value)}
-                  className="w-full p-2 border rounded shadow"
-                  placeholder="Enter amount to be minted"
-                />
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={handleCreateToken}
+                  className="qn-btn qn-btn--default"
+                  disabled={!isConnected || isCreatingToken}
+                  aria-busy={isCreatingToken}
+                >
+                  {(!failed && transactionStatus) || 'Create token'}
+                </button>
+                {isCreatingToken && (
+                  <span className="text-[13px] text-muted-foreground">Confirm the transaction in your wallet, then wait for it to be mined.</span>
+                )}
               </div>
-              <button
-                onClick={handleCreateToken}
-                className="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
-                disabled={!isConnected || isCreatingToken}
-              >
-                {transactionStatus || 'Create Token'}
-              </button>
-            </>
+            </div>
           ) : (
-            <div className="mt-4 border p-4 rounded">
-              <h3 className="text-lg font-semibold mb-2">Token Created!</h3>
-              <p><strong>Name: {tokenName}</strong></p>
-              <p><strong>Symbol: {tokenSymbol}</strong></p>
-              <p><strong>Supply: {tokenAmount}</strong></p>
-              <p><strong>Contract Address:</strong> {contractAddress}</p>
-              <button
-                onClick={() => window.open(`${explorerUrl}/address/${contractAddress}`, '_blank')}
-                className="mt-4 px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
-              >
-                View On Explorer
-              </button>
-              <button
-                onClick={handleResetForm}
-                className="mt-4 px-4 py-2 font-bold text-white bg-red-500 rounded hover:bg-red-700"
-              >
-                Create New Token
-              </button>
+            <div className="grid gap-5">
+              <QnAlert tone="success" title="Token created">
+                <p>{transactionStatus}</p>
+              </QnAlert>
+              <div className="qn-metrics">
+                <QnMetric label="Name" value={tokenName} />
+                <QnMetric label="Symbol" value={tokenSymbol} />
+                <QnMetric label="Supply" value={tokenAmount} />
+              </div>
+              <div className="grid gap-2">
+                <span className="qn-label qn-label--muted">Contract address</span>
+                <QnAddress value={contractAddress} href={`${explorerUrl}/address/${contractAddress}`} />
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={() => window.open(`${explorerUrl}/address/${contractAddress}`, '_blank')}
+                  className="qn-btn qn-btn--default"
+                >
+                  View on explorer
+                </button>
+                <button
+                  onClick={handleResetForm}
+                  className="qn-btn qn-btn--secondary"
+                >
+                  Create new token
+                </button>
+              </div>
             </div>
           )}
         </div>
-      </div>
-    </main>
+      </section>
+
+      <aside className="qn-card qn-card--app" aria-labelledby="contracts-title">
+        <div className="qn-card__header">
+          <h2 id="contracts-title" className="qn-card__title">Factory contracts</h2>
+          <p className="qn-card__description">
+            Deployed from <code className="qn-mono">contracts/src/Factory.sol</code>. Deploy your own and set its address in <code className="qn-mono">app/utils/ethereum.ts</code>.
+          </p>
+        </div>
+        <div className="qn-card__content">
+          <dl className="grid gap-4">
+            {FACTORY_CHAINS.map(({ id, name }) => (
+              <div key={id} className="grid gap-1">
+                <dt className="qn-label qn-label--muted">
+                  {name}
+                  {chainId === id ? ' · connected' : ''}
+                </dt>
+                <dd>
+                  <QnAddress value={CHAINS[id].factoryAddress} href={`${CHAINS[id].explorerUrl}/address/${CHAINS[id].factoryAddress}`} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </aside>
+    </div>
   );
 }

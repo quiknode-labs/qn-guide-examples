@@ -3,18 +3,17 @@
 import React, { useState, useEffect } from "react";
 import { useAccount } from "wagmi";
 import {
-  Container,
   Box,
   Button,
-  Card,
   Flex,
   Progress,
-  Notification,
   NumberInput,
   Stack,
   Text,
   Title,
 } from "@mantine/core";
+import { QnAlert, QnEmptyState } from "@/qn-kit/react";
+import { Header } from "./Header";
 import { formatEther } from "viem";
 import { useStakingContract } from "../hooks/useStakingContract";
 import { useRiskCheck } from "../hooks/useRiskCheck";
@@ -148,16 +147,11 @@ export function StakingForm() {
 
   if (!isConnected) {
     return (
-      <Container size="md" my={50}>
-        <Card withBorder p="xl" radius="md" className="card" ta="center">
-          <Title order={3} mb="lg">
-            Welcome to Risk-Based Staking
-          </Title>
-          <Text mb="xl" c="dimmed">
-            Please connect your wallet to continue
-          </Text>
-        </Card>
-      </Container>
+      <QnEmptyState
+        title="Welcome to risk-based staking"
+        description="Please connect your wallet to continue. You'll check your wallet's risk score first; staking opens once it meets the contract's threshold."
+        action={<Header variant="secondary" size="sm" />}
+      />
     );
   }
 
@@ -167,76 +161,84 @@ export function StakingForm() {
       ? formatEther(BigInt(stakedBalance))
       : "0";
   const riskScoreValue = riskScore ? Number(riskScore) : 0;
+  // Pass and fail colours are the kit's up/down tokens.
+  const verdictColor = canStake ? "var(--qn-up)" : "var(--qn-down)";
 
   return (
-    <Container size="md" my={50}>
+    <Stack gap="lg">
       {notification && (
-        <Notification
-          color={notification.type === "success" ? "green" : "red"}
-          onClose={() => setNotification(null)}
-          withCloseButton
-          mb="lg"
+        <QnAlert
+          tone={notification.type === "success" ? "success" : "destructive"}
+          title={notification.message}
+          action={
+            <button
+              type="button"
+              className="qn-btn qn-btn--ghost qn-btn--size-xs"
+              onClick={() => setNotification(null)}
+            >
+              Dismiss
+            </button>
+          }
         >
-          {notification.message}
           {notification.errorCode && (
-            <Text size="sm" mt="xs" c="dimmed">
-              Error Code: {notification.errorCode}
-            </Text>
+            <p>
+              Error code: <code className="qn-mono">{notification.errorCode}</code>
+            </p>
           )}
-        </Notification>
+        </QnAlert>
       )}
 
-      <Card withBorder p="xl" radius="md" className="card">
-        <Stack gap="xl">
-          <Title order={3} c="blue.8">
-            Stake ETH Securely
-          </Title>
+      <section className="qn-section" aria-labelledby="stake-title">
+        <div className="qn-section__head">
+          <div>
+            <h2 id="stake-title" className="qn-section__title">Stake ETH securely</h2>
+            <p className="qn-section__desc">Risk scores come from the Risk Assessment API, written onchain by Chainlink Functions.</p>
+          </div>
+        </div>
 
+        <Stack gap="lg">
           {/* Risk Score Section */}
-          <Card withBorder p="xl" radius="md" className="section-card">
+          <div className="qn-card qn-card--app">
             <Stack gap="md">
-              <Title order={4}>Wallet Risk Assessment</Title>
+              <Title order={4}>Wallet risk assessment</Title>
 
               {hasRiskScore ? (
                 <Box>
                   <Flex justify="space-between" align="center" mb="xs">
-                    <Text fw={500}>Your Risk Score:</Text>
-                    <Text fw={700} size="lg" c={canStake ? "green.6" : "red.6"}>
+                    <Text>Your risk score</Text>
+                    <Text size="lg" ff="monospace" c={verdictColor}>
                       {riskScoreValue}/100
                     </Text>
                   </Flex>
 
                   <Progress
                     value={riskScoreValue}
-                    color={canStake ? "green.6" : "red.6"}
-                    size="lg"
-                    mb="md"
-                    radius="xl"
+                    color={verdictColor}
+                    size="sm"
+                    mb="xs"
+                    radius="xs"
                   />
 
                   <Flex justify="space-between" mb="md">
                     <Text size="sm" c="dimmed">
-                      High Risk
+                      High risk
                     </Text>
                     <Text size="sm" c="dimmed">
-                      Low Risk
+                      Low risk
                     </Text>
                   </Flex>
 
                   <Text size="sm" c="dimmed" mb="md">
-                    Minimum Score Threshold: {Number(riskThreshold)}
+                    Minimum score threshold: <span className="qn-mono">{Number(riskThreshold)}</span>
                   </Text>
 
-                  <Text
-                    fw={600}
-                    c={canStake ? "green.6" : "red.6"}
-                    ta="center"
-                    mb="lg"
-                  >
-                    {canStake
-                      ? "✅ Your wallet is eligible to stake"
-                      : "❌ Your wallet does not meet the minimum safety threshold"}
-                  </Text>
+                  <Box mb="lg">
+                    <span className={`qn-badge ${canStake ? "qn-badge--success" : "qn-badge--destructive"}`}>
+                      {canStake
+                        ? "Your wallet is eligible to stake"
+                        : "Your wallet does not meet the minimum safety threshold"}
+                    </span>
+                  </Box>
 
                   <Button
                     variant="outline"
@@ -245,12 +247,12 @@ export function StakingForm() {
                     disabled={Boolean(isPending)}
                     fullWidth
                   >
-                    {isPending ? "Check Pending..." : "Re-check Risk Score"}
+                    {isPending ? "Check pending..." : "Re-check risk score"}
                   </Button>
                 </Box>
               ) : (
-                <Flex direction="column" align="center" py="xl">
-                  <Text mb="lg" ta="center">
+                <Flex direction="column" align="flex-start" gap="md">
+                  <Text c="dimmed">
                     Before staking, we need to verify your wallet&apos;s risk
                     profile. This helps ensure the security of our staking pool.
                   </Text>
@@ -258,33 +260,32 @@ export function StakingForm() {
                     onClick={handleCheckRisk}
                     loading={isCheckingApi || Boolean(isPending)}
                     disabled={Boolean(isPending)}
-                    size="lg"
-                    radius="md"
                   >
                     {isPending
-                      ? "Check Pending..."
-                      : "Check My Wallet Risk Score"}
+                      ? "Check pending..."
+                      : "Check my wallet risk score"}
                   </Button>
                 </Flex>
               )}
             </Stack>
-          </Card>
+          </div>
 
           {/* Staking Section */}
-          <Card withBorder p="xl" radius="md" className="section-card">
+          <div className="qn-card qn-card--app">
             <Stack gap="md">
-              <Flex justify="space-between" align="center">
-                <Title order={4}>Staking Dashboard</Title>
-                <Text fw={700} size="lg">
-                  Balance: {formattedBalance} ETH
+              <Flex justify="space-between" align="center" wrap="wrap" gap="sm">
+                <Title order={4}>Staking dashboard</Title>
+                <Text>
+                  <span className="qn-label qn-label--muted">Balance</span>{" "}
+                  <span className="qn-mono">{formattedBalance} ETH</span>
                 </Text>
               </Flex>
 
-              <Flex gap="xl" wrap="wrap">
+              <Flex gap="md" wrap="wrap">
                 {/* Stake Form */}
-                <Box style={{ flexGrow: 1, minWidth: "45%" }}>
-                  <Card withBorder radius="md" p="md" bg="gray.0">
-                    <Text fw={600} size="lg" mb="md">
+                <Box style={{ flexGrow: 1, flexBasis: 260, minWidth: 0 }}>
+                  <div className="qn-card qn-card--app">
+                    <Text size="md" mb="md">
                       Stake ETH
                     </Text>
                     <Stack>
@@ -292,29 +293,27 @@ export function StakingForm() {
                         value={stakeAmount}
                         onChange={(value) => setStakeAmount(value?.toString())}
                         placeholder="Amount in ETH"
+                        aria-label="Amount to stake, in ETH"
                         min={0}
                         step={0.01}
                         disabled={!canStake || isStaking}
-                        size="md"
-                        radius="md"
                       />
                       <Button
                         onClick={() => handleStake(stakeAmount || "0")}
                         disabled={!canStake || !stakeAmount || isStaking}
                         loading={isStaking}
                         fullWidth
-                        size="lg"
                       >
-                        Stake Now
+                        Stake now
                       </Button>
                     </Stack>
-                  </Card>
+                  </div>
                 </Box>
 
                 {/* Withdraw Form */}
-                <Box style={{ flexGrow: 1, minWidth: "45%" }}>
-                  <Card withBorder radius="md" p="md" bg="gray.0">
-                    <Text fw={600} size="lg" mb="md">
+                <Box style={{ flexGrow: 1, flexBasis: 260, minWidth: 0 }}>
+                  <div className="qn-card qn-card--app">
+                    <Text size="md" mb="md">
                       Withdraw ETH
                     </Text>
                     <Stack>
@@ -324,12 +323,11 @@ export function StakingForm() {
                           setWithdrawAmount(value?.toString())
                         }
                         placeholder="Amount in ETH"
+                        aria-label="Amount to withdraw, in ETH"
                         min={0}
                         max={Number(formattedBalance)}
                         step={0.01}
                         disabled={!Number(stakedBalance) || isWithdrawing}
-                        size="md"
-                        radius="md"
                       />
                       <Button
                         onClick={() => handleWithdraw(withdrawAmount || "0")}
@@ -341,18 +339,17 @@ export function StakingForm() {
                         loading={isWithdrawing}
                         variant="outline"
                         fullWidth
-                        size="lg"
                       >
                         Withdraw
                       </Button>
                     </Stack>
-                  </Card>
+                  </div>
                 </Box>
               </Flex>
             </Stack>
-          </Card>
+          </div>
         </Stack>
-      </Card>
-    </Container>
+      </section>
+    </Stack>
   );
 }

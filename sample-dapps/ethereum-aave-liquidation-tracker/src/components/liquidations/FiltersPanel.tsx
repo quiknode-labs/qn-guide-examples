@@ -84,24 +84,24 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="border-0 p-0">
+      <CardHeader className="sr-only">
         <CardTitle>Filters</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label>Date Range</Label>
+          <Label>Date range</Label>
           <div className="flex gap-2">
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
                   className={cn(
-                    'w-[200px] justify-start text-left font-normal',
+                    'flex-1 justify-start text-left',
                     !dateFrom && 'text-muted-foreground'
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  <CalendarIcon className="h-4 w-4" />
                   {dateFrom ? format(dateFrom, 'PPP') : 'From date'}
                 </Button>
               </PopoverTrigger>
@@ -119,11 +119,11 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
                 <Button
                   variant="outline"
                   className={cn(
-                    'w-[200px] justify-start text-left font-normal',
+                    'flex-1 justify-start text-left',
                     !dateTo && 'text-muted-foreground'
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  <CalendarIcon className="h-4 w-4" />
                   {dateTo ? format(dateTo, 'PPP') : 'To date'}
                 </Button>
               </PopoverTrigger>
@@ -166,7 +166,7 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
             {selectedAssets.map((asset) => (
               <div
                 key={asset}
-                className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm"
+                className="qn-badge qn-badge--outline flex items-center gap-1"
               >
                 {asset}
                 <button
@@ -176,6 +176,7 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
                     )
                   }
                   className="ml-1"
+                  aria-label={`Remove ${asset}`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -187,7 +188,7 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
         <div className="space-y-2">
           <Label>Addresses (one per line)</Label>
           <textarea
-            className="min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="qn-input min-h-[100px] w-full py-2 font-mono"
             placeholder="0x..."
             value={addresses}
             onChange={(e) => setAddresses(e.target.value)}
@@ -198,7 +199,7 @@ export function FiltersPanel({ filters, onFiltersChange }: FiltersPanelProps) {
         <Button variant="outline" onClick={handleReset}>
           Reset
         </Button>
-        <Button onClick={handleApplyFilters}>Apply Filters</Button>
+        <Button onClick={handleApplyFilters}>Apply filters</Button>
       </CardFooter>
     </Card>
   );

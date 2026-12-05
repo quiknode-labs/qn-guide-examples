@@ -3,21 +3,31 @@
 import React from "react";
 
 import { ConnectKitButton } from "connectkit";
-import { Box, Container, Group, Title } from "@mantine/core";
 
-export function Header() {
+// The header bar is QnAppShell's (HomePage.tsx). This is the control it shows on the right:
+// ConnectKit's connect flow drawn with the kit's qn-btn. Same modal as <ConnectKitButton />.
+export function Header({
+  variant = "default",
+  size = "xs",
+}: {
+  /** The header button is the page's one primary action; in-page copies use "secondary". */
+  variant?: "default" | "secondary";
+  size?: "xs" | "sm";
+}) {
+  const sizeClass = size === "xs" ? "qn-btn--size-xs" : "qn-btn--size-sm";
   return (
-    <Box className="header" py="md" mb="xl">
-      <Container size="lg">
-        <Group justify="space-between" align="center">
-          <Title order={2} c="blue.8" fw={700}>
-            Risk-Based Staking
-          </Title>
-          <Group>
-            <ConnectKitButton showBalance={true} theme="soft" />
-          </Group>
-        </Group>
-      </Container>
-    </Box>
+    <ConnectKitButton.Custom>
+      {({ isConnected, show, truncatedAddress, ensName }) =>
+        isConnected ? (
+          <button type="button" className={`qn-btn qn-btn--secondary ${sizeClass}`} onClick={show}>
+            <span className="qn-mono">{ensName ?? truncatedAddress}</span>
+          </button>
+        ) : (
+          <button type="button" className={`qn-btn qn-btn--${variant} ${sizeClass}`} onClick={show}>
+            Connect wallet
+          </button>
+        )
+      }
+    </ConnectKitButton.Custom>
   );
 }

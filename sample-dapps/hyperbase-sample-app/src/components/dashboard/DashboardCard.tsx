@@ -9,6 +9,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { generateSql } from "@/lib/sql-generator";
 import { detectVizType, ensureValidVizType } from "@/lib/auto-viz";
 import Link from "next/link";
+import { IconX } from "@/qn-kit/react";
 
 interface DashboardCardProps {
   card: DashboardCardType;
@@ -95,7 +96,7 @@ export default function DashboardCard({ card, editing, onRemove, onTextChange, f
     return (
       <div className="grid-card h-full relative group">
         {editing && onRemove && (
-          <button onClick={onRemove} className="absolute top-2 right-2 w-5 h-5 rounded-full bg-foreground/10 text-foreground-light hover:bg-qn-red/20 hover:text-qn-red text-xs z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">x</button>
+          <button onClick={onRemove} aria-label="Remove card" className="absolute top-2 right-2 w-6 h-6 rounded bg-muted text-muted-foreground hover:bg-destructive-subtle hover:text-destructive z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"><IconX size={12} /></button>
         )}
         <TextCard
           content={card.text_content || ""}
@@ -111,27 +112,27 @@ export default function DashboardCard({ card, editing, onRemove, onTextChange, f
   return (
     <div className="grid-card h-full flex flex-col overflow-hidden relative group">
       {editing && onRemove && (
-        <button onClick={onRemove} className="absolute top-1 right-1 w-5 h-5 rounded-full bg-foreground/10 text-foreground-light hover:bg-qn-red/20 hover:text-qn-red text-xs z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">x</button>
+        <button onClick={onRemove} aria-label="Remove card" className="absolute top-1 right-1 w-6 h-6 rounded bg-muted text-muted-foreground hover:bg-destructive-subtle hover:text-destructive z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"><IconX size={12} /></button>
       )}
 
       {/* Card header */}
-      <div className="px-3 py-1.5 border-b border-border flex items-center justify-between shrink-0">
+      <div className="px-3 h-8 border-b border-border flex items-center justify-between shrink-0">
         <Link
           href={question ? `/question/${question.id}` : "#"}
-          className="text-[11px] font-medium truncate hover:text-accent transition-colors"
+          className="text-[13px] truncate hover:underline transition-colors"
         >
           {question?.name || `Question #${card.question_id}`}
         </Link>
         <div className="flex items-center gap-1 ml-2 shrink-0">
           {error && (
-            <button onClick={loadAndRun} className="text-[10px] text-accent hover:underline">
-              retry
+            <button onClick={loadAndRun} className="qn-inline-link text-[11px]">
+              Try again
             </button>
           )}
           {result && !error && (
             <button
               onClick={() => setShowVizPicker(!showVizPicker)}
-              className="text-[10px] text-foreground-light hover:text-foreground font-mono"
+              className="qn-label qn-label--muted hover:text-foreground"
             >
               {vizType}
             </button>
@@ -150,8 +151,9 @@ export default function DashboardCard({ card, editing, onRemove, onTextChange, f
       <div className="flex-1 min-h-0 overflow-hidden">
         {loading && <LoadingSpinner className="h-full" />}
         {error && !loading && (
-          <div className="text-xs text-qn-red p-3 flex items-center justify-center h-full text-center">
-            {error}
+          <div className="p-3 h-full overflow-auto" role="alert">
+            <p className="text-[13px] text-destructive mb-1">The query failed</p>
+            <p className="text-xs font-mono text-muted-foreground break-words">{error}</p>
           </div>
         )}
         {result && !loading && !error && (

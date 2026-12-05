@@ -1,26 +1,18 @@
-
-
-
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
+import { QnAddress } from "@/qn-kit/react";
 import Balance, { BalanceProps } from "./Balance";
 
 const BalanceCard = ({ walletAddress }: BalanceProps) => (
-    <Card>
-        <CardHeader>
-            <span className="hidden sm:inline">{walletAddress}</span>
-            <span className="sm:hidden">{abbreviateAddress(walletAddress)}</span>
-        </CardHeader>
-        <CardContent>
+    <section className="qn-section" aria-label="Wallet">
+        <div className="qn-section__head">
+            <div className="qn-stack qn-stack--xs">
+                <span className="qn-label qn-label--muted">Wallet</span>
+                <QnAddress value={walletAddress} chars={20} href={`https://explorer.solana.com/address/${walletAddress}`} />
+            </div>
+        </div>
+        <div className="qn-grid qn-grid--4">
             <Balance walletAddress={walletAddress} />
-        </CardContent>
-    </Card>
+        </div>
+    </section>
 );
 
 export default BalanceCard;
-
-function abbreviateAddress(address: string, startLength = 4, endLength = 4) {
-    if (address.length <= startLength + endLength) {
-        return address; // Return the original address if it's too short to abbreviate
-    }
-    return `${address.slice(0, startLength)}...${address.slice(-endLength)}`;
-}

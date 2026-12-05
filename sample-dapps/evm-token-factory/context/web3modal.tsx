@@ -1,6 +1,7 @@
 'use client'
 
 import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react'
+import { qnWeb3ModalThemeMode, qnWeb3ModalThemeVariables, syncWeb3ModalTheme } from '../qn-kit/adapters/reown'
 
 // 1. Get projectId using environment variable
 const projectId = process.env.NEXT_PUBLIC_PROJECT_ID as string;
@@ -65,13 +66,17 @@ if (chains.length === 0) {
 validateConstants(chains, projectId);
 
 // 5. Create a Web3Modal instance
-createWeb3Modal({
+const modal = createWeb3Modal({
   ethersConfig,
   chains,
   projectId,
   enableAnalytics: true, // Optional - defaults to your Cloud configuration
-  enableOnramp: true // Optional - false as default
+  enableOnramp: true, // Optional - false as default
+  // Quicknode sample app look: kit tokens, following the page's light/dark theme
+  themeMode: qnWeb3ModalThemeMode(),
+  themeVariables: qnWeb3ModalThemeVariables
 })
+syncWeb3ModalTheme(modal)
 
 export function Web3Modal({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

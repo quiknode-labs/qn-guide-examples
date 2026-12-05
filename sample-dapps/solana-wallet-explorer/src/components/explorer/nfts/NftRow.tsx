@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import Image from 'next/image';
 import { DasApiAsset, DasApiAssetList } from '@/app/api/wallet/das/types';
+import { QnEmptyState, QnErrorState } from '@/qn-kit/react';
 
 export interface NftProps {
     walletAddress: string;
@@ -37,13 +38,17 @@ const NftRow = ({ walletAddress }: NftProps) => {
     const nextPage = () => setCurrentPage((prev) => prev + 1);
     const prevPage = () => setCurrentPage((prev) => prev - 1);
 
-    if (error) return <div>Error: {error}</div>;
-    if (loading) return <div>Loading...</div>;
-    if (!tokens.length) return <div>No tokens found</div>;
+    if (error) return <QnErrorState title="Couldn't load NFTs" error={error} />;
+    if (loading) return (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" aria-busy="true">
+            {Array.from({ length: 5 }, (_, i) => <div key={i} className="qn-skeleton aspect-square" />)}
+        </div>
+    );
+    if (!tokens.length) return <QnEmptyState title="No tokens found" description="The DAS API returned no assets for this wallet. Try another address." />;
 
     return (
         <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {tokens.map((token, index) => {
                     //@ts-ignore
                     const imageUri = token.content.links?.image; // Using optional chaining
@@ -53,13 +58,12 @@ const NftRow = ({ walletAddress }: NftProps) => {
                     }
 
                     return (
-                        <div key={token.id as unknown as string} className="flex flex-col items-center">
-                            <div className="w-full h-48 relative rounded-lg overflow-hidden"> {/* Adjust width and height as needed */}
+                        <div key={token.id as unknown as string} className="flex flex-col">
+                            <div className="w-full aspect-square relative rounded-sm overflow-hidden border border-border bg-muted"> {/* Adjust width and height as needed */}
                                 <Image
                                     src={imageUri}
                                     alt={`Token ${index + 1 + (currentPage - 1) * tokensPerPage}`}
                                     fill // replaces layout="fill"
-                                    className="rounded-lg"
                                     style={{ objectFit: 'cover' }} // replaces objectFit="cover"
                                     sizes="(max-width: 768px) 100vw, 50vw" // Include if you need to specify sizes
                                 />
@@ -69,9 +73,12 @@ const NftRow = ({ walletAddress }: NftProps) => {
                     );
                 })}
             </div>
-            <div className="flex justify-between mt-4">
-                <Button onClick={prevPage} disabled={currentPage === 1}>Previous</Button>
-                <Button onClick={nextPage} disabled={tokens.length < tokensPerPage}>Next</Button>
+            <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+                <span className="qn-toolbar__count">Page {currentPage}</span>
+                <div className="qn-row" style={{ gap: 8 }}>
+                    <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage === 1}>Previous</Button>
+                    <Button variant="outline" size="sm" onClick={nextPage} disabled={tokens.length < tokensPerPage}>Next</Button>
+                </div>
             </div>
         </>
     );

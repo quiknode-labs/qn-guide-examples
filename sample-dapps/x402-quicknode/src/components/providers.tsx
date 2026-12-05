@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConnectKitProvider } from "connectkit";
 import { useState, type ReactNode } from "react";
+import { qnConnectKitTheme } from "@/qn-kit/adapters/connectkit";
 import { createConfig, http, WagmiProvider } from "wagmi";
 import { baseSepolia } from "wagmi/chains";
 import { coinbaseWallet, injected } from "wagmi/connectors";
@@ -32,7 +33,10 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <ConnectKitProvider>{children}</ConnectKitProvider>
+        {/* Kit tokens only, so the modal follows the light/dark toggle (see qn-kit/adapters/connectkit.ts). */}
+        <ConnectKitProvider theme="minimal" customTheme={qnConnectKitTheme}>
+          {children}
+        </ConnectKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );

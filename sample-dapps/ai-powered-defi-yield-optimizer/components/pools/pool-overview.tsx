@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -18,7 +17,8 @@ import { EnhancedPoolCard } from "./enhanced-pool-card";
 import { aerodromeApi } from "@/lib/api";
 import { mockPools } from "@/lib/mock-data";
 import { hasAnyToken } from "@/lib/utils";
-import { Wifi, WifiOff, Shield, AlertTriangle, Filter } from "lucide-react";
+import { Shield, Filter } from "lucide-react";
+import { QnAlert, QnEmptyState } from "../../qn-kit/react";
 
 interface PoolOverviewProps {
   onStartQuiz: () => void;
@@ -108,7 +108,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
         setUsingMockData(true);
         setHasMorePools(false);
         setError(
-          "Using demo data. Configure NEXT_PUBLIC_QUICKNODE_ENDPOINT to connect to live API."
+          "Using demo data. Set QUICKNODE_ENDPOINT_URL in .env to load live pools."
         );
         
         // Notify parent component about loaded pools (even if mock)
@@ -204,30 +204,33 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
   const activeFiltersCount = Object.values(filters).filter(Boolean).length;
   const poolsToShow = filteredPools.slice(0, displayCount);
 
+  const filterOptions: { key: keyof typeof filters; id: string; label: string; hint: string }[] = [
+    { key: "cbTokensOnly", id: "cbTokens", label: "CB tokens only", hint: "Pools with Coinbase tokens" },
+    { key: "stableOnly", id: "stable", label: "Stable pools", hint: "Low volatility pairs" },
+    { key: "volatileOnly", id: "volatile", label: "Volatile pools", hint: "Higher risk/reward pairs" },
+    { key: "concentratedOnly", id: "concentrated", label: "Concentrated liquidity", hint: "Advanced LP strategies" },
+  ];
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <section className="qn-section">
+      <div className="qn-section__head">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            Top Aerodrome Pools
-          </h2>
-          <p className="text-gray-600">
-            Discover high-yield liquidity opportunities on Base
+          <h2 className="qn-section__title">Top Aerodrome pools</h2>
+          <p className="qn-section__desc">
+            Verified pools from the Swap API&apos;s Aerodrome <code className="qn-mono">/pools/detailed</code> endpoint
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="relative"
+            aria-expanded={showFilters}
           >
-            <Filter className="w-4 h-4 mr-2" />
+            <Filter className="w-4 h-4" />
             Filters
             {activeFiltersCount > 0 && (
-              <Badge className="ml-2 px-1.5 py-0.5 text-xs bg-blue-600">
-                {activeFiltersCount}
-              </Badge>
+              <Badge variant="outline">{activeFiltersCount}</Badge>
             )}
           </Button>
 
@@ -237,153 +240,94 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
               setSortBy(value)
             }
           >
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Sort pools">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="tvl">Sort by TVL</SelectItem>
               <SelectItem value="apr">Sort by APR</SelectItem>
-              <SelectItem value="volume">Sort by Volume</SelectItem>
+              <SelectItem value="volume">Sort by volume</SelectItem>
             </SelectContent>
           </Select>
 
-          <Button
-            onClick={onStartQuiz}
-            size="lg"
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            Build My Strategy
-          </Button>
+          <Button onClick={onStartQuiz}>Build my strategy</Button>
         </div>
       </div>
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="bg-white border rounded-lg p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-gray-900">Filter Pools</h3>
+        <div className="qn-card qn-card--app">
+          <div className="qn-card__header flex flex-row items-center justify-between">
+            <h3 className="qn-card__title">Filter pools</h3>
             {activeFiltersCount > 0 && (
               <Button variant="ghost" size="sm" onClick={clearAllFilters}>
-                Clear All
+                Clear all
               </Button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="cbTokens"
-                checked={filters.cbTokensOnly}
-                onCheckedChange={(checked) =>
-                  handleFilterChange("cbTokensOnly", checked as boolean)
-                }
-              />
-              <Label htmlFor="cbTokens" className="text-sm font-medium">
-                CB Tokens Only
-                <p className="text-xs text-gray-600">
-                  Pools with Coinbase tokens
-                </p>
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="stable"
-                checked={filters.stableOnly}
-                onCheckedChange={(checked) =>
-                  handleFilterChange("stableOnly", checked as boolean)
-                }
-              />
-              <Label htmlFor="stable" className="text-sm font-medium">
-                Stable Pools
-                <p className="text-xs text-gray-600">Low volatility pairs</p>
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="volatile"
-                checked={filters.volatileOnly}
-                onCheckedChange={(checked) =>
-                  handleFilterChange("volatileOnly", checked as boolean)
-                }
-              />
-              <Label htmlFor="volatile" className="text-sm font-medium">
-                Volatile Pools
-                <p className="text-xs text-gray-600">
-                  Higher risk/reward pairs
-                </p>
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="concentrated"
-                checked={filters.concentratedOnly}
-                onCheckedChange={(checked) =>
-                  handleFilterChange("concentratedOnly", checked as boolean)
-                }
-              />
-              <Label htmlFor="concentrated" className="text-sm font-medium">
-                Concentrated Liquidity
-                <p className="text-xs text-gray-600">Advanced LP strategies</p>
-              </Label>
-            </div>
+          <div className="qn-card__content grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filterOptions.map((option) => (
+              <div key={option.key} className="flex items-start gap-2">
+                <Checkbox
+                  id={option.id}
+                  checked={filters[option.key]}
+                  onCheckedChange={(checked) =>
+                    handleFilterChange(option.key, checked as boolean)
+                  }
+                  className="mt-0.5"
+                />
+                <Label htmlFor={option.id} className="text-sm">
+                  {option.label}
+                  <span className="block mt-1 text-[13px] text-muted-foreground">
+                    {option.hint}
+                  </span>
+                </Label>
+              </div>
+            ))}
           </div>
-
         </div>
       )}
 
       {/* API Status Alerts */}
       {error && (
-        <Alert>
-          <WifiOff className="h-4 w-4" />
-          <AlertDescription className="flex items-center justify-between">
-            <span>{error}</span>
-            <Badge variant="secondary">Demo Mode</Badge>
-          </AlertDescription>
-        </Alert>
+        <QnAlert tone="info" title="Demo mode">
+          <p>{error}</p>
+        </QnAlert>
       )}
 
-      {!error && !usingMockData && (
-        <Alert className="border-green-200 bg-green-50">
-          <Wifi className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-green-800">
-            <div className="flex items-center justify-between">
-              <span>
-                Connected to Quicknode Aerodrome API - Live verified pools
-              </span>
-              {verificationStatus && (
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-white">
-                    <Shield className="w-3 h-3 mr-1" />
-                    {verificationStatus.listedTokensCount} verified tokens
-                  </Badge>
-                </div>
-              )}
-            </div>
-          </AlertDescription>
-        </Alert>
+      {!loading && !error && !usingMockData && allPools.length > 0 && (
+        <QnAlert
+          tone="success"
+          title="Connected to the Quicknode Aerodrome API: live, verified pools"
+          action={
+            verificationStatus ? (
+              <Badge variant="outline">
+                <Shield className="w-3 h-3" />
+                {verificationStatus.listedTokensCount} verified tokens
+              </Badge>
+            ) : undefined
+          }
+        />
       )}
-
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" aria-busy="true" aria-label="Loading pools">
           {Array.from({ length: initialDisplayCount }).map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="bg-white rounded-lg border p-6 space-y-4">
+            <div key={i} className="qn-card qn-card--app">
+              <div className="qn-card__content space-y-4">
                 <div className="flex justify-between items-start">
-                  <div className="h-4 bg-gray-200 rounded w-24"></div>
-                  <div className="h-6 bg-gray-200 rounded w-16"></div>
+                  <span className="qn-skeleton h-4 w-24" />
+                  <span className="qn-skeleton h-5 w-16" />
                 </div>
                 <div className="space-y-3">
-                  <div className="h-3 bg-gray-200 rounded w-full"></div>
-                  <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  <span className="qn-skeleton h-3 w-full" />
+                  <span className="qn-skeleton h-3 w-3/4" />
+                  <span className="qn-skeleton h-3 w-1/2" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="h-12 bg-gray-200 rounded"></div>
-                  <div className="h-12 bg-gray-200 rounded"></div>
+                  <span className="qn-skeleton h-12" />
+                  <span className="qn-skeleton h-12" />
                 </div>
               </div>
             </div>
@@ -391,25 +335,35 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {allPools.length === 0 && (
+            <QnEmptyState
+              title="No verified pools came back"
+              description={
+                <>
+                  Check that <code className="qn-mono">QUICKNODE_ENDPOINT_URL</code> in{" "}
+                  <code className="qn-mono">.env</code> points at a Base mainnet endpoint with the
+                  Aerodrome Swap API add-on, then reload.
+                </>
+              }
+            />
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {poolsToShow.map((pool) => (
               <EnhancedPoolCard key={pool.address} pool={pool} />
             ))}
           </div>
 
           {filteredPools.length === 0 && allPools.length > 0 && (
-            <div className="text-center py-8">
-              <AlertTriangle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                No pools match your filters
-              </h3>
-              <p className="text-gray-600 mb-4">
-                Try adjusting your filter criteria to see more pools.
-              </p>
-              <Button variant="outline" onClick={clearAllFilters}>
-                Clear All Filters
-              </Button>
-            </div>
+            <QnEmptyState
+              title="No pools match your filters"
+              description="Turn off a filter, or try stable pools only."
+              action={
+                <Button variant="outline" size="sm" onClick={clearAllFilters}>
+                  Clear all filters
+                </Button>
+              }
+            />
           )}
 
           {hasMorePools && filteredPools.length > displayCount && (
@@ -419,9 +373,8 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
                 onClick={() =>
                   setDisplayCount((prev) => prev + initialDisplayCount)
                 }
-                className="px-8 bg-transparent"
               >
-                Show More Pools
+                Show more pools
               </Button>
             </div>
           )}
@@ -433,29 +386,20 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
                 <Button
                   variant="outline"
                   onClick={loadMorePools}
-                  className="px-8 bg-transparent"
                   disabled={loadingMore}
                 >
-                  {loadingMore ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
-                      Loading More...
-                    </>
-                  ) : (
-                    "Load More Pools"
-                  )}
+                  {loadingMore ? "Loading more…" : "Load more pools"}
                 </Button>
               </div>
             )}
 
           {!hasMorePools && poolsToShow.length > 0 && (
-            <div className="text-center text-gray-500 text-sm">
-              <AlertTriangle className="w-4 h-4 inline mr-1" />
+            <p className="text-center text-[13px] text-muted-foreground">
               All verified pools loaded
-            </div>
+            </p>
           )}
         </>
       )}
-    </div>
+    </section>
   );
 }

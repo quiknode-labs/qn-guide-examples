@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import clsx from "clsx";
 import type { ColumnMeta } from "@/types";
 import { formatNumber, formatUsd, isUsdColumn } from "@/lib/format";
+import { QnEmptyState } from "@/qn-kit/react";
 
 interface ResultsTableProps {
   meta: ColumnMeta[];
@@ -64,31 +65,33 @@ export default function ResultsTable({ meta, data }: ResultsTableProps) {
 
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center py-12 text-sm text-[var(--color-text-secondary)]">
-        No results
-      </div>
+      <QnEmptyState
+        title="The query returned no rows"
+        description="Try another parameter value, or use Try sample to fill in a recent onchain value."
+      />
     );
   }
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-sm border border-border">
+        <table className="qn-table qn-table--dense">
           <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+            <tr>
               {meta.map((col) => (
                 <th
                   key={col.name}
                   onClick={() => handleSort(col.name)}
+                  aria-sort={sortCol === col.name ? (sortAsc ? "ascending" : "descending") : undefined}
                   className={clsx(
-                    "cursor-pointer whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)]",
-                    isNumericType(col.type) && "text-right"
+                    "cursor-pointer whitespace-nowrap hover:text-foreground",
+                    isNumericType(col.type) && "is-numeric"
                   )}
                 >
                   <span className="inline-flex items-center gap-1">
                     {col.name}
                     {sortCol === col.name && (
-                      <span className="text-[var(--color-brand)]">
+                      <span className="text-foreground">
                         {sortAsc ? "↑" : "↓"}
                       </span>
                     )}
@@ -99,16 +102,13 @@ export default function ResultsTable({ meta, data }: ResultsTableProps) {
           </thead>
           <tbody>
             {displayed.map((row, i) => (
-              <tr
-                key={i}
-                className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-bg-secondary)] transition-colors"
-              >
+              <tr key={i}>
                 {meta.map((col) => (
                   <td
                     key={col.name}
                     className={clsx(
-                      "whitespace-nowrap px-3 py-2 font-mono text-xs",
-                      isNumericType(col.type) && "text-right"
+                      "whitespace-nowrap font-mono text-[13px]",
+                      isNumericType(col.type) && "is-numeric"
                     )}
                     title={String(row[col.name] ?? "")}
                   >
@@ -122,8 +122,9 @@ export default function ResultsTable({ meta, data }: ResultsTableProps) {
       </div>
       {visibleRows < data.length && (
         <button
+          type="button"
           onClick={() => setVisibleRows((v) => v + PAGE_SIZE)}
-          className="text-sm font-medium text-[var(--color-brand)] hover:underline"
+          className="qn-btn qn-btn--secondary qn-btn--size-xs"
         >
           Show more ({data.length - visibleRows} remaining)
         </button>

@@ -36,8 +36,8 @@ class ChartErrorBoundary extends Component<
       return (
         <div className="flex items-center justify-center h-full text-center p-4">
           <div>
-            <div className="text-xs text-foreground-light font-mono mb-1">Chart render error</div>
-            <div className="text-[10px] text-foreground-light/60 font-mono">{this.state.error}</div>
+            <div className="text-xs text-muted-foreground font-mono mb-1">Chart render error</div>
+            <div className="text-[11px] text-muted-foreground font-mono">{this.state.error}</div>
           </div>
         </div>
       );

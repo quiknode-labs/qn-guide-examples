@@ -1,11 +1,12 @@
 import React from 'react'
-import { Card, CardHeader, CardContent, CardTitle } from "../../ui/card";
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "../../ui/card";
 import { TransactionsTable, TransactionProps } from "./TransactionsTable";
 
 const TransactionCard = ({ walletAddress }: TransactionProps) => (
   <Card>
-    <CardHeader className="flex flex-row items-center space-y-0">
-      <CardTitle className="text-sm font-medium">Transaction History</CardTitle>
+    <CardHeader>
+      <CardTitle>Transactions</CardTitle>
+      <CardDescription>Latest 100 transactions from <code className="qn-mono">bb_getAddress</code> (Blockbook add-on).</CardDescription>
     </CardHeader>
     <CardContent>
       <TransactionsTable walletAddress={walletAddress} />

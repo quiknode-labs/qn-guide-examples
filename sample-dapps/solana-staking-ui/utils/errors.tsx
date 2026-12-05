@@ -1,4 +1,3 @@
-import { Code, Flex, Text } from "@radix-ui/themes";
 import {
   isWalletStandardError,
   WALLET_STANDARD_ERROR__FEATURES__WALLET_ACCOUNT_CHAIN_UNSUPPORTED,
@@ -57,16 +56,14 @@ export function getErrorMessage(
 ): React.ReactNode {
   if (err instanceof ValidatorStakingError) {
     return (
-      <Flex direction="column" gap="2">
-        <Text as="p" color="red">
-          {err.message}
-        </Text>
+      <div className="grid gap-2">
+        <div className="text-destructive">{err.message}</div>
         {err.code && (
-          <Text as="p" size="2" color="gray">
-            Error Code: <Code>{err.code}</Code>
-          </Text>
+          <div className="text-[13px] text-muted-foreground">
+            Error code: <code className="qn-mono">{err.code}</code>
+          </div>
         )}
-      </Flex>
+      </div>
     );
   } else if (
     isWalletStandardError(
@@ -76,7 +73,7 @@ export function getErrorMessage(
   ) {
     return (
       <>
-        This account does not support the <Code>{err.context.featureName}</Code>{" "}
+        This account does not support the <code className="qn-mono">{err.context.featureName}</code>{" "}
         feature
       </>
     );
@@ -87,28 +84,28 @@ export function getErrorMessage(
     )
   ) {
     return (
-      <Flex direction="column" gap="4">
-        <Text as="p">
+      <div className="grid gap-4">
+        <div>
           The wallet '{err.context.walletName}' (
           {err.context.supportedChains.sort().map((chain, ii, { length }) => (
             <React.Fragment key={chain}>
-              <Code>{chain}</Code>
+              <code className="qn-mono">{chain}</code>
               {ii === length - 1 ? null : ", "}
             </React.Fragment>
           ))}
-          ) does not support the <Code>{err.context.featureName}</Code> feature.
-        </Text>
-        <Text as="p" trim="end">
+          ) does not support the <code className="qn-mono">{err.context.featureName}</code> feature.
+        </div>
+        <div>
           Features supported:
           <ul>
             {err.context.supportedFeatures.sort().map((featureName) => (
               <li key={featureName}>
-                <Code>{featureName}</Code>
+                <code className="qn-mono">{featureName}</code>
               </li>
             ))}
           </ul>
-        </Text>
-      </Flex>
+        </div>
+      </div>
     );
   } else if (
     isWalletStandardError(
@@ -117,22 +114,22 @@ export function getErrorMessage(
     )
   ) {
     return (
-      <Flex direction="column" gap="4">
-        <Text as="p">
+      <div className="grid gap-4">
+        <div>
           This account does not support the chain{" "}
-          <Code>{err.context.chain}</Code>.
-        </Text>
-        <Text as="p" trim="end">
+          <code className="qn-mono">{err.context.chain}</code>.
+        </div>
+        <div>
           Chains supported:
           <ul>
             {err.context.supportedChains.sort().map((chain) => (
               <li key={chain}>
-                <Code>{chain}</Code>
+                <code className="qn-mono">{chain}</code>
               </li>
             ))}
           </ul>
-        </Text>
-      </Flex>
+        </div>
+      </div>
     );
   } else if (err && typeof err === "object" && "message" in err) {
     return String(err.message);

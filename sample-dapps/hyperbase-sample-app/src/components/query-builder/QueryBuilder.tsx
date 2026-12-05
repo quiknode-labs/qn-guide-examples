@@ -17,6 +17,7 @@ import VisualizationRenderer from "@/components/visualization/VisualizationRende
 import ChartTypePicker from "@/components/visualization/ChartTypePicker";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import Modal from "@/components/shared/Modal";
+import { QnEmptyState, QnErrorState } from "@/qn-kit/react";
 
 interface QueryBuilderProps {
   initialTable?: string;
@@ -110,7 +111,7 @@ export default function QueryBuilder({ initialTable, initialQuery }: QueryBuilde
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl">
       {/* Steps */}
       <div className="space-y-4 mb-6">
         <TablePicker
@@ -162,10 +163,10 @@ export default function QueryBuilder({ initialTable, initialQuery }: QueryBuilde
 
             {/* Actions */}
             <div className="flex items-center gap-3">
-              <button onClick={executeQuery} disabled={loading} className="btn-primary">
+              <button onClick={executeQuery} disabled={loading} className="qn-btn qn-btn--default qn-btn--size-sm">
                 {loading ? "Running..." : "Visualize"}
               </button>
-              <button onClick={() => { setSaveOpen(true); setSaveError(null); }} className="btn-secondary">
+              <button onClick={() => { setSaveOpen(true); setSaveError(null); }} className="qn-btn qn-btn--secondary qn-btn--size-sm">
                 Save
               </button>
             </div>
@@ -175,11 +176,14 @@ export default function QueryBuilder({ initialTable, initialQuery }: QueryBuilde
 
       {/* Results */}
       {loading && <LoadingSpinner className="h-32" />}
-      {error && <div className="p-4 text-qn-red text-sm font-mono step-card">{error}</div>}
-      {result && !loading && (
+      {error && !loading && <QnErrorState error={error} onRetry={executeQuery} />}
+      {result && !loading && result.rows.length === 0 && (
+        <QnEmptyState title="No rows returned" description="Nothing matched. Remove a filter or raise the limit, then visualize again." />
+      )}
+      {result && !loading && result.rows.length > 0 && (
         <div className="step-card">
-          <div className="flex items-center justify-between mb-4">
-            <div className="text-xs text-foreground-light font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="text-xs text-muted-foreground font-mono tabular-nums">
               {result.metadata.row_count} rows · {result.metadata.execution_time_ms}ms
             </div>
             <ChartTypePicker value={vizType} onChange={setVizType} result={result} />
@@ -191,25 +195,26 @@ export default function QueryBuilder({ initialTable, initialQuery }: QueryBuilde
       )}
 
       {/* Save Modal */}
-      <Modal open={saveOpen} onClose={() => setSaveOpen(false)} title="Save Question">
+      <Modal open={saveOpen} onClose={() => setSaveOpen(false)} title="Save question">
         <div className="space-y-3">
           <input
             type="text"
             value={saveName}
             onChange={(e) => setSaveName(e.target.value)}
             placeholder="Question name..."
-            className="input-ring w-full"
+            className="qn-input qn-input--sm"
+            aria-label="Question name"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && handleSave()}
           />
           {saveError && (
-            <div className="text-xs text-qn-red font-mono">{saveError}</div>
+            <p className="qn-field__error qn-mono">{saveError}</p>
           )}
           <div className="flex justify-end gap-2">
-            <button onClick={() => setSaveOpen(false)} className="btn-secondary text-sm" disabled={saving}>
+            <button onClick={() => setSaveOpen(false)} className="qn-btn qn-btn--secondary qn-btn--size-sm" disabled={saving}>
               Cancel
             </button>
-            <button onClick={handleSave} className="btn-primary h-10 text-sm" disabled={saving || !saveName.trim()}>
+            <button onClick={handleSave} className="qn-btn qn-btn--default qn-btn--size-sm" disabled={saving || !saveName.trim()}>
               {saving ? "Saving..." : "Save"}
             </button>
           </div>

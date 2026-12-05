@@ -32,10 +32,10 @@ const ActionForm: React.FC<ActionFormProps> = ({ action, onSubmit, baseUrl }) =>
     };
 
     return (
-        <form onSubmit={handleSubmit} className="w-full">
+        <form onSubmit={handleSubmit} className="grid w-full gap-2">
             {action.parameters?.map((param: ActionParameter) => (
-                <div key={param.name} className="mb-2">
-                    <label htmlFor={param.name} className="block text-sm font-medium text-gray-700 ">
+                <div key={param.name} className="qn-field">
+                    <label htmlFor={param.name} className="qn-field__label">
                         {param.label || param.name}
                     </label>
                     <input
@@ -44,14 +44,14 @@ const ActionForm: React.FC<ActionFormProps> = ({ action, onSubmit, baseUrl }) =>
                         name={param.name}
                         required={param.required}
                         onChange={(e) => handleParamChange(param.name, e.target.value)}
-                        className="min-w-max px-4 py-2 mt-1 text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="qn-input qn-input--sm w-full"
                         placeholder={`Enter ${param.label || param.name}`}
                     />
                 </div>
             ))}
             <button
                 type="submit"
-                className="w-full px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                className="qn-btn qn-btn--secondary qn-btn--size-sm w-full"
             >
                 {action.label}
             </button>
