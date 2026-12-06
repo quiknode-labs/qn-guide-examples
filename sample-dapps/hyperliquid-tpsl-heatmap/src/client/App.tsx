@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BboState, ClientState, ClusterBucket, RecentEvent } from '../shared/types';
 import { HeatmapCanvas } from './HeatmapCanvas';
+import { QnAlert, QnEmptyState, QnErrorState, QnSelect, QnSkeletonRows, QnStat } from '../qn-kit/react';
 
 function wsUrl(): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -33,53 +34,80 @@ export function App() {
   const bucketPct = state?.bucketSizePct ?? 0.75;
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <a className="eyebrow eyebrowLink" href="https://www.quicknode.com/chains/hyperliquid" target="_blank" rel="noreferrer">
-            Quicknode Hyperliquid gRPC
-          </a>
-          <h1>TP/SL Heatmap</h1>
-        </div>
-        <div className="topbarActions">
-          <AssetPicker
-            coins={state?.coins ?? ['BTC']}
-            selectedCoin={coin}
-            onSelect={setSelectedCoin}
-          />
+    <div className="hm-screen">
+      <div className="hm-toolbar">
+        <div className="hm-toolbar__title">
+          <h1 className="hm-title">TP/SL heatmap</h1>
           <StatusPill mode={state?.mode ?? 'demo'} connected={connected} status={state?.status ?? 'Connecting'} />
         </div>
-      </header>
+        <AssetPicker
+          coins={state?.coins ?? ['BTC']}
+          selectedCoin={coin}
+          onSelect={setSelectedCoin}
+        />
+      </div>
 
-      <section className="metrics" aria-label="Market summary">
+      <ScreenNotice state={state} connected={connected} />
+
+      <section className="qn-statbar" aria-label="Market summary">
         <Metric label="Best bid" value={price(bbo?.bid)} accent="green" />
         <Metric label="Best ask" value={price(bbo?.ask)} accent="ask" />
         <Metric label="Spread" value={bps(bbo?.spreadBps)} />
         <Metric label="Visible notional" value={compact(sumNotional(buckets))} />
+        <Metric label="Bucket" value={`~${price(bucketSize)} / ${bucketPct}%`} />
       </section>
 
       <section className="workspace">
-        <div className="chartPanel">
-          <div className="panelHeader">
-            <div>
-              <p className="panelKicker">{coin} trigger levels</p>
-              <h2>Resting TP/SL clusters</h2>
-            </div>
-            <div className="panelTools">
+        <div className="chartPanel qn-card qn-card--app qn-card--flush">
+          <div className="qn-card__bar">
+            <h2 className="qn-card__title">Resting TP/SL clusters</h2>
+            <span className="qn-badge qn-badge--outline">{coin}</span>
+            <div className="qn-card__bar-meta">
               <IntensityLegend />
-              <div className="bucketLabel">~{price(bucketSize)} / {bucketPct}% buckets</div>
             </div>
           </div>
-          <HeatmapCanvas buckets={buckets} bbo={bbo} />
+          {state ? (
+            <HeatmapCanvas buckets={buckets} bbo={bbo} />
+          ) : (
+            <div className="hm-pad"><QnSkeletonRows rows={14} height={18} /></div>
+          )}
         </div>
 
         <aside className="sideRail">
-          <TopBuckets buckets={topBuckets} mid={bbo?.mid} />
-          <EventFeed events={events} />
+          <TopBuckets buckets={topBuckets} mid={bbo?.mid} loading={!state} />
+          <EventFeed events={events} loading={!state} />
         </aside>
       </section>
-    </main>
+    </div>
   );
+}
+
+// Demo mode (no credentials, or DEMO_MODE=true), a dropped connection to the local server,
+// or a gRPC stream error reported by the server (its status ends in "Reconnecting in Ns").
+function ScreenNotice({ state, connected }: { state: ClientState | null; connected: boolean }) {
+  if (state && !connected) {
+    return (
+      <QnErrorState
+        title="Lost the connection to the local server"
+        error="The WebSocket to /ws closed. Check the terminal running the server, then reload."
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+  if (state?.mode === 'demo') {
+    return (
+      <QnAlert tone="warning" title="Showing demo data. Add your Quicknode gRPC endpoint for live TP/SL orders">
+        <p>
+          Set <code className="qn-mono">QUICKNODE_GRPC_ENDPOINT</code> and <code className="qn-mono">QUICKNODE_GRPC_TOKEN</code> in{' '}
+          <code className="qn-mono">.env</code> (and <code className="qn-mono">DEMO_MODE=false</code>), then restart the server.
+        </p>
+      </QnAlert>
+    );
+  }
+  if (state?.mode === 'live' && /Reconnecting in/.test(state.status)) {
+    return <QnErrorState title="A Quicknode gRPC stream failed" error={state.status} />;
+  }
+  return null;
 }
 
 function AssetPicker({
@@ -91,50 +119,17 @@ function AssetPicker({
   selectedCoin: string;
   onSelect: (coin: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    function close(event: MouseEvent) {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
-
   return (
-    <div className="assetPicker" ref={ref}>
-      <button
-        className="assetButton"
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span>{selectedCoin}</span>
-        <i aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="assetMenu" role="listbox" aria-label="Select asset">
-          {coins.map((coin) => (
-            <button
-              className={coin === selectedCoin ? 'active' : ''}
-              type="button"
-              role="option"
-              aria-selected={coin === selectedCoin}
-              key={coin}
-              onClick={() => {
-                onSelect(coin);
-                setOpen(false);
-              }}
-            >
-              <span>{coin}</span>
-              {coin === selectedCoin && <b>Current</b>}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <QnSelect
+      aria-label="Select asset"
+      value={selectedCoin}
+      onChange={(event) => onSelect(event.target.value)}
+      className="qn-mono"
+    >
+      {coins.map((coin) => (
+        <option key={coin} value={coin}>{coin}</option>
+      ))}
+    </QnSelect>
   );
 }
 
@@ -142,7 +137,7 @@ function IntensityLegend() {
   return (
     <div className="intensityLegend" aria-label="Known notional intensity">
       <span>Known notional</span>
-      <i />
+      <i aria-hidden="true"><b /><b /><b /><b /></i>
       <span>Higher</span>
     </div>
   );
@@ -150,69 +145,98 @@ function IntensityLegend() {
 
 function StatusPill({ mode, connected, status }: { mode: ClientState['mode']; connected: boolean; status: string }) {
   return (
-    <div className={`statusPill ${mode}`}>
-      <span className={connected ? 'dot live' : 'dot'} />
-      <strong>{mode === 'live' ? 'Live' : 'Demo'}</strong>
-      <span>{status}</span>
+    <div className="statusPill">
+      <span className={connected ? 'qn-dot' : 'qn-dot qn-dot--idle'} aria-hidden="true" />
+      <span className={`qn-badge ${mode === 'live' ? 'qn-badge--success' : 'qn-badge--warning'}`}>{mode === 'live' ? 'Live' : 'Demo'}</span>
+      <span className="statusPill__text">{status}</span>
     </div>
   );
 }
 
 function Metric({ label, value, accent }: { label: string; value: string; accent?: 'green' | 'ask' }) {
-  return (
-    <div className={`metric ${accent ?? ''}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
+  return <QnStat label={label} value={value} tone={accent === 'green' ? 'up' : accent === 'ask' ? 'down' : undefined} />;
 }
 
-function TopBuckets({ buckets, mid }: { buckets: ClusterBucket[]; mid?: number | null }) {
+function TopBuckets({ buckets, mid, loading }: { buckets: ClusterBucket[]; mid?: number | null; loading: boolean }) {
   return (
-    <section className="railPanel">
-      <div className="railHeader">
-        <h3>Nearby pressure</h3>
+    <section className="railPanel qn-card qn-card--app qn-card--flush">
+      <div className="qn-card__bar">
+        <h3 className="qn-card__title">Nearby pressure</h3>
+        <span className="qn-card__bar-meta">within 8% of mid</span>
       </div>
-      <div className="bucketList">
-        {buckets.length === 0 && <p className="empty">Waiting for TP/SL orders.</p>}
-        {buckets.map((bucket) => (
-          <div className="bucketRow" key={`${bucket.coin}-${bucket.price}`}>
-            <div>
-              <strong>${bucket.label}</strong>
-              <span>{distanceLabel(bucket.price, mid)} / TP {bucket.tpCount} / SL {bucket.slCount}</span>
-            </div>
-            <div className="bucketNotional">
-              {compact(bucket.totalNotional)}
-              {bucket.positionSizedCount > 0 && <small>{bucket.positionSizedCount} position-sized</small>}
-            </div>
-          </div>
-        ))}
-      </div>
+      {loading ? (
+        <div className="hm-pad"><QnSkeletonRows rows={6} /></div>
+      ) : buckets.length === 0 ? (
+        <QnEmptyState bordered={false} title="Waiting for TP/SL orders." description="Clusters appear as StreamTpslUpdates delivers resting trigger orders near the current price." />
+      ) : (
+        <table className="qn-table qn-table--dense">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>TP / SL</th>
+              <th className="is-numeric">Notional</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((bucket) => (
+              <tr key={`${bucket.coin}-${bucket.price}`}>
+                <td>
+                  <span className="qn-mono">${bucket.label}</span>
+                  <span className="hm-sub">{distanceLabel(bucket.price, mid)}</span>
+                </td>
+                <td className="qn-mono">
+                  <span className="qn-up">{bucket.tpCount}</span>
+                  <span className="text-muted"> / </span>
+                  <span className="qn-down">{bucket.slCount}</span>
+                </td>
+                <td className="is-numeric">
+                  <span className="qn-mono">{compact(bucket.totalNotional)}</span>
+                  {bucket.positionSizedCount > 0 && <span className="hm-sub">{bucket.positionSizedCount} position-sized</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }
 
-function EventFeed({ events }: { events: RecentEvent[] }) {
+function EventFeed({ events, loading }: { events: RecentEvent[]; loading: boolean }) {
   return (
-    <section className="railPanel feedPanel">
-      <div className="railHeader">
-        <h3>Recent flow</h3>
+    <section className="railPanel feedPanel qn-card qn-card--app qn-card--flush">
+      <div className="qn-card__bar">
+        <h3 className="qn-card__title">Recent flow</h3>
+        <span className="qn-card__bar-meta">ADD / REMOVE diffs</span>
       </div>
-      <div className="eventList">
-        {events.length === 0 && <p className="empty">No events yet.</p>}
-        {events.slice(0, 12).map((event) => (
-          <article className={`eventItem ${event.type.toLowerCase()}`} key={event.id}>
-            <div>
-              <strong>{event.type}</strong>
-              <span>{event.orderType}</span>
-            </div>
-            <div>
-              <strong>${event.triggerPx.toLocaleString()}</strong>
-              <span>{event.notional === null ? 'position-sized' : compact(event.notional)}</span>
-            </div>
-          </article>
-        ))}
-      </div>
+      {loading ? (
+        <div className="hm-pad"><QnSkeletonRows rows={8} /></div>
+      ) : events.length === 0 ? (
+        <QnEmptyState bordered={false} title="No events yet." description="Each ADD or REMOVE diff for this coin shows here as it streams in." />
+      ) : (
+        <table className="qn-table qn-table--dense">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th className="is-numeric">Trigger</th>
+            </tr>
+          </thead>
+          <tbody>
+            {events.slice(0, 12).map((event) => (
+              <tr className={`eventItem ${event.type.toLowerCase()}`} key={event.id}>
+                <td>
+                  <span className="qn-mono eventType">{event.type}</span>
+                  <span className="hm-sub">{event.orderType}</span>
+                </td>
+                <td className="is-numeric">
+                  <span className="qn-mono">${event.triggerPx.toLocaleString()}</span>
+                  <span className="hm-sub">{event.notional === null ? 'position-sized' : compact(event.notional)}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { TableCell, TableRow, TableBody, Table, TableHeader, TableHead } from "@
 import { Token, TokensResponse, JupToken } from './types';
 import { Button } from "@/components/ui/button";
 import TableSkeleton from '../helpers/TableSkeleton';
+import { QnAddress, QnEmptyState, QnErrorState } from '@/qn-kit/react';
 
 export interface TokenProps {
     walletAddress: string;
@@ -24,7 +25,7 @@ const TokenTable = ({ walletAddress }: TokenProps) => {
             if (process.env.NEXT_PUBLIC_FETCH_JUPLIST == "true") {
                 await fetchJupList();
             }
-            
+
             try {
                 const response = await fetch(`/api/wallet/tokens?walletAddress=${walletAddress}`);
                 if (!response.ok) throw new Error('Failed to fetch tokens');
@@ -58,35 +59,43 @@ const TokenTable = ({ walletAddress }: TokenProps) => {
     const nextPage = () => setCurrentPage((prev) => prev + 1);
     const prevPage = () => setCurrentPage((prev) => prev - 1);
 
-    if (error) return <div>Error: {error}</div>;
-    if (!loading && !tokens.length) return <div>No tokens found</div>;    
+    if (error) return <QnErrorState title="Couldn't load token balances" error={error} />;
+    if (!loading && !tokens.length) return <QnEmptyState title="No tokens found" description="This wallet holds no SPL token accounts. Try another address, such as one of the examples on the home page." />;
+
+    const pageCount = Math.max(1, Math.ceil(tokens.length / tokensPerPage));
+
     return (
         <>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>ID</TableHead>
+                        <TableHead className="is-numeric" style={{ width: 56 }}>ID</TableHead>
                         <TableHead>Mint</TableHead>
-                        <TableHead>QTY</TableHead>
+                        <TableHead className="is-numeric">Quantity</TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y">
+                <TableBody>
                     {loading ? <TableSkeleton numRows={tokensPerPage} /> :
                         tokensToShow.map((token, index) => {
-                            const mintInfo = jupList?.find((jupToken) => jupToken.address === token.account.data.parsed.info.mint);
-                            const mintDisplay = mintInfo ? `${mintInfo.name} - ${mintInfo.symbol}` : token.account.data.parsed.info.mint;                        
+                            const mint = token.account.data.parsed.info.mint;
+                            const mintInfo = jupList?.find((jupToken) => jupToken.address === mint);
                             return (
-                            <TableRow className="divide-x" key={token.pubkey}>
-                                <TableCell className="font-medium">{index + 1 + currentPage * tokensPerPage}</TableCell>
-                                <TableCell >{mintDisplay}</TableCell>
-                                <TableCell>{token.account.data.parsed.info.tokenAmount.uiAmount}</TableCell>
+                            <TableRow key={token.pubkey}>
+                                <TableCell className="is-numeric qn-mono qn-muted">{index + 1 + currentPage * tokensPerPage}</TableCell>
+                                <TableCell>
+                                    {mintInfo ? <span>{mintInfo.name} <span className="qn-muted">{mintInfo.symbol}</span></span> : <QnAddress value={mint} chars={8} href={`https://explorer.solana.com/address/${mint}`} />}
+                                </TableCell>
+                                <TableCell className="is-numeric qn-mono">{token.account.data.parsed.info.tokenAmount.uiAmount}</TableCell>
                             </TableRow>
                         )})}
                 </TableBody>
             </Table>
-            <div className="flex justify-between mt-4">
-                <Button variant="outline" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
-                <Button variant="outline" onClick={nextPage} disabled={(currentPage + 1) * tokensPerPage >= tokens.length}>Next</Button>
+            <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+                <span className="qn-toolbar__count">{tokens.length} tokens · page {currentPage + 1} of {pageCount}</span>
+                <div className="qn-row" style={{ gap: 8 }}>
+                    <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
+                    <Button variant="outline" size="sm" onClick={nextPage} disabled={(currentPage + 1) * tokensPerPage >= tokens.length}>Next</Button>
+                </div>
             </div>
         </>
     );

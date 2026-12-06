@@ -37,13 +37,13 @@ export default function GroupByPicker({ groupBy, columns, onChange }: GroupByPic
   return (
     <div className="step-card">
       <div className="flex items-center justify-between mb-3">
-        <div className="label-mono">// Group by</div>
-        <button onClick={addGroupBy} className="text-xs text-accent hover:underline">
+        <div className="qn-label qn-label--muted">Group by</div>
+        <button onClick={addGroupBy} className="qn-inline-link text-xs">
           + Add group
         </button>
       </div>
       {groupBy.length === 0 ? (
-        <div className="text-xs text-foreground-light">No grouping</div>
+        <div className="text-xs text-muted-foreground">No grouping</div>
       ) : (
         <div className="space-y-2">
           {groupBy.map((gb, i) => {
@@ -79,7 +79,7 @@ export default function GroupByPicker({ groupBy, columns, onChange }: GroupByPic
                   </select>
                 )}
 
-                <button onClick={() => remove(i)} className="text-foreground-light hover:text-qn-red text-sm ml-1">
+                <button onClick={() => remove(i)} className="text-muted-foreground hover:text-destructive text-sm ml-1">
                   x
                 </button>
               </div>

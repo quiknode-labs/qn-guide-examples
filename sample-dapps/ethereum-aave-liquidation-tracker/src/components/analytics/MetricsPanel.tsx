@@ -13,27 +13,31 @@ import {
 } from "@/lib/utils";
 import { useDashboardMetrics } from "@/hooks/useDashboardMetrics";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp, CircleDollarSign, Clock } from "lucide-react";
+import { QnEmptyState, QnErrorState, QnMetric } from "@/qn-kit/react";
 
 export function MetricsPanel() {
-  const { data, isLoading } = useDashboardMetrics();
+  const { data, isLoading, error, refetch } = useDashboardMetrics();
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="qn-metrics" aria-busy="true" aria-label="Loading metrics">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                <Skeleton className="h-4 w-[150px]" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-8 w-[100px]" />
-            </CardContent>
-          </Card>
+          <div key={i} className="qn-card qn-card--app space-y-3">
+            <Skeleton className="h-3 w-[120px]" />
+            <Skeleton className="h-8 w-[140px]" />
+          </div>
         ))}
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <QnErrorState
+        title="Couldn't load the dashboard metrics"
+        error={error instanceof Error ? error : (error as { message?: string })?.message ?? error}
+        onRetry={() => refetch()}
+      />
     );
   }
 
@@ -57,13 +61,20 @@ export function MetricsPanel() {
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
+        {!participants?.length ? (
+          <QnEmptyState
+            bordered={false}
+            title="No liquidations yet"
+            description="Rows appear once your Stream delivers LiquidationCall events."
+          />
+        ) : (
+        <Table className="qn-table--dense">
           <TableHeader>
             <TableRow>
               <TableHead>Address</TableHead>
-              <TableHead className="text-right"># / Size</TableHead>
-              <TableHead className="text-right">Total Value</TableHead>
-              <TableHead className="text-right">PNL</TableHead>
+              <TableHead className="is-numeric"># / size</TableHead>
+              <TableHead className="is-numeric">Total value</TableHead>
+              <TableHead className="is-numeric">PnL</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -79,16 +90,16 @@ export function MetricsPanel() {
                     {formatAddress(p.address)}
                   </a>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="is-numeric font-mono">
                   {p.count} / {formatCurrency(p.avgliquidationusd)}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="is-numeric font-mono">
                   {formatCurrency(p.totalvalueusd)}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="is-numeric font-mono">
                   <span
                     className={
-                      p.totalprofitusd ? "text-green-500" : "text-red-500"
+                      p.totalprofitusd ? "text-up" : "text-down"
                     }
                   >
                     {formatCurrency(p.totalprofitusd || p.totallossusd || 0)}
@@ -98,6 +109,7 @@ export function MetricsPanel() {
             ))}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );
@@ -118,13 +130,20 @@ export function MetricsPanel() {
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
+        {!liquidations?.length ? (
+          <QnEmptyState
+            bordered={false}
+            title="No liquidations yet"
+            description="Rows appear once your Stream delivers LiquidationCall events."
+          />
+        ) : (
+        <Table className="qn-table--dense">
           <TableHeader>
             <TableRow>
               <TableHead>Transaction</TableHead>
               <TableHead>Assets</TableHead>
-              <TableHead className="text-right">Value</TableHead>
-              <TableHead className="text-right">PNL</TableHead>
+              <TableHead className="is-numeric">Value</TableHead>
+              <TableHead className="is-numeric">PnL</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -143,45 +162,42 @@ export function MetricsPanel() {
                 <TableCell>
                   {l.collateralasset} → {l.debtasset}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="is-numeric font-mono">
                   {formatCurrency(l.valueusd)}
                 </TableCell>
-                <TableCell className="text-right text-green-500">
+                <TableCell className="is-numeric font-mono text-up">
                   {formatCurrency(l.profitusd)}
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );
 
   const timeMetrics = [
     {
-      title: "24h Activity",
-      icon: <Clock className="h-4 w-4 text-muted-foreground" />,
+      title: "24h activity",
       value: data.total24h.valueUSD,
       count: data.total24h.count,
       profit: data.total24h.profitUSD,
     },
     {
-      title: "7d Activity",
-      icon: <Clock className="h-4 w-4 text-muted-foreground" />,
+      title: "7d activity",
       value: data.total7d.valueUSD,
       count: data.total7d.count,
       profit: data.total7d.profitUSD,
     },
     {
-      title: "30d Activity",
-      icon: <CircleDollarSign className="h-4 w-4 text-muted-foreground" />,
+      title: "30d activity",
       value: data.total30d.valueUSD,
       count: data.total30d.count,
       profit: data.total30d.profitUSD,
     },
     {
-      title: "365d Activity",
-      icon: <TrendingUp className="h-4 w-4 text-muted-foreground" />,
+      title: "365d activity",
       value: data.total365d.valueUSD,
       count: data.total365d.count,
       profit: data.total365d.profitUSD,
@@ -190,37 +206,29 @@ export function MetricsPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="qn-metrics">
         {timeMetrics.map((metric) => (
-          <Card key={metric.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium flex items-center gap-2">
-                {metric.icon}
-                {metric.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {formatCurrency(metric.value)}
-              </div>
-              <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
+          <QnMetric
+            key={metric.title}
+            label={metric.title}
+            value={formatCurrency(metric.value)}
+            meta={
+              <span className="flex items-center justify-between gap-2">
                 <span>{metric.count} liquidations</span>
-                <span className="text-green-500">
-                  {formatCurrency(metric.profit)} PNL
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+                <span className="text-up">{formatCurrency(metric.profit)} PnL</span>
+              </span>
+            }
+          />
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {renderParticipantsTable("Top Liquidators", data?.topLiquidators)}
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+        {renderParticipantsTable("Top liquidators", data?.topLiquidators)}
         {renderParticipantsTable(
-          "Most Liquidated Users",
+          "Most liquidated users",
           data?.topLiquidatedUsers
         )}
         {renderLargestLiquidationsTable(
-          "Largest Liquidations",
+          "Largest liquidations",
           data?.largestLiquidations
         )}
       </div>

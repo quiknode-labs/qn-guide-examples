@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { Coins, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { QnErrorState } from "@/qn-kit/react";
 
 type CreditsPanelProps = {
   credits: number;
@@ -43,32 +44,33 @@ export function CreditsPanel({
   return (
     <Card variant="white">
       <Card.Content>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-(--foreground-light) uppercase">
-              Credits
-            </span>
+            <span className="qn-label qn-label--muted">Credits</span>
             <button
+              type="button"
               onClick={() => void onRefresh()}
               disabled={isLoading}
-              className="rounded-full p-1 text-(--foreground-light) transition-colors hover:bg-(--border) hover:text-(--foreground)"
+              className="qn-btn qn-btn--ghost qn-btn--size-icon"
+              aria-label="Refresh credits"
             >
               <RefreshCw
                 className={cn("h-3.5 w-3.5", isLoading && "animate-spin")}
+                strokeWidth={1.6}
               />
             </button>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <Coins className="h-4 w-4 text-(--accent)" />
+            <Coins className="h-4 w-4 self-center text-muted-foreground" strokeWidth={1.6} aria-hidden="true" />
             <span
               className={cn(
-                "font-display text-2xl font-semibold transition-colors duration-700",
+                "font-mono text-[28px] leading-none tabular-nums transition-colors duration-700",
                 flash
                   ? delta > 0
-                    ? "text-green-600"
-                    : "text-amber-600"
-                  : "text-(--foreground)",
+                    ? "text-up"
+                    : "text-down"
+                  : "text-foreground",
               )}
             >
               {credits.toLocaleString()}
@@ -76,21 +78,21 @@ export function CreditsPanel({
             {flash && (
               <span
                 className={cn(
-                  "text-sm font-semibold animate-pulse",
-                  delta > 0 ? "text-green-600" : "text-amber-600",
+                  "font-mono text-sm",
+                  delta > 0 ? "text-up" : "text-down",
                 )}
               >
                 {delta > 0 ? `+${delta}` : delta}
               </span>
             )}
             {!flash && (
-              <span className="text-sm text-(--foreground-light)">
+              <span className="text-sm text-muted-foreground">
                 available
               </span>
             )}
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <QnErrorState title="Couldn't load credits" error={error} onRetry={() => void onRefresh()} />}
         </div>
       </Card.Content>
     </Card>

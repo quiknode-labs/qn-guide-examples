@@ -1,30 +1,56 @@
 "use client"
 
 import type React from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Zap, ExternalLink } from "lucide-react"
-import { QUICKNODE_LINKS } from "@/lib/constants"
 import { ConnectButton } from "@rainbow-me/rainbowkit"
+import { cn } from "@/lib/utils"
 
+// The app's header is QnAppShell (app/layout.tsx); this is the wallet control it shows in
+// headerAction. RainbowKit's connect flow drawn with the kit's qn-btn: same connect,
+// chain-switch and account modals as <ConnectButton />.
 export const Header: React.FC = () => {
   return (
-    <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <Zap className="w-6 h-6 text-blue-600" />
-              <h1 className="text-xl font-bold">Flashblocks Demo</h1>
-            </div>
-            <Badge variant="secondary">Faster Confirmations</Badge>
-          </div>
+    <ConnectButton.Custom>
+      {({ account, chain, openAccountModal, openChainModal, openConnectModal, mounted, authenticationStatus }) => {
+        const ready = mounted && authenticationStatus !== "loading"
+        const connected =
+          ready && account && chain && (!authenticationStatus || authenticationStatus === "authenticated")
 
-          <div className="flex items-center gap-3">
-            <ConnectButton />
+        return (
+          <div
+            className="flex items-center gap-2"
+            aria-hidden={!ready}
+            style={ready ? undefined : { opacity: 0, pointerEvents: "none", userSelect: "none" }}
+          >
+            {!connected ? (
+              <button type="button" className="qn-btn qn-btn--default qn-btn--size-xs" onClick={openConnectModal}>
+                Connect wallet
+              </button>
+            ) : chain.unsupported ? (
+              <button type="button" className="qn-btn qn-btn--destructive qn-btn--size-xs" onClick={openChainModal}>
+                Wrong network
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="qn-btn qn-btn--secondary qn-btn--size-xs"
+                  onClick={openChainModal}
+                  aria-label={`Network: ${chain.name ?? "unknown"}. Switch network`}
+                >
+                  {chain.hasIcon && chain.iconUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={chain.iconUrl} alt="" width={16} height={16} className="rounded-sm" />
+                  ) : null}
+                  <span className="hidden sm:inline">{chain.name}</span>
+                </button>
+                <button type="button" className={cn("qn-btn qn-btn--secondary qn-btn--size-xs")} onClick={openAccountModal}>
+                  <span className="font-mono text-[13px]">{account.displayName}</span>
+                </button>
+              </>
+            )}
           </div>
-        </div>
-      </div>
-    </header>
+        )
+      }}
+    </ConnectButton.Custom>
   )
 }

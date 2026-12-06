@@ -11,6 +11,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import Modal from "@/components/shared/Modal";
 import { detectVizType } from "@/lib/auto-viz";
 import type { QueryResult, TableInfo, VizType } from "@/lib/types";
+import { QnEmptyState, QnErrorState } from "@/qn-kit/react";
 
 export default function SQLPage() {
   const router = useRouter();
@@ -84,26 +85,26 @@ export default function SQLPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-1rem)]">
-      <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="card flex h-[calc(100vh-56px-48px)] overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-3 border-b border-border">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border">
           <div className="flex items-center gap-3">
-            <button onClick={() => router.back()} className="flex items-center justify-center w-7 h-7 rounded-md text-foreground-light hover:text-foreground hover:bg-grid transition-colors shrink-0">
+            <button onClick={() => router.back()} className="qn-btn qn-btn--ghost qn-btn--size-xs qn-btn--size-icon shrink-0" aria-label="Back">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="10,3 5,8 10,13" /></svg>
             </button>
-            <div className="label-mono">// SQL Query</div>
+            <div className="qn-label qn-label--muted">SQL query</div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => { setSaveOpen(true); setSaveError(null); }}
-              className="btn-secondary text-xs"
+              className="qn-btn qn-btn--secondary qn-btn--size-sm"
             >
               Save
             </button>
-            <button onClick={executeQuery} disabled={loading} className="btn-primary h-9 text-xs px-4">
+            <button onClick={executeQuery} disabled={loading} className="qn-btn qn-btn--default qn-btn--size-sm">
               {loading ? "Running..." : "Run"}
-              <span className="ml-2 text-[10px] opacity-60">Cmd+Enter</span>
+              <span className="ml-2 font-mono text-[11px]">⌘↵</span>
             </button>
           </div>
         </div>
@@ -121,13 +122,24 @@ export default function SQLPage() {
         {/* Results */}
         <div className="flex-1 overflow-auto border-t border-border">
           {loading && <LoadingSpinner className="h-32" />}
-          {error && (
-            <div className="p-4 text-qn-red text-sm font-mono">{error}</div>
+          {error && !loading && (
+            <div className="p-4">
+              <QnErrorState error={error} onRetry={executeQuery} />
+            </div>
+          )}
+          {!result && !error && !loading && (
+            <div className="p-4">
+              <QnEmptyState
+                title="Run the query to see results"
+                description="Press Run or ⌘↵. Not sure where to start? The query above counts the most traded coins on Hyperliquid this week."
+                bordered={false}
+              />
+            </div>
           )}
           {result && !loading && (
             <div>
               <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-                <div className="text-xs text-foreground-light font-mono">
+                <div className="text-xs text-muted-foreground font-mono tabular-nums">
                   {result.metadata.row_count} rows · {result.metadata.execution_time_ms}ms
                 </div>
                 <ChartTypePicker value={vizType} onChange={setVizType} result={result} />
@@ -148,25 +160,26 @@ export default function SQLPage() {
       <SchemaReference />
 
       {/* Save Modal */}
-      <Modal open={saveOpen} onClose={() => setSaveOpen(false)} title="Save Question">
+      <Modal open={saveOpen} onClose={() => setSaveOpen(false)} title="Save question">
         <div className="space-y-3">
           <input
             type="text"
             value={saveName}
             onChange={(e) => setSaveName(e.target.value)}
             placeholder="Question name..."
-            className="input-ring w-full"
+            className="qn-input qn-input--sm"
+            aria-label="Question name"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && handleSave()}
           />
           {saveError && (
-            <div className="text-xs text-qn-red font-mono">{saveError}</div>
+            <p className="qn-field__error qn-mono">{saveError}</p>
           )}
           <div className="flex justify-end gap-2">
-            <button onClick={() => setSaveOpen(false)} className="btn-secondary text-sm" disabled={saving}>
+            <button onClick={() => setSaveOpen(false)} className="qn-btn qn-btn--secondary qn-btn--size-sm" disabled={saving}>
               Cancel
             </button>
-            <button onClick={handleSave} className="btn-primary h-10 text-sm" disabled={saving || !saveName.trim()}>
+            <button onClick={handleSave} className="qn-btn qn-btn--default qn-btn--size-sm" disabled={saving || !saveName.trim()}>
               {saving ? "Saving..." : "Save"}
             </button>
           </div>

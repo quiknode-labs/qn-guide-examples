@@ -1,0 +1,67 @@
+// Quicknode sample app kit: ConnectKit theme. Edit sample-dapps/_qn-app-kit/ and run: node scripts/sync-qn-app-kit.mjs --all
+// Copied only into apps that depend on connectkit.
+//
+//   <ConnectKitProvider theme="minimal" customTheme={qnConnectKitTheme}>
+//
+// Every value is a kit token (var(--qn-*)), so one static theme follows the kit's light/dark toggle.
+// ConnectKit sets isConnecting while its modal is open: a custom button shouldn't change its label on it.
+// Its purple "Continue with Aave" button can't be themed with these variables.
+const qn = (name: string) => `var(--qn-${name})`;
+
+export const qnConnectKitTheme = {
+  "--ck-font-family": qn("font-sans"),
+  "--ck-border-radius": "4px",
+  "--ck-overlay-background": qn("overlay"),
+  "--ck-modal-box-shadow": qn("shadow-popover"),
+  "--ck-body-background": qn("popover"),
+  "--ck-body-background-secondary": qn("secondary"),
+  "--ck-body-background-secondary-hover-background": qn("accent"),
+  "--ck-body-background-tertiary": qn("muted"),
+  "--ck-body-background-transparent": "transparent",
+  "--ck-body-color": qn("popover-foreground"),
+  "--ck-body-color-muted": qn("muted-foreground"),
+  "--ck-body-color-muted-hover": qn("foreground"),
+  "--ck-body-color-danger": qn("destructive"),
+  "--ck-body-color-valid": qn("up"),
+  "--ck-body-action-color": qn("muted-foreground"),
+  "--ck-body-divider": qn("border"),
+  "--ck-body-disclaimer-background": qn("secondary"),
+  "--ck-body-disclaimer-color": qn("muted-foreground"),
+  "--ck-body-disclaimer-link-color": qn("foreground"),
+  "--ck-body-disclaimer-link-hover-color": qn("foreground"),
+  "--ck-focus-color": qn("ring"),
+  "--ck-accent-color": qn("primary"),
+  "--ck-accent-text-color": qn("primary-foreground"),
+  "--ck-spinner-color": qn("primary"),
+  "--ck-primary-button-background": qn("secondary"),
+  "--ck-primary-button-hover-background": qn("accent"),
+  "--ck-primary-button-color": qn("secondary-foreground"),
+  "--ck-primary-button-border-radius": "4px",
+  "--ck-primary-button-font-weight": "400",
+  "--ck-primary-button-box-shadow": `inset 0 0 0 1px ${qn("border")}`,
+  "--ck-primary-button-hover-box-shadow": `inset 0 0 0 1px ${qn("input")}`,
+  "--ck-secondary-button-background": qn("secondary"),
+  "--ck-secondary-button-hover-background": qn("accent"),
+  "--ck-secondary-button-color": qn("secondary-foreground"),
+  "--ck-secondary-button-border-radius": "4px",
+  "--ck-secondary-button-font-weight": "400",
+  "--ck-secondary-button-box-shadow": "none",
+  "--ck-tertiary-border-radius": "4px",
+  "--ck-tertiary-box-shadow": "none",
+  "--ck-tooltip-background": qn("popover"),
+  "--ck-tooltip-background-secondary": qn("secondary"),
+  "--ck-tooltip-color": qn("popover-foreground"),
+  "--ck-tooltip-shadow": qn("shadow-popover"),
+  "--ck-dropdown-button-background": qn("secondary"),
+  "--ck-dropdown-button-hover-background": qn("accent"),
+  "--ck-dropdown-button-color": qn("foreground"),
+  "--ck-dropdown-button-box-shadow": "none",
+  "--ck-dropdown-color": qn("foreground"),
+  "--ck-qr-dot-color": qn("foreground"),
+  "--ck-qr-border-color": qn("border"),
+  "--ck-qr-border-radius": "4px",
+  "--ck-alert-background": qn("secondary"),
+  "--ck-alert-color": qn("muted-foreground"),
+  "--ck-graphic-primary-background": qn("card"),
+  "--ck-copytoclipboard-stroke": qn("muted-foreground"),
+};

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Heading, Panel, Select, TabController, Table, Tag } from "../ui.tsx";
+import { Button, Heading, Select, TabController, Table, Tag, cn } from "../ui.tsx";
 import type { SignalRow, Snapshot, WindowKey } from "../../../shared/types.ts";
 import type { Controls } from "../App.tsx";
 import { BarList, DivergingBars, SplitBar, TimeChart } from "../components/charts.tsx";
@@ -38,7 +38,7 @@ function scrollTo(id: string) {
 /** One row per busy ticker: the gap, whether it is normal, and how fast gaps close. */
 function GapTable({ rows }: { rows: SignalRow[] }) {
   return (
-    <div className="-mx-4 overflow-x-auto">
+    <div className="xs-bleed overflow-x-auto">
       <Table className="w-full" hasBorder={false}>
         <Table.Header>
           <Table.Column>Ticker</Table.Column>
@@ -82,7 +82,7 @@ function GapTable({ rows }: { rows: SignalRow[] }) {
 /** Volume, pace against the ticker's own baseline, and the move since the close when the market is shut. */
 function PaceTable({ rows, volume, marketOpen }: { rows: SignalRow[]; volume: Map<string, number>; marketOpen: boolean }) {
   return (
-    <div className="-mx-4 overflow-x-auto">
+    <div className="xs-bleed overflow-x-auto">
       <Table className="w-full" hasBorder={false}>
         <Table.Header>
           <Table.Column>Ticker</Table.Column>
@@ -97,7 +97,7 @@ function PaceTable({ rows, volume, marketOpen }: { rows: SignalRow[]; volume: Ma
               <Table.Cell align="right"><span className="xs-num text-sm">{usd(volume.get(row.symbol) ?? 0)}</span></Table.Cell>
               <Table.Cell><ReadingLabel reading={paceReading(row)} /></Table.Cell>
               <Table.Cell align="right">
-                {marketOpen ? <span className="text-sm text-(--foreground-light)">Market is open</span> : <span className="xs-num text-sm">{pct(row.impliedOpenPct)}</span>}
+                {marketOpen ? <span className="text-sm text-(--foreground-light)">Market is open</span> : <span className={cn("xs-num text-sm", (row.impliedOpenPct ?? 0) > 0 && "text-up", (row.impliedOpenPct ?? 0) < 0 && "text-down")}>{pct(row.impliedOpenPct)}</span>}
               </Table.Cell>
             </Table.Row>
           ))}
@@ -110,7 +110,7 @@ function PaceTable({ rows, volume, marketOpen }: { rows: SignalRow[]; volume: Ma
 /** What a buy of each size costs against the stock price, from live Jupiter quotes. */
 function CostTable({ rows }: { rows: SignalRow[] }) {
   return (
-    <div className="-mx-4 overflow-x-auto">
+    <div className="xs-bleed overflow-x-auto">
       <Table className="w-full" hasBorder={false}>
         <Table.Header>
           <Table.Column>Ticker</Table.Column>
@@ -184,15 +184,14 @@ export function Main({ snapshot, controls, setControls }: {
 
   return (
     <>
-      <div data-theme="white">
-        <Panel size="base" ink className="w-full gap-4">
+      <section className="qn-section flex flex-col gap-4">
           <div className="flex w-full flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[80ch] flex-col gap-2">
-              <Heading level={2} size="3xl">xStocks right now</Heading>
+              <Heading level={2} size="3xl" className="qn-section__title">xStocks right now</Heading>
             </div>
             <WindowBar controls={controls} setControls={setControls} />
           </div>
-          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Insight
               eyebrow="Active xStocks"
               value={kpis.tradedSinceStart.toLocaleString("en-US")}
@@ -220,8 +219,7 @@ export function Main({ snapshot, controls, setControls }: {
               onClick={() => scrollTo("corporate")}
             />
           </div>
-        </Panel>
-      </div>
+      </section>
 
       <Frame
         id="alerts"
@@ -258,7 +256,7 @@ export function Main({ snapshot, controls, setControls }: {
       >
         <div className="flex flex-wrap items-center gap-2">
           {premium.series.map((s, index) => (
-            <Tag key={s.symbol} size="sm" className="normal-case" leftAccessory={<Swatch color={chartColor(index)} />} label={s.symbol} onDismiss={shown.length > 1 ? () => setChart(shown.filter((symbol) => symbol !== s.symbol)) : undefined} />
+            <Tag key={s.symbol} size="sm" leftAccessory={<Swatch color={chartColor(index)} />} label={s.symbol} onDismiss={shown.length > 1 ? () => setChart(shown.filter((symbol) => symbol !== s.symbol)) : undefined} />
           ))}
           {shown.length < 12 ? (
             <div className="w-40">

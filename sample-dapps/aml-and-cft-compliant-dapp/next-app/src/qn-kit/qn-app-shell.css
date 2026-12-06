@@ -1,0 +1,199 @@
+/*
+ * Quicknode sample app kit: qn-app-shell.css
+ *
+ * The chrome every sample app shares (header, intro, main, footer) and a few layout
+ * helpers. Built on the v4 tokens and rules in qn-app-kit.css: one weight, hairline
+ * borders, radius 2 / 4, mono only for labels, badges, table heads and onchain values,
+ * colour-only hover, app density (36px controls, 14px text, 13px meta).
+ *
+ * Edit sample-dapps/_qn-app-kit/ and run: node scripts/sync-qn-app-kit.mjs --all
+ */
+
+/* ---------- Root */
+.qn-app { min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; line-height: 1.45; }
+:where(.qn-app) :where(a) { color: inherit; }
+.qn-app__container { width: min(var(--qn-app-width, 1280px), 100% - 48px); margin-inline: auto; }
+.qn-app--wide { --qn-app-width: 1600px; }
+.qn-app--full { --qn-app-width: 100vw; }
+
+/* ---------- Header: 56px. Brand | app name, a mono SAMPLE APP badge; network, two plain links, theme, one sm button. */
+.qn-app__bar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--qn-border); background: var(--qn-background); }
+.qn-app__bar-in { display: flex; align-items: center; gap: 16px; height: var(--qn-app-header-height); }
+.qn-app__brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--qn-foreground); text-decoration: none; }
+.qn-app__brand svg { display: block; }
+.qn-app__qmark { width: 22px; height: 19px; }
+.qn-app__wordmark { width: auto; height: 15px; }
+.qn-app__divider { flex: 0 0 auto; width: 1px; height: 16px; background: color-mix(in srgb, var(--qn-foreground) 22%, transparent); }
+.qn-app__name { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font-size: 14px; font-weight: 400; line-height: 1.4; }
+.qn-app__name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qn-app__spacer { flex: 1; }
+.qn-app__nav { display: flex; align-items: center; gap: 20px; }
+.qn-app__navlink { display: inline-flex; align-items: center; gap: 6px; color: var(--qn-foreground); font-size: 14px; line-height: 1.4; text-decoration: none; white-space: nowrap; transition: color var(--qn-duration-interaction) var(--qn-ease-interaction); }
+.qn-app__navlink:hover { color: var(--qn-brand-ink); }
+.qn-app__navlink svg { flex: 0 0 auto; }
+.qn-app__actions { display: flex; align-items: center; gap: 8px; }
+.qn-app__icon-btn { display: inline-grid; place-items: center; width: var(--qn-app-control-height); height: var(--qn-app-control-height); padding: 0; border: 0; border-radius: var(--qn-radius-button); background: transparent; color: var(--qn-foreground); cursor: pointer; transition: background-color var(--qn-duration-interaction) var(--qn-ease-interaction); }
+.qn-app__icon-btn:hover { background: var(--qn-accent); }
+/* The theme toggle draws both icons; the theme decides which shows (no hydration flash). */
+.qn-app__theme-dark { display: none; }
+:is([data-theme="dark"], .dark) .qn-app__theme-light { display: none; }
+:is([data-theme="dark"], .dark) .qn-app__theme-dark { display: block; }
+
+/* The 8px dot band under the header, fading over 40px (the v4 chrome signature). */
+.qn-app__dots { position: relative; height: 0; }
+.qn-app__dots::before { content: ""; position: absolute; inset: 0 0 auto; height: 40px; background: radial-gradient(circle, #c8ccc6 1px, transparent 1.3px) 0 0 / 8px 8px; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); pointer-events: none; }
+:is([data-theme="dark"], .dark) .qn-app__dots::before { background-image: radial-gradient(circle, rgba(234, 249, 231, .18) 1px, transparent 1.3px); }
+
+/* Network: a colour mark, never a fill behind text. */
+.qn-network { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.qn-network__mark { width: 8px; height: 8px; border-radius: var(--qn-radius-full); background: var(--qn-chain, var(--qn-brand)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--qn-foreground) 12%, transparent); }
+.qn-network__net { padding: 2px 6px; border: 1px solid var(--qn-border); border-radius: var(--qn-radius); font-family: var(--qn-font-mono); font-size: 11px; letter-spacing: .075em; text-transform: uppercase; color: var(--qn-muted-foreground); }
+
+/* ---------- Intro: the app title (28 display), one lede, and what it's built with. */
+.qn-app__intro { display: grid; gap: 12px; padding: 40px 0 8px; }
+.qn-app__title { margin: 0; font-family: var(--qn-font-display); font-size: 28px; font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
+.qn-app__lede { margin: 0; max-width: 68ch; font-size: 16px; line-height: 1.55; color: var(--qn-muted-foreground); }
+.qn-app__built { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.qn-app__built .qn-label { margin-right: 4px; }
+
+/* ---------- Main */
+.qn-app__main { flex: 1; padding: 32px 0 64px; }
+.qn-app__main > .qn-app__container { display: grid; gap: 24px; align-content: start; }
+/* Grid children default to min-width:auto and grow to their widest row; keep them inside the screen. */
+.qn-app__main > .qn-app__container > * { min-width: 0; }
+
+/* ---------- Footer: one hairline row. What it is on the left, where to go next on the right. */
+.qn-app__foot { border-top: 1px solid var(--qn-border); color: var(--qn-muted-foreground); font-size: 13px; line-height: 1.45; }
+.qn-app__foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 20px 0 24px; }
+.qn-app__foot-note { display: flex; align-items: center; gap: 10px; }
+.qn-app__foot-note .qn-app__qmark { width: 18px; height: 16px; color: var(--qn-foreground); }
+.qn-app__foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.qn-app__foot-links a { color: var(--qn-foreground); text-decoration: underline; text-decoration-color: var(--qn-link-rule); text-underline-offset: 4px; }
+.qn-app__foot-links a:hover { text-decoration-color: currentColor; }
+
+/* ---------- Layout helpers */
+.qn-stack { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.qn-stack--sm { gap: 12px; }
+.qn-stack--xs { gap: 8px; }
+.qn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.qn-row--between { justify-content: space-between; }
+.qn-grid { display: grid; gap: 16px; grid-template-columns: repeat(var(--qn-cols, 2), minmax(0, 1fr)); }
+.qn-grid--3 { --qn-cols: 3; }
+.qn-grid--4 { --qn-cols: 4; }
+.qn-grid--sidebar { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.qn-section { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.qn-section > * { min-width: 0; }
+.qn-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.qn-section__title { margin: 0; font-family: var(--qn-font-display); font-size: 22px; font-weight: 400; line-height: 1.25; letter-spacing: -.015em; }
+.qn-section__desc { margin: 4px 0 0; font-size: 14px; color: var(--qn-muted-foreground); }
+
+/* ---------- Onchain values: addresses, hashes, amounts. Mono 13, tabular. */
+.qn-mono { font-family: var(--qn-font-mono); font-size: 13px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.qn-num { font-variant-numeric: tabular-nums; }
+.qn-muted { color: var(--qn-muted-foreground); }
+.qn-up { color: var(--qn-up); }
+.qn-down { color: var(--qn-down); }
+.qn-addr { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-family: var(--qn-font-mono); font-size: 13px; }
+.qn-addr__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qn-addr__copy { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--qn-radius-button); background: transparent; color: var(--qn-muted-foreground); cursor: pointer; }
+.qn-addr__copy:hover { background: var(--qn-accent); color: var(--qn-foreground); }
+.qn-addr__copy.is-done { color: var(--qn-success); }
+
+/* ---------- Trading tints: depth bars, row flashes. Always these, never a new percentage per app. */
+:root { --qn-up-subtle: color-mix(in srgb, var(--qn-up) 14%, transparent); --qn-down-subtle: color-mix(in srgb, var(--qn-down) 14%, transparent); }
+
+/* ---------- Dense screens (order books, live feeds, dashboards): stats, flush cards, compact tables. */
+/* A stat: 11 mono label over a 14 mono value. Use QnMetric for headline numbers, qn-stat for a strip of many. */
+.qn-statbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px 0; padding: 12px 0; border: 1px solid var(--qn-border); border-radius: var(--qn-radius-button); background: var(--qn-card); }
+.qn-statbar > .qn-stat { padding: 0 16px; }
+.qn-statbar > .qn-stat + .qn-stat { border-left: 1px solid var(--qn-border); }
+.qn-stat { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.qn-stat__label { font-family: var(--qn-font-mono); font-size: 11px; line-height: 1.4; letter-spacing: .075em; text-transform: uppercase; color: var(--qn-muted-foreground); white-space: nowrap; }
+.qn-stat__value { font-family: var(--qn-font-mono); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qn-stat--lg .qn-stat__value { font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+.qn-stat__meta { font-family: var(--qn-font-mono); font-size: 11px; line-height: 1.4; color: var(--qn-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A card whose content runs edge to edge (tables, feeds), with a 44px title bar. */
+.qn-card--flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.qn-card__bar { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; flex: 0 0 auto; border-bottom: 1px solid var(--qn-border); }
+.qn-card__bar .qn-card__title { margin: 0; font-size: 14px; }
+.qn-card__bar-meta { margin-left: auto; font-family: var(--qn-font-mono); font-size: 13px; color: var(--qn-muted-foreground); white-space: nowrap; }
+.qn-card--flush .qn-table th:first-child, .qn-card--flush .qn-table td:first-child { padding-left: 16px; }
+/* Compact table: 28px rows, 13px cells. .qn-thead gives a CSS-grid or flex row the same head style. */
+.qn-table--dense th { height: 32px; padding: 0 12px; }
+.qn-table--dense td { height: 28px; padding: 0 12px; font-size: 13px; }
+.qn-thead { height: 32px; border-bottom: 1px solid var(--qn-foreground); font-family: var(--qn-font-mono); font-size: 11px; font-weight: 400; letter-spacing: .075em; text-transform: uppercase; color: var(--qn-muted-foreground); white-space: nowrap; }
+
+/* An inline link in running text (qn-link is the standalone "Read the guide >" link). */
+.qn-inline-link { color: inherit; text-decoration: underline; text-decoration-color: var(--qn-link-rule); text-underline-offset: 3px; transition: text-decoration-color var(--qn-duration-interaction) var(--qn-ease-interaction); }
+.qn-inline-link:hover { text-decoration-color: currentColor; }
+
+/* ---------- Fixes found converting apps */
+/* Line tabs used as route links: the current page reads like the selected tab. */
+.qn-tabs--line .qn-tabs__trigger[aria-current="page"] { color: var(--qn-foreground); }
+.qn-tabs--line .qn-tabs__trigger[aria-current="page"]::after { opacity: 1; }
+/* RainbowKit has no font-weight setting (see adapters/rainbowkit.ts). */
+[data-rk] * { font-weight: 400 !important; }
+/* An invalid field keeps its red border while focused (focus used to win and draw a green ring). */
+.qn-input[aria-invalid="true"]:focus, .qn-input[aria-invalid="true"]:focus-visible { border-color: var(--qn-destructive); box-shadow: 0 0 0 1px var(--qn-destructive); }
+/* A field next to a taller one (with a hint or error) keeps its label and control together. */
+.qn-field { align-content: start; }
+/* Long env var names and RPC errors break instead of widening the page. */
+.qn-alert__text code, .qn-alert__text .qn-mono { overflow-wrap: anywhere; }
+/* Headline numbers never overflow their card: shorten with an ellipsis (QnMetric puts the full value in title). */
+.qn-metric { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.qn-metric__value b { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qn-metrics { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+/* "Built with" in the footer, for full-screen apps that turn the intro off. */
+.qn-app__foot .qn-app__built { margin-top: 0; }
+
+/* Tailwind 3's preflight resets button backgrounds with selectors as specific as .qn-btn and loads
+   after the kit, so filled variants restate their fill on button elements. (Tailwind 4 layers its
+   preflight, so it never wins there.) */
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--default { background-color: var(--qn-primary); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--default:hover { background-color: var(--qn-primary-hover); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--brand { background-color: var(--qn-hero-fill); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--brand:hover { background-color: var(--qn-hero-fill-hover); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--destructive { background-color: var(--qn-destructive); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--destructive:hover { background-color: color-mix(in srgb, var(--qn-destructive) 88%, #000); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--soft { background-color: var(--qn-secondary); }
+:is(button, [type="button"], [type="submit"], [type="reset"]).qn-btn--soft:hover { background-color: var(--qn-accent); }
+
+@media (max-width: 960px) {
+  .qn-grid--3, .qn-grid--4 { --qn-cols: 2; }
+  .qn-grid--sidebar { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .qn-app__container { width: calc(100% - 32px); }
+  /* Header on phones: wordmark, Guide and Source as icons, theme, the one button. The app name is in the intro. */
+  .qn-app__bar-in { gap: 12px; }
+  .qn-app__divider, .qn-app__name, .qn-app__bar .qn-network, .qn-app__navlink span { display: none; }
+  .qn-app__nav { gap: 12px; }
+  .qn-app__intro { padding-top: 28px; }
+  .qn-grid, .qn-grid--3, .qn-grid--4 { --qn-cols: 1; }
+  /* Two metrics per row on phones, not one tall column. */
+  .qn-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .qn-metric__value b { font-size: 28px; }
+  /* Alerts: the action moves under the text. */
+  .qn-alert { flex-wrap: wrap; }
+  .qn-alert__body { flex-basis: calc(100% - 32px); }
+  .qn-alert__action { margin-left: 32px; align-self: flex-start; }
+  .qn-statbar > .qn-stat + .qn-stat { border-left: 0; }
+}
+
+/* An inline input sized by its content or a width utility (qn-input is full width by default). */
+.qn-input.qn-input--auto { width: auto; }
+
+/* Chart series 6-12, for charts with more than five series: tints of 1-5, then two neutrals.
+   Defined from the theme tokens, so they follow light and dark. Prefer five or fewer series. */
+:root {
+  --qn-chart-6: color-mix(in oklab, var(--qn-chart-1) 55%, var(--qn-background));
+  --qn-chart-7: color-mix(in oklab, var(--qn-chart-2) 55%, var(--qn-background));
+  --qn-chart-8: color-mix(in oklab, var(--qn-chart-3) 55%, var(--qn-background));
+  --qn-chart-9: color-mix(in oklab, var(--qn-chart-4) 55%, var(--qn-background));
+  --qn-chart-10: color-mix(in oklab, var(--qn-chart-5) 55%, var(--qn-background));
+  --qn-chart-11: var(--qn-muted-foreground);
+  --qn-chart-12: var(--qn-input-strong);
+}
+
+/* A headline number that is an onchain amount (balance, volume, price): mono, per the standard. */
+.qn-metric--mono .qn-metric__value b { font-family: var(--qn-font-mono); letter-spacing: -.03em; }

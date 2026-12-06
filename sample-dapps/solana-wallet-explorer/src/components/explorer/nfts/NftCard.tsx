@@ -1,11 +1,12 @@
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import NftRow, { NftProps } from "./NftRow";
 
 
 const NftCard = ({ walletAddress }: NftProps) => (
   <Card>
-    <CardHeader className="flex flex-row items-center space-y-0">
-      <CardTitle className="text-sm font-medium">NFTs</CardTitle>
+    <CardHeader>
+      <CardTitle>NFTs</CardTitle>
+      <CardDescription>Digital assets with an image, from <code className="qn-mono">getAssetsByOwner</code> (Metaplex DAS API).</CardDescription>
     </CardHeader>
     <CardContent>
       <NftRow walletAddress={walletAddress} />

@@ -1,15 +1,11 @@
 import type { ReactNode } from "react";
-import { Panel, cn } from "../ui.tsx";
-
-function Square() {
-  return <span className="h-[14px] w-[14px] shrink-0 border border-(--foreground) bg-(--background)" />;
-}
+import { cn } from "../ui.tsx";
 
 /**
- * Dashboard panel. A white surface with an ink frame, a 4px bottom border, and the terminal
- * header from the chart skill: rail lines, squares, and a mono "// LABEL".
+ * Dashboard panel: a flush kit card with a title bar, the live answer, the content, and a
+ * collapsed "How this is worked out" note.
  */
-export function Frame({ id, label, answer, how, action, children, className, bodyClassName, dots = false }: {
+export function Frame({ id, label, answer, how, action, children, className, bodyClassName }: {
   /** Anchor for the summary cards to scroll to. */
   id?: string;
   label: string;
@@ -21,63 +17,51 @@ export function Frame({ id, label, answer, how, action, children, className, bod
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
+  /** Kept for older call sites; the kit has no texture behind charts. */
   dots?: boolean;
 }) {
   return (
-    <section id={id} data-theme="white" className={cn("min-w-0 scroll-mt-4", className)}>
-      <Panel size="none" ink className="h-full w-full items-stretch">
-        <header className="flex min-h-10 items-center gap-1 border-b border-(--foreground) px-3">
-          <span className="xs-rail w-2 shrink-0" />
-          <Square />
-          <span className="xs-rail min-w-2 flex-1" />
-          <span className="xs-num shrink-0 px-2 text-xs uppercase whitespace-nowrap text-(--foreground)">
-            <span aria-hidden="true">// </span>
-            {label}
-          </span>
-          <span className="xs-rail min-w-2 flex-1" />
-          <Square />
-          <span className="xs-rail w-2 shrink-0" />
-          {action ? <span className="ml-2 shrink-0">{action}</span> : null}
-        </header>
-        <div className={cn("relative min-h-0 flex-1 p-4", bodyClassName)}>
-          {dots ? <div aria-hidden="true" className="xs-dotgrid pointer-events-none absolute inset-0" /> : null}
-          <div className="relative flex h-full flex-col gap-3">
-            {answer ? <p className="m-0 text-base text-(--foreground)">{answer}</p> : null}
-            {children}
-            {how ? (
-              <details className="mt-auto text-sm text-(--foreground-medium)">
-                <summary className="xs-num w-fit cursor-pointer text-xs uppercase text-(--foreground-medium) hover:text-(--foreground)">How this is worked out</summary>
-                <div className="mt-2 flex max-w-[80ch] flex-col gap-2">{how}</div>
-              </details>
-            ) : null}
-          </div>
-        </div>
-      </Panel>
+    <section id={id} className={cn("qn-card qn-card--app qn-card--flush flex min-w-0 scroll-mt-20 flex-col", className)}>
+      <div className="qn-card__bar">
+        <h2 className="qn-card__title">{label}</h2>
+        {action ? <span className="ml-auto shrink-0">{action}</span> : null}
+      </div>
+      <div className={cn("xs-panel-body relative flex min-h-0 flex-1 flex-col gap-3", bodyClassName)}>
+        {answer ? <p className="m-0 text-base text-(--foreground)">{answer}</p> : null}
+        {children}
+        {how ? (
+          <details className="mt-auto text-sm text-(--foreground-medium)">
+            <summary className="qn-label qn-label--muted w-fit cursor-pointer hover:text-(--foreground)">How this is worked out</summary>
+            <div className="mt-2 flex max-w-[80ch] flex-col gap-2">{how}</div>
+          </details>
+        ) : null}
+      </div>
     </section>
   );
 }
 
-/** Striped placeholder shown while a panel has too little data to chart. */
+/** Shown while a panel has too little data to chart: what it is waiting for, and since when. */
 export function WarmingUp({ since, detail, height = 220 }: { since: number; detail: string; height?: number }) {
   return (
-    <div className="xs-stripes flex flex-col items-center justify-center gap-2 border border-(--border)" style={{ height }}>
-      <span className="bg-(--background) px-2 py-1 text-sm text-(--foreground)">
+    <div className="qn-empty qn-empty--bordered content-center" style={{ minHeight: height }}>
+      <p className="qn-empty__title text-base">
         Collecting data since <span className="xs-num">{new Date(since).toLocaleTimeString("en-US", { hour12: false })}</span>
-      </span>
-      <span className="xs-num bg-(--background) px-2 py-1 text-xs text-(--foreground-medium)">{detail}</span>
+      </p>
+      <p className="qn-empty__description xs-num">{detail}</p>
     </div>
   );
 }
 
 export function Note({ children }: { children: ReactNode }) {
-  return <p className="m-0 text-xs text-(--foreground-medium)">{children}</p>;
+  return <p className="m-0 text-[13px] text-(--foreground-medium)">{children}</p>;
 }
 
+/** A series colour mark for legends and labels (the only place series colours appear outside charts). */
 export function Swatch({ color }: { color: string }) {
-  return <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 border border-(--foreground)" style={{ background: color }} />;
+  return <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0" style={{ background: color }} />;
 }
 
-/** Dot grid behind a chart. Text stays on a plain surface so it reads cleanly. */
+/** Wrapper around a chart. The kit allows no texture behind data, so this is a plain block. */
 export function Plot({ children }: { children: ReactNode }) {
-  return <div className="xs-dotgrid">{children}</div>;
+  return <div>{children}</div>;
 }

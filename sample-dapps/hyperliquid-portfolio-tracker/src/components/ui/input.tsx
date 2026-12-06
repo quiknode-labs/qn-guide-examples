@@ -2,24 +2,26 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/utils"
 
+// Styled by the Quicknode sample app kit (qn-input). Same API as before: variant shows
+// validation (success / error borders from the kit tokens), size picks the control height.
 const inputVariants = cva(
-  "flex w-full rounded-xl bg-gray-700 px-4 py-3 text-sm text-white placeholder:text-gray-400 focus-visible:outline-none focus-visible:shadow-lg transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50",
+  "qn-input",
   {
     variants: {
       variant: {
-        default: "border-2 border-transparent focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-emerald-500",
-        success: "border-2 border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/50",
-        error: "border-2 border-red-500 focus-visible:ring-2 focus-visible:ring-red-500/50",
+        default: "",
+        success: "!border-success",
+        error: "!border-destructive",
       },
       size: {
-        default: "h-12 px-4 py-3",
-        sm: "h-9 px-3 text-sm",
-        lg: "h-14 px-4 text-base",
+        default: "",
+        sm: "qn-input--sm",
+        lg: "",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
+      size: "sm",
     },
   }
 )
@@ -35,6 +37,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         className={cn(inputVariants({ variant, size, className }))}
         ref={ref}
+        aria-invalid={variant === "error" ? true : props["aria-invalid"]}
         {...props}
       />
     )

@@ -27,18 +27,15 @@ export function NFTDetailModal({
 }: NFTDetailModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl bg-card/95 backdrop-blur-xl border-2 border-primary/40 max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <DialogTitle
-                className="text-3xl font-bold glow-text-pink mb-2"
-                style={{ fontFamily: 'var(--font-space-grotesk)' }}
-              >
+              <DialogTitle className="text-[22px] mb-2">
                 {metadata?.name || formatTokenId(tokenId)}
               </DialogTitle>
               <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="font-mono text-xs">
+                <Badge variant="secondary" className="font-mono">
                   {extractChainShortName(tokenId)}
                 </Badge>
                 <span className="text-sm text-muted-foreground font-mono">
@@ -63,11 +60,10 @@ export function NFTDetailModal({
               transition={{ duration: 0.5, delay: 0.1 }}
               className="relative group"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 rounded-xl blur-2xl group-hover:blur-3xl transition-all" />
               <img
                 src={getIPFSGatewayUrl(metadata.image)}
                 alt={metadata.name}
-                className="relative w-full h-auto max-h-96 object-contain rounded-xl border-2 border-primary/30 group-hover:border-secondary/50 transition-all"
+                className="relative w-full h-auto max-h-96 object-contain rounded-sm border border-border"
               />
             </motion.div>
           )}
@@ -80,7 +76,7 @@ export function NFTDetailModal({
               transition={{ delay: 0.2 }}
               className="space-y-2"
             >
-              <h3 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
+              <h3 className="text-[16px]">
                 Description
               </h3>
               <p className="text-muted-foreground leading-relaxed">
@@ -97,7 +93,7 @@ export function NFTDetailModal({
               transition={{ delay: 0.3 }}
               className="space-y-3"
             >
-              <h3 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
+              <h3 className="text-[16px]">
                 Attributes
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -107,12 +103,12 @@ export function NFTDetailModal({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.3 + index * 0.05 }}
-                    className="bg-muted/30 rounded-lg p-3 border border-border/50 hover:border-primary/50 transition-colors"
+                    className="rounded-sm border border-border p-3"
                   >
-                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                    <p className="qn-label qn-label--muted mb-1">
                       {attr.trait_type}
                     </p>
-                    <p className="font-semibold text-foreground">{attr.value}</p>
+                    <p className="text-foreground">{attr.value}</p>
                   </motion.div>
                 ))}
               </div>
@@ -127,13 +123,13 @@ export function NFTDetailModal({
               transition={{ delay: 0.4 }}
               className="space-y-3"
             >
-              <h3 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
+              <h3 className="text-[16px]">
                 Location
               </h3>
               <p className="text-sm text-muted-foreground">
                 {metadata.location.formatted_address}
               </p>
-              <div className="rounded-xl overflow-hidden border-2 border-border/50 hover:border-secondary/50 transition-colors">
+              <div className="rounded-sm overflow-hidden border border-border">
                 <img
                   src={`https://maps.googleapis.com/maps/api/staticmap?center=${metadata.location.lat},${metadata.location.lng}&zoom=14&size=800x300&markers=color:red%7C${metadata.location.lat},${metadata.location.lng}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
                   alt="Asset location"
@@ -151,12 +147,12 @@ export function NFTDetailModal({
               transition={{ delay: 0.5 }}
               className="space-y-2"
             >
-              <h3 className="text-sm font-semibold text-muted-foreground">Metadata URI</h3>
+              <h3 className="qn-label qn-label--muted">Metadata URI</h3>
               <a
                 href={getIPFSGatewayUrl(tokenURI)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-mono text-secondary hover:text-secondary/80 break-all block transition-colors"
+                className="text-[13px] font-mono text-foreground underline underline-offset-2 break-all block hover:text-muted-foreground"
               >
                 {tokenURI}
               </a>

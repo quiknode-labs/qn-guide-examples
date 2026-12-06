@@ -1,10 +1,11 @@
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { TransactionsTable, TransactionProps } from "./TransactionsTable";
 
 const TransactionCard = ({ walletAddress }: TransactionProps) => (
   <Card>
-    <CardHeader className="flex flex-row items-center space-y-0">
-      <CardTitle className="text-sm font-medium">Transaction History</CardTitle>
+    <CardHeader>
+      <CardTitle>Transaction history</CardTitle>
+      <CardDescription>Latest 20 signatures from <code className="qn-mono">getConfirmedSignaturesForAddress2</code>.</CardDescription>
     </CardHeader>
     <CardContent>
       <TransactionsTable walletAddress={walletAddress} />

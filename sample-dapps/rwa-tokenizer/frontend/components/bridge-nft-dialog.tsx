@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/select'
 import { getContractAddress, contractAddresses } from '@/config/addresses'
 import { RWA721_ABI } from '@/lib/abi/rwa721'
+import { QnAlert, QnErrorState } from '@/qn-kit/react'
 
 interface BridgeNFTDialogProps {
   tokenId: bigint
@@ -270,7 +271,7 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">Bridge to Another Chain</Button>
+        <Button variant="secondary" size="sm">Bridge to another chain</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
@@ -282,18 +283,17 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
 
         {step === 'approval' && (
           <div className="space-y-4 py-4">
-            <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3 text-sm text-blue-600">
-              <p className="font-medium mb-1">Step 1 of 2: Approve NFT</p>
-              <p className="text-xs">First, you need to approve the contract to transfer your NFT.</p>
-            </div>
+            <QnAlert tone="info" title="Step 1 of 2: Approve NFT">
+              First, you need to approve the contract to transfer your NFT.
+            </QnAlert>
 
             <div className="space-y-2">
-              <Label>Current Chain</Label>
+              <Label>Current chain</Label>
               <Input value={currentChainName} disabled />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="destination">Destination Chain</Label>
+              <Label htmlFor="destination">Destination chain</Label>
               <Select
                 value={destinationChain}
                 onValueChange={(value) => setDestinationChain(value as '84532' | '11155111')}
@@ -313,7 +313,7 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="recipient">Recipient Address</Label>
+              <Label htmlFor="recipient">Recipient address</Label>
               <Input
                 id="recipient"
                 value={recipientAddress}
@@ -326,9 +326,9 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
             </div>
 
             {estimatedFee && (
-              <div className="rounded-lg border p-3 space-y-1">
-                <p className="text-sm font-medium">Estimated Bridge Fee</p>
-                <p className="text-2xl font-bold">
+              <div className="rounded-sm border border-border p-3 space-y-1">
+                <p className="qn-label qn-label--muted">Estimated bridge fee</p>
+                <p className="font-mono text-[22px] tabular-nums">
                   {(Number(estimatedFee) / 1e18).toFixed(6)} ETH
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -342,42 +342,37 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
             )}
 
             {error && (
-              <div className="text-sm text-red-500 bg-red-500/10 p-3 rounded-lg">
-                {error}
-              </div>
+              <QnErrorState title="Bridge request failed" error={error} />
             )}
 
             {isApproveSuccess && (
-              <div className="text-sm text-green-500 bg-green-500/10 p-3 rounded-lg">
-                ✓ Approval successful! Proceed to bridge.
-              </div>
+              <QnAlert tone="success" title="Approval successful! Proceed to bridge." />
             )}
           </div>
         )}
 
         {step === 'bridge' && (
           <div className="space-y-4 py-4">
-            <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3 text-sm text-blue-600">
-              <p className="font-medium mb-1">Step 2 of 2: Bridge NFT</p>
-              <p className="text-xs">Confirm the bridge transaction to send your NFT to {destinationChainName}.</p>
-            </div>
+            <QnAlert tone="info" title="Step 2 of 2: Bridge NFT">
+              Confirm the bridge transaction to send your NFT to {destinationChainName}.
+            </QnAlert>
 
             {/* Bridge Animation */}
             {bridgeAnimationStage && (
-              <div className="rounded-lg border p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20">
+              <div className="rounded-sm border border-border p-6">
                 <div className="flex items-center justify-between">
                   {/* Stage 1: Burning */}
                   <div className="flex flex-col items-center flex-1">
                     <div className={`rounded-full p-3 mb-2 transition-all duration-500 ${
                       bridgeAnimationStage === 'burning'
-                        ? 'bg-orange-500 scale-110 animate-pulse'
+                        ? 'bg-warning text-background scale-110 animate-pulse'
                         : bridgeAnimationStage === 'transferring' || bridgeAnimationStage === 'minting'
-                        ? 'bg-green-500'
-                        : 'bg-gray-300'
+                        ? 'bg-success text-background'
+                        : 'bg-muted text-muted-foreground'
                     }`}>
-                      <Flame className={`h-6 w-6 text-white ${bridgeAnimationStage === 'burning' ? 'animate-bounce' : ''}`} />
+                      <Flame className={`h-6 w-6 ${bridgeAnimationStage === 'burning' ? 'animate-bounce' : ''}`} />
                     </div>
-                    <p className={`text-xs font-medium ${bridgeAnimationStage === 'burning' ? 'text-orange-600' : 'text-gray-600'}`}>
+                    <p className={`text-xs ${bridgeAnimationStage === 'burning' ? 'text-foreground' : 'text-muted-foreground'}`}>
                       Burning on {currentChainName}
                     </p>
                   </div>
@@ -386,8 +381,8 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
                   <div className="flex items-center">
                     <ArrowRight className={`h-8 w-8 mx-2 transition-all duration-500 ${
                       bridgeAnimationStage === 'transferring' || bridgeAnimationStage === 'minting'
-                        ? 'text-blue-600 animate-pulse'
-                        : 'text-gray-400'
+                        ? 'text-foreground animate-pulse'
+                        : 'text-muted-foreground'
                     }`} />
                   </div>
 
@@ -395,15 +390,15 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
                   <div className="flex flex-col items-center flex-1">
                     <div className={`rounded-full p-3 mb-2 transition-all duration-500 ${
                       bridgeAnimationStage === 'transferring'
-                        ? 'bg-blue-500 scale-110 animate-pulse'
+                        ? 'bg-info text-background scale-110 animate-pulse'
                         : bridgeAnimationStage === 'minting'
-                        ? 'bg-green-500'
-                        : 'bg-gray-300'
+                        ? 'bg-success text-background'
+                        : 'bg-muted text-muted-foreground'
                     }`}>
-                      <ArrowRight className={`h-6 w-6 text-white ${bridgeAnimationStage === 'transferring' ? 'animate-bounce' : ''}`} />
+                      <ArrowRight className={`h-6 w-6 ${bridgeAnimationStage === 'transferring' ? 'animate-bounce' : ''}`} />
                     </div>
-                    <p className={`text-xs font-medium ${bridgeAnimationStage === 'transferring' ? 'text-blue-600' : 'text-gray-600'}`}>
-                      Crossing Chains
+                    <p className={`text-xs ${bridgeAnimationStage === 'transferring' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                      Crossing chains
                     </p>
                   </div>
 
@@ -411,8 +406,8 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
                   <div className="flex items-center">
                     <ArrowRight className={`h-8 w-8 mx-2 transition-all duration-500 ${
                       bridgeAnimationStage === 'minting'
-                        ? 'text-purple-600 animate-pulse'
-                        : 'text-gray-400'
+                        ? 'text-foreground animate-pulse'
+                        : 'text-muted-foreground'
                     }`} />
                   </div>
 
@@ -420,12 +415,12 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
                   <div className="flex flex-col items-center flex-1">
                     <div className={`rounded-full p-3 mb-2 transition-all duration-500 ${
                       bridgeAnimationStage === 'minting'
-                        ? 'bg-purple-500 scale-110 animate-pulse'
-                        : 'bg-gray-300'
+                        ? 'bg-primary text-primary-foreground scale-110 animate-pulse'
+                        : 'bg-muted text-muted-foreground'
                     }`}>
-                      <Sparkles className={`h-6 w-6 text-white ${bridgeAnimationStage === 'minting' ? 'animate-bounce' : ''}`} />
+                      <Sparkles className={`h-6 w-6 ${bridgeAnimationStage === 'minting' ? 'animate-bounce' : ''}`} />
                     </div>
-                    <p className={`text-xs font-medium ${bridgeAnimationStage === 'minting' ? 'text-purple-600' : 'text-gray-600'}`}>
+                    <p className={`text-xs ${bridgeAnimationStage === 'minting' ? 'text-foreground' : 'text-muted-foreground'}`}>
                       Minting on {destinationChainName}
                     </p>
                   </div>
@@ -433,7 +428,7 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
 
                 {/* Status text */}
                 <div className="mt-4 text-center">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <p className="text-sm text-foreground">
                     {bridgeAnimationStage === 'burning' && 'Burning your NFT on the source chain...'}
                     {bridgeAnimationStage === 'transferring' && 'Transferring via LayerZero V2...'}
                     {bridgeAnimationStage === 'minting' && 'Minting your NFT on the destination chain...'}
@@ -442,8 +437,8 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
               </div>
             )}
 
-            <div className="rounded-lg border p-4 space-y-2">
-              <h4 className="font-medium">Bridge Summary</h4>
+            <div className="rounded-sm border border-border p-4 space-y-2">
+              <h4 className="qn-label qn-label--muted">Bridge summary</h4>
               <div className="text-sm space-y-1">
                 <p><span className="text-muted-foreground">From:</span> {currentChainName}</p>
                 <p><span className="text-muted-foreground">To:</span> {destinationChainName}</p>
@@ -452,18 +447,18 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
               </div>
             </div>
 
-            <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3 text-sm text-yellow-600">
-              ⚠️ Your NFT will be burned on {currentChainName} and minted on {destinationChainName}. This may take a few minutes.
-            </div>
+            <QnAlert tone="warning" title={`Your NFT will be burned on ${currentChainName} and minted on ${destinationChainName}.`}>
+              This may take a few minutes.
+            </QnAlert>
 
             {bridgeHash && (
-              <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3">
-                <p className="text-sm font-medium text-blue-600 mb-2">Track Your Cross-Chain Transfer</p>
+              <div className="rounded-sm border border-border p-3">
+                <p className="text-sm mb-2">Track your cross-chain transfer</p>
                 <a
                   href={`${layerZeroScanUrl}/tx/${bridgeHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 underline"
+                  className="inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-2 hover:text-muted-foreground"
                 >
                   View on LayerZero Scan
                   <ExternalLink className="h-3 w-3" />
@@ -472,15 +467,13 @@ export function BridgeNFTDialog({ tokenId, tokenName, open: controlledOpen, onOp
             )}
 
             {isBridgeSuccess && (
-              <div className="text-sm text-green-500 bg-green-500/10 p-3 rounded-lg">
-                ✓ Bridge transaction successful! Your NFT will arrive on {destinationChainName} shortly. Page will reload...
-              </div>
+              <QnAlert tone="success" title="Bridge transaction successful!">
+                Your NFT will arrive on {destinationChainName} shortly. Page will reload...
+              </QnAlert>
             )}
 
             {error && (
-              <div className="text-sm text-red-500 bg-red-500/10 p-3 rounded-lg">
-                {error}
-              </div>
+              <QnErrorState title="Bridge request failed" error={error} />
             )}
           </div>
         )}

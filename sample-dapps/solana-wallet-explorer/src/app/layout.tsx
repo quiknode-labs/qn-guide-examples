@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "../qn-kit/index.css";
 import "./globals.css";
-import { Input } from "@/components/ui/input";
-import Header from "@/components/header/Header";
-
-const inter = Inter({ subsets: ["latin"] });
+import { QnAppShell, QnThemeScript } from "../qn-kit/react";
+import Search from "@/components/header/Search";
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Quicknode Solana Wallet Explorer',
-    default: 'Quicknode Solana Wallet Explorer',
+    template: '%s · Solana wallet explorer · Quicknode sample app',
+    default: 'Solana wallet explorer · Quicknode sample app',
   },
-  description: 'This is an example Solana Wallet Explorer.',
+  description: 'Look up any Solana wallet and see its SOL balance, SPL tokens, transactions and NFTs.',
   metadataBase: new URL('https://some-example-site.sh'),
 };
 
@@ -21,13 +19,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-
-      <body className={`${inter.className} antialiased`}>
-        <Header />
-        <main className="min-h-screen">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <QnThemeScript />
+      </head>
+      <body>
+        <QnAppShell
+          appId="solana-wallet-explorer"
+          name="Solana wallet explorer"
+          description="Look up any Solana wallet and see its SOL balance, SPL tokens, transactions and NFTs."
+          chain={{ name: "Solana", network: "Mainnet", color: "#9945ff" }}
+          products={["Core RPC", "Metaplex DAS API"]}
+          sourceUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/solana-wallet-explorer"
+        >
+          <Search />
           {children}
-        </main>
+        </QnAppShell>
       </body>
     </html>
   );

@@ -1,26 +1,46 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { AddUserForm } from '@/components/add-user-form';
 import { UserList } from '@/components/user-list';
 import { ActivityFeed } from '@/components/activity-feed';
 import { ConnectionStatus } from '@/components/connection-status';
-import { ModeToggle } from '@/components/mode-toggle';
-import Link from 'next/link';
 
 export default function Home() {
   const { setUsers, addActivity, setConnected } = useAppStore();
+  // UI-only: loading and error states for the initial address list.
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState<string | null>(null);
 
   // Fetch initial data
-  useEffect(() => {
+  const loadUsers = useCallback(() => {
     fetch('/api/users')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(d?.error || `Error ${r.status}: ${r.statusText || 'Failed to load users'}`);
+        return d;
+      })
       .then((d) => {
         if (d.users) setUsers(d.users);
+        setUsersError(null);
       })
-      .catch(console.error);
+      .catch((e) => {
+        console.error(e);
+        setUsersError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => setUsersLoading(false));
   }, [setUsers]);
+
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
+
+  const retryUsers = () => {
+    setUsersLoading(true);
+    setUsersError(null);
+    loadUsers();
+  };
 
   // Connect to SSE
   useEffect(() => {
@@ -55,56 +75,24 @@ export default function Home() {
   }, [addActivity, setConnected]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground dot-grid">
-      <div className="container mx-auto p-4 lg:p-8 max-w-7xl">
-        <header className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight mb-1">
-              <span className="text-foreground">User</span>
-              <span className="text-primary">Stream</span>
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Real-time user activity monitoring{" "}
-              <Link
-                href="https://www.quicknode.com/streams"
-                target="_blank"
-                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
-              >
-                with Quicknode Streams
-              </Link>
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="bg-card/80 px-4 py-2 rounded-full border border-border/60 shadow-sm backdrop-blur">
-              <ConnectionStatus />
-            </div>
-            <ModeToggle />
-          </div>
-        </header>
+    <div className="qn-stack">
+      <div className="qn-row qn-row--between">
+        <p className="text-sm text-muted-foreground">
+          Matching transfers arrive at <code className="qn-mono">POST /api/webhook/streams</code> and reach this
+          page over Server-Sent Events.
+        </p>
+        <ConnectionStatus />
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-          <div className="lg:col-span-4 space-y-6">
-            <AddUserForm />
-            <UserList />
-          </div>
-          <div className="lg:col-span-8">
-            <ActivityFeed />
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-4 flex flex-col gap-6">
+          <AddUserForm />
+          <UserList loading={usersLoading} error={usersError} onRetry={retryUsers} />
         </div>
-
-        <footer className="text-center text-sm text-muted-foreground py-8 border-t border-border/60">
-          <p>
-            Open source example from{" "}
-            <Link
-              href="https://github.com/quiknode-labs/qn-guide-examples"
-              target="_blank"
-              className="text-foreground/70 hover:text-foreground transition-colors underline decoration-border/60 hover:decoration-primary"
-            >
-              Quicknode
-            </Link>
-          </p>
-        </footer>
-      </div >
-    </main >
+        <div className="lg:col-span-8">
+          <ActivityFeed />
+        </div>
+      </div>
+    </div>
   );
 }

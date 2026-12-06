@@ -5,9 +5,10 @@ import { Toaster } from "sonner";
 
 export default function Home() {
   return (
-    <main className=" ">
+    <main>
       <Blink />
-      <Toaster richColors />
+      {/* Colours come from the kit tokens in globals.css, in light and dark. */}
+      <Toaster position="bottom-right" />
     </main>
   );
 }

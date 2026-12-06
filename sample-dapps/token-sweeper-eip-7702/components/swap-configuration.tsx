@@ -22,6 +22,8 @@ import {
   getTokenLogoFromAddress,
 } from "@/lib/token-config";
 import { formatTokenAmount, formatUsdValue, getTokenLogoUrl } from "@/lib/utils";
+import { QnAlert } from "@/qn-kit/react";
+import { Badge } from "@/components/ui/badge";
 
 
 interface SwapConfigurationProps {
@@ -182,292 +184,209 @@ export default function SwapConfiguration({
 
   if (executing || sendingCalls || isWaitingForCalls) {
     return (
-      <div className="max-w-2xl mx-auto">
+      <div className="mx-auto w-full max-w-2xl">
         <Card>
-          <CardContent className="p-8 text-center">
-            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-blue-600" />
-            <h2 className="text-2xl font-bold mb-2">Executing Swap</h2>
-            <p className="text-gray-600 mb-6">
+          <div className="grid justify-items-center gap-2 py-6 text-center">
+            <Loader2 className="mb-2 h-8 w-8 animate-spin text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <h2 className="qn-section__title">Executing swap</h2>
+            <p className="text-sm text-muted-foreground">
               {sendingCalls
                 ? "Please confirm the batch transaction in your wallet..."
                 : isWaitingForCalls
-                ? "Waiting for batch transaction to be confirmed on-chain..."
+                ? "Waiting for the batch transaction to be confirmed onchain..."
                 : "Processing batch transaction..."}
             </p>
+          </div>
 
-
-            {(sendCallsError || buildError || callsError) && (
-              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-700 text-sm">
-                  Error:{" "}
-                  {sendCallsError?.message ||
-                    buildError ||
-                    (callsError ? "Transaction monitoring error" : "")}
-                </p>
-              </div>
-            )}
-          </CardContent>
+          {(sendCallsError || buildError || callsError) && (
+            <QnAlert tone="destructive" title="The transaction failed">
+              <p className="qn-mono">
+                {sendCallsError?.message ||
+                  buildError ||
+                  (callsError ? "Transaction monitoring error" : "")}
+              </p>
+            </QnAlert>
+          )}
         </Card>
       </div>
     );
   }
 
+  const outcomeSymbol = getTokenSymbolFromAddress(outcomeToken, chainId);
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="grid gap-6">
       <div className="flex items-center gap-4">
-        <Button variant="outline" onClick={onBack}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
+        <Button variant="secondary" onClick={onBack}>
+          <ArrowLeft />
           Back
         </Button>
-        <h1 className="text-2xl font-bold">Review Your Swap</h1>
+        <h2 className="qn-section__title">Review your swap</h2>
       </div>
 
-      <div className="grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3">
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="grid gap-6 lg:col-span-3">
           <Card>
             <CardHeader>
-              <CardTitle>Swap Details</CardTitle>
+              <CardTitle>Swap details</CardTitle>
             </CardHeader>
             <CardContent>
-              {quotesLoading ? (
-                <div className="space-y-4">
-                  {selectedTokensData.map((token) => (
-                    <div
+              <ul className="border-t border-border">
+                {selectedTokensData.map((token) => {
+                  const quote = quotes[token.contract_address];
+                  return (
+                    <li
                       key={token.contract_address}
-                      className="flex items-center justify-between p-3 border rounded-lg"
+                      className="flex min-w-0 items-center justify-between gap-3 border-b border-border py-3"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <img
                           src={getTokenLogoUrl(token, chainId)}
-                          alt={token.contract_name}
-                          className="w-8 h-8 rounded-full"
+                          alt=""
+                          className="h-8 w-8 rounded-full"
                         />
-                        <div>
-                          <div className="font-medium">
-                            {token.contract_ticker_symbol}
-                          </div>
-                          <div className="text-sm text-gray-500">
+                        <div className="min-w-0">
+                          <div className="font-mono text-[13px]">
                             {formatTokenAmount(
                               Number(token.balance),
                               token.contract_decimals
                             )}{" "}
-                            {token.contract_ticker_symbol} (
-                            {formatUsdValue(token.quote)})
+                            {token.contract_ticker_symbol}
+                          </div>
+                          <div className="font-mono text-[13px] text-muted-foreground">
+                            {formatUsdValue(token.quote)}
                           </div>
                         </div>
                       </div>
-                      <div className="animate-pulse">
-                        <div className="h-4 bg-gray-200 rounded w-20"></div>
+                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <div className="flex flex-1 items-center justify-end gap-3">
+                        {quotesLoading ? (
+                          <span className="qn-skeleton h-4 w-24" aria-label="Loading quote" />
+                        ) : (
+                          <>
+                            <img
+                              src={getTokenLogoFromAddress(outcomeToken, chainId)}
+                              alt=""
+                              className="h-8 w-8 rounded-full"
+                            />
+                            <div className="text-right">
+                              <div className="whitespace-nowrap font-mono text-[13px]">
+                                {quote?.output?.amount
+                                  ? `${quote.output.amount.toFixed(6)} ${outcomeSymbol}`
+                                  : `0 ${outcomeSymbol}`}
+                              </div>
+                              <div className="whitespace-nowrap font-mono text-[13px] text-muted-foreground">
+                                {formatUsdValue(quote?.output?.value_usd || 0)}
+                              </div>
+                            </div>
+                          </>
+                        )}
                       </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {selectedTokensData.map((token) => {
-                    const quote = quotes[token.contract_address];
-                    return (
-                      <div
-                        key={token.contract_address}
-                        className="flex items-center justify-between p-3 border rounded-lg min-w-0"
-                      >
-                        <div className="flex items-center gap-3 flex-1">
-                          <img
-                            src={getTokenLogoUrl(token, chainId)}
-                            alt={token.contract_name}
-                            className="w-8 h-8 rounded-full"
-                          />
-                          <div>
-                            <div className="font-medium">
-                              {formatTokenAmount(
-                                Number(token.balance),
-                                token.contract_decimals
-                              )}{" "}
-                              {token.contract_ticker_symbol}
-                            </div>
-                            <div className="text-sm text-gray-500">
-                              {formatUsdValue(token.quote)}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-center px-4">
-                          <ArrowRight className="w-4 h-4 text-gray-400" />
-                        </div>
-                        <div className="flex items-center gap-3 flex-1">
-                          <img
-                            src={getTokenLogoFromAddress(outcomeToken, chainId)}
-                            alt={getTokenSymbolFromAddress(
-                              outcomeToken,
-                              chainId
-                            )}
-                            className="w-8 h-8 rounded-full"
-                          />
-                          <div>
-                            <div className="font-medium whitespace-nowrap">
-                              {quote?.output?.amount
-                                ? `${quote.output.amount.toFixed(
-                                    6
-                                  )} ${getTokenSymbolFromAddress(
-                                    outcomeToken,
-                                    chainId
-                                  )}`
-                                : `0 ${getTokenSymbolFromAddress(
-                                    outcomeToken,
-                                    chainId
-                                  )}`}
-                            </div>
-                            <div className="text-sm text-gray-500 whitespace-nowrap">
-                              {formatUsdValue(quote?.output?.value_usd || 0)}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                    </li>
+                  );
+                })}
+              </ul>
             </CardContent>
           </Card>
-          <Separator className="my-6" />
-          <div className="flex items-center justify-between">
+
           <Button
             onClick={handleExecuteSwap}
             disabled={
               quotesLoading || buildingCalls || Object.keys(quotes).length === 0
             }
             className="w-full"
-            size="lg"
           >
             {quotesLoading ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="animate-spin" />
                 Calculating...
               </>
             ) : buildingCalls ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Building Transaction...
+                <Loader2 className="animate-spin" />
+                Building transaction...
               </>
             ) : (
               <>
-                <Zap className="w-4 h-4 mr-2" />
-                {atomicSupported ? "Execute Sweep" : "Sign Transactions"}
+                <Zap />
+                {atomicSupported ? "Execute sweep" : "Sign transactions"}
               </>
             )}
           </Button>
-          </div>
         </div>
 
-        <div className="lg:col-span-2 space-y-6">
+        <div className="grid gap-6 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Tokens to swap:</span>
-                <span className="font-medium">{selectedTokens.length}</span>
-              </div>
-
-              <div className="flex justify-between">
-                <span className="text-gray-600">Total input value:</span>
-                <span className="font-medium">
-                  ${totalInputValue.toFixed(2)}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-start">
-                <span className="text-gray-600 flex-shrink-0">
-                  Expected output:
-                </span>
-                <div className="text-right flex-shrink-0 min-w-0">
-                  <div className="font-medium whitespace-nowrap">
-                    ~{totalOutputValue.toFixed(6)}{" "}
-                    {getTokenSymbolFromAddress(outcomeToken, chainId)}
-                  </div>
-                  <div className="text-sm text-gray-500 whitespace-nowrap">
-                    {formatUsdValue(totalOutputValueUsd)}
-                  </div>
+            <CardContent>
+              <dl className="grid gap-3 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Tokens to swap</dt>
+                  <dd className="font-mono text-[13px]">{selectedTokens.length}</dd>
                 </div>
-              </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Total input value</dt>
+                  <dd className="font-mono text-[13px]">${totalInputValue.toFixed(2)}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="flex-shrink-0 text-muted-foreground">Expected output</dt>
+                  <dd className="min-w-0 text-right">
+                    <div className="whitespace-nowrap font-mono text-[13px]">
+                      ~{totalOutputValue.toFixed(6)} {outcomeSymbol}
+                    </div>
+                    <div className="whitespace-nowrap font-mono text-[13px] text-muted-foreground">
+                      {formatUsdValue(totalOutputValueUsd)}
+                    </div>
+                  </dd>
+                </div>
 
-              <Separator />
+                <Separator />
 
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Slippage tolerance:</span>
-                <span>{(APP_CONFIG.SLIPPAGE_TOLERANCE * 100).toFixed(1)}%</span>
-              </div>
-
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Transaction mode:</span>
-                <span
-                  className={
-                    atomicSupported ? "text-green-600" : "text-yellow-600"
-                  }
-                >
-                  {atomicSupported ? "✓ Atomic batch" : "⚡ Individual txs"}
-                </span>
-              </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Slippage tolerance</dt>
+                  <dd className="font-mono text-[13px]">{(APP_CONFIG.SLIPPAGE_TOLERANCE * 100).toFixed(1)}%</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-muted-foreground">Transaction mode</dt>
+                  <dd>
+                    <Badge variant={atomicSupported ? "success" : "warning"}>
+                      {atomicSupported ? "Atomic batch" : "Individual txs"}
+                    </Badge>
+                  </dd>
+                </div>
+              </dl>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-yellow-500" />
-                {atomicSupported ? "EIP-7702 Benefits" : "Transaction Info"}
+              <CardTitle>
+                {atomicSupported ? "EIP-7702 benefits" : "Transaction info"}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {atomicSupported ? (
-                <>
-                  <div className="flex items-start gap-2">
-                    <Shield className="w-4 h-4 text-green-500 mt-0.5" />
+            <CardContent>
+              <ul className="grid gap-3">
+                {(atomicSupported
+                  ? [
+                      { icon: Shield, title: "Single transaction", description: "All swaps in one atomic transaction" },
+                      { icon: TrendingUp, title: "Gas efficient", description: "No individual approvals needed" },
+                    ]
+                  : [
+                      { icon: Shield, title: "Multiple transactions", description: "You'll need to sign each swap individually" },
+                      { icon: TrendingUp, title: "Still secure", description: "Each transaction is independent and safe" },
+                    ]
+                ).map(({ icon: Icon, title, description }) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <Icon className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" />
                     <div>
-                      <div className="text-sm font-medium">
-                        Single Transaction
-                      </div>
-                      <div className="text-xs text-gray-600">
-                        All swaps in one atomic transaction
-                      </div>
+                      <div className="text-sm">{title}</div>
+                      <div className="text-[13px] text-muted-foreground">{description}</div>
                     </div>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    <TrendingUp className="w-4 h-4 text-blue-500 mt-0.5" />
-                    <div>
-                      <div className="text-sm font-medium">Gas Efficient</div>
-                      <div className="text-xs text-gray-600">
-                        No individual approvals needed
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-start gap-2">
-                    <Shield className="w-4 h-4 text-yellow-500 mt-0.5" />
-                    <div>
-                      <div className="text-sm font-medium">
-                        Multiple Transactions
-                      </div>
-                      <div className="text-xs text-gray-600">
-                        You&apos;ll need to sign each swap individually
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    <TrendingUp className="w-4 h-4 text-blue-500 mt-0.5" />
-                    <div>
-                      <div className="text-sm font-medium">Still Secure</div>
-                      <div className="text-xs text-gray-600">
-                        Each transaction is independent and safe
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
+                  </li>
+                ))}
+              </ul>
             </CardContent>
           </Card>
         </div>

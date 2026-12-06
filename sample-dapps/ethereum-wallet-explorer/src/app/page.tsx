@@ -1,44 +1,33 @@
 import React from 'react'
-import { Card, CardHeader, CardContent } from "../components/ui/card";
 import Link from "next/link";
+import { QnConfigNotice, QnEmptyState } from "../qn-kit/react";
+
+// Read the environment on each request, so the setup notice disappears once .env.local is filled in.
+export const dynamic = "force-dynamic";
+
+const EXAMPLES = [
+  { label: "brantly.eth", address: "0x983110309620D911731Ac0932219af06091b6744" },
+  { label: "0x225f…c3B5", address: "0x225f137127d9067788314bc7fcc1f36746a3c3B5" },
+];
 
 export default function Home() {
+  const missing = process.env.ETHEREUM_RPC_URL || process.env.ETH_RPC_URL ? [] : ["ETHEREUM_RPC_URL", "ETHEREUM_RPC_TOKEN"];
+
   return (
-    <div className="flex flex-col w-full min-h-screen p-4 md:p-10 space-y-4">
-      <Card>
-        <CardHeader className="text-lg font-bold">
-          Welcome to the Sample Ethereum Wallet Explorer
-        </CardHeader>
-        <CardContent>
-          Use your Quicknode endpoint to explore a wallet's tokens, transactions, and NFTs!
-        </CardContent>
-        <CardContent>
-          Enter your wallet address or ENS name in the search bar above to get started.
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="text-lg font-bold">
-          Local Development
-        </CardHeader>
-        <CardContent>
-          Create a Quicknode Endpoint <Link href="https://www.quicknode.com/signup?utm_source=internal&utm_campaign=dapp-examples&utm_content=Ethereum-Explorer" target="_blank" style={{ color: 'teal' }}>here</Link>.
-          <br />
-          <br />
-          Update `.env.local` with your Quicknode Ethereum Node Endpoint:
-          <br />
-          <br />
-          ETHEREUM_RPC_URL=https://your-endpoint.quiknode.pro/
-          ETHEREUM_RPC_TOKEN=your-auth-token
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="text-lg font-bold">
-          Deploy to Vercel
-        </CardHeader>
-        <CardContent>
-          <Link href="" target="_blank"><img src="https://vercel.com/button" alt="Deploy with Vercel" /></Link>
-        </CardContent>
-      </Card>
-    </div>
+    <>
+      <QnConfigNotice
+        missing={missing}
+        docsUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/ethereum-wallet-explorer#getting-started"
+      />
+      <QnEmptyState
+        title="Look up a wallet"
+        description="Enter an Ethereum address or ENS name above to see its balance, transactions, tokens and NFTs. Or start with an example:"
+        action={EXAMPLES.map((e) => (
+          <Link key={e.address} className="qn-btn qn-btn--secondary qn-btn--size-sm" href={`/wallet/${e.address}`}>
+            {e.label}
+          </Link>
+        ))}
+      />
+    </>
   );
 }

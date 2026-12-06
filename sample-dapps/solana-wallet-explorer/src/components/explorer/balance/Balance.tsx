@@ -1,5 +1,6 @@
 "use client"
 import React, { useEffect, useState } from 'react';
+import { QnErrorState, QnMetric } from '@/qn-kit/react';
 
 export interface BalanceProps {
   walletAddress: string;
@@ -31,13 +32,15 @@ const Balance = ({ walletAddress }: BalanceProps) => {
     fetchBalance();
   }, [walletAddress]);
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error}</div>;
+  if (error) return <QnErrorState title="Couldn't load the SOL balance" error={error} />;
 
   return (
-    <div className="text-4xl font-bold">
-      {balance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SOL
-    </div>
+    <QnMetric
+      label="SOL balance"
+      value={loading ? <span className="qn-skeleton" style={{ display: 'inline-block', width: 140, height: 36 }} /> : balance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      unit={loading ? undefined : "SOL"}
+      meta={<>From <code className="qn-mono">getBalance</code></>}
+    />
   );
 };
 

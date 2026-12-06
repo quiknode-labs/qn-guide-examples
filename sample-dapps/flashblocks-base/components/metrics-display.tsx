@@ -2,7 +2,7 @@ import type React from "react"
 import { formatEther } from "viem"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { CheckCircle, Clock, Zap, Timer, Wallet } from "lucide-react"
+import { CheckCircle, Clock, Zap, Timer } from "lucide-react"
 import type { ComparisonMetrics } from "@/types"
 
 interface MetricsDisplayProps {
@@ -14,6 +14,7 @@ export const MetricsDisplay: React.FC<MetricsDisplayProps> = ({ type, metrics })
   const isFlashblocks = type === "flashblocks"
   const Icon = isFlashblocks ? Zap : Timer
   const title = isFlashblocks ? "Flashblocks" : "Traditional"
+  const blockTag = isFlashblocks ? "pending" : "latest"
 
   const formatBalance = (balance: bigint) => {
     return Number.parseFloat(formatEther(balance)).toFixed(10)
@@ -27,57 +28,58 @@ export const MetricsDisplay: React.FC<MetricsDisplayProps> = ({ type, metrics })
 
     if (status === "confirmed") {
       return (
-        <div className="flex items-center gap-2 text-green-600">
-          <CheckCircle className="w-4 h-4" />
-          <span>Confirmed in {(confirmationTime! / 1000).toFixed(3)}s</span>
+        <div className="flex items-center gap-2 text-up">
+          <CheckCircle className="h-4 w-4" aria-hidden />
+          <span>
+            Confirmed in <span className="font-mono">{(confirmationTime! / 1000).toFixed(3)}s</span>
+          </span>
         </div>
       )
     }
 
     return (
-      <div className="flex items-center gap-2 text-yellow-600">
-        <Clock className="w-4 h-4" />
-        <span>Start time: {new Date(startTime).toLocaleString()}</span>
-        <span>Pending for {(elapsed / 1000).toFixed(3)}s</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+        <span className="flex items-center gap-2 text-foreground">
+          <span className="qn-dot qn-dot--warning" aria-hidden />
+          Pending for <span className="font-mono">{(elapsed / 1000).toFixed(3)}s</span>
+        </span>
+        <span className="flex items-center gap-1 text-[13px]">
+          <Clock className="h-3.5 w-3.5" aria-hidden />
+          Start time: {new Date(startTime).toLocaleString()}
+        </span>
       </div>
     )
   }
 
   return (
-    <Card className={`${isFlashblocks ? "border-blue-200 bg-blue-50" : "border-gray-200 bg-gray-50"}`}>
+    <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <Icon className={`w-5 h-5 ${isFlashblocks ? "text-blue-600" : "text-gray-600"}`} />
-          <h2 className="text-lg font-bold">{title}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <h2 className="text-[16px]">{title}</h2>
+          </div>
+          <span className="qn-badge font-mono">{blockTag}</span>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Balance */}
-        <div>
-          <label className="text-sm font-medium text-gray-700">Balance</label>
-          <div className="flex items-center gap-2">
-            {metrics.balance !== null ? (
-              <>
-                <span className="text-xl font-mono">{formatBalance(metrics.balance)} ETH</span>
-                {metrics.transactionTracker?.balanceAfter !== undefined && (
-                  <Badge variant="secondary" className="text-green-600">
-                    ✅ Updated
-                  </Badge>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-2 text-gray-500">
-                <Wallet className="w-4 h-4" />
-                <span className="text-sm">Connect wallet</span>
-              </div>
+        <div className="space-y-1">
+          <p className="qn-label qn-label--muted">Balance</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[22px] tabular-nums">{formatBalance(metrics.balance)} ETH</span>
+            {metrics.transactionTracker?.balanceAfter !== undefined && (
+              <Badge variant="success">Updated</Badge>
             )}
           </div>
         </div>
 
         {/* Transaction Status */}
-        <div>
-          <label className="text-sm font-medium text-gray-700">TX Status</label>
-          <div className="mt-1">{getTransactionStatus() || <span className="text-gray-500">No transaction</span>}</div>
+        <div className="space-y-1">
+          <p className="qn-label qn-label--muted">Tx status</p>
+          <div className="text-[14px]">
+            {getTransactionStatus() || <span className="text-muted-foreground">No transaction</span>}
+          </div>
         </div>
       </CardContent>
     </Card>

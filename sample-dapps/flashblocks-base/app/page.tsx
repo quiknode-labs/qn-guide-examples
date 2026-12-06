@@ -1,42 +1,29 @@
-import { Header } from "@/components/header"
 import { ComparisonPanel } from "@/components/comparison-panel"
 import { CTASection } from "@/components/cta-section"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { QnAlert } from "@/qn-kit/react"
+import { QUICKNODE_LINKS } from "@/lib/constants"
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <Header />
+    <div className="grid gap-8">
+      <QnAlert
+        tone="warning"
+        title="Historical demo"
+        action={
+          <a className="qn-btn qn-btn--secondary qn-btn--size-xs" href={QUICKNODE_LINKS.DOCS} target="_blank" rel="noopener noreferrer">
+            Denim migration guide
+          </a>
+        }
+      >
+        This app recorded how preconfirmed and canonical inclusion differed on Base Sepolia before Denim. Flashblocks
+        were retired on Base Sepolia and Mainnet; current apps read canonical state.
+      </QnAlert>
 
-      <main className="container mx-auto px-4 py-8 space-y-8">
+      {/* Main Comparison */}
+      <ComparisonPanel />
 
-        {/* Hero Section */}
-        <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-gray-900">Experience the Speed of Flashblocks</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            See the dramatic difference between Flashblocks and traditional blocks. Watch transactions
-            confirm faster with Base Flashblocks.
-          </p>
-        </div>
-
-        {/* Main Comparison */}
-        <ComparisonPanel />
-
-        {/* Call to Action */}
-        <CTASection />
-
-        {/* Footer Info */}
-        <Card>
-          <CardContent className="p-6 text-center text-sm text-gray-600">
-            <p>
-              This demo showcases Base Flashblocks technology. Flashblocks provide faster confirmation times compared to
-              traditional blocks, enabling near-instant transaction experiences.
-            </p>
-            <p className="mt-2">Built with Next.js, Viem, and Quicknode infrastructure.</p>
-          </CardContent>
-        </Card>
-      </main>
+      {/* Call to Action */}
+      <CTASection />
     </div>
   )
 }

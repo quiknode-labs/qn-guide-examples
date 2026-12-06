@@ -1,56 +1,75 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "../qn-kit/index.css";
 import "./globals.css";
 import { SelectedWalletAccountContextProvider } from "@/context/SelectedWalletAccountContextProvider";
-import { Flex, Section, Theme } from "@radix-ui/themes";
 import { Nav } from "@/components/Nav";
-import "@radix-ui/themes/styles.css";
+import { WalletConnectButton } from "@/components/WalletConnectButton";
+import { QnAppShell, QnConfigNotice, QnThemeScript } from "../qn-kit/react";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"]
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"]
-});
+// Read the environment on each request, so the setup notice disappears once .env is filled in.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Stake with Quicknode",
-  description: "Stake Smarter. Earn Faster. With Quicknode.",
-  icons: [
-    { rel: "icon", url: "/favicon.ico" },
-    { rel: "icon", url: "/favicon.png", type: "image/png" }
-  ]
+  title: "Solana staking · Quicknode sample app",
+  description:
+    "Stake SOL to a validator from your browser wallet, then see your stake accounts."
 };
+
+// The server decides what's missing; only the names reach the page (see .env.example).
+function missingEnv(): string[] {
+  const network = (process.env.NEXT_PUBLIC_NETWORK_ENV || "devnet").toLowerCase();
+  const rpcVar =
+    network === "mainnet"
+      ? "MAINNET_RPC_ENDPOINT"
+      : network === "testnet"
+        ? "TESTNET_RPC_ENDPOINT"
+        : "DEVNET_RPC_ENDPOINT";
+  return [rpcVar, "NEXT_PUBLIC_VALIDATOR_ADDRESS", "JUPITER_API_KEY"].filter(
+    (name) => !process.env[name]
+  );
+}
 
 export default function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const missing = missingEnv();
+  const isMainnet =
+    (process.env.NEXT_PUBLIC_NETWORK_ENV || "devnet").toLowerCase() === "mainnet";
+
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        suppressHydrationWarning
-      >
-        <Theme
-          appearance="dark"
-          accentColor="gray"
-          grayColor="sand"
-          panelBackground="solid"
-          scaling="100%"
-          radius="medium"
-        >
-          <SelectedWalletAccountContextProvider>
-            <Flex direction="column">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <QnThemeScript />
+      </head>
+      <body suppressHydrationWarning>
+        <SelectedWalletAccountContextProvider>
+          <QnAppShell
+            appId="solana-staking-ui"
+            name="Solana staking"
+            description="Stake SOL to a validator from your browser wallet, then see your stake accounts."
+            chain={{
+              name: "Solana",
+              network: isMainnet ? "Mainnet" : "Devnet",
+              color: "#9945ff"
+            }}
+            products={["Core RPC"]}
+            sourceUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/solana-staking-ui"
+            headerAction={<WalletConnectButton compact />}
+          >
+            <div className="grid gap-8">
+              <QnConfigNotice
+                missing={missing}
+                envFile=".env"
+                title="Add your Quicknode Solana endpoint, validator and Jupiter API key to run this app"
+                docsUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/solana-staking-ui#set-environment-variables"
+              />
               <Nav />
-              <Section style={{ flex: 1 }}>{children}</Section>
-            </Flex>
-          </SelectedWalletAccountContextProvider>
-        </Theme>
+              {children}
+            </div>
+          </QnAppShell>
+        </SelectedWalletAccountContextProvider>
       </body>
     </html>
   );

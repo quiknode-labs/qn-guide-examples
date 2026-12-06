@@ -32,57 +32,30 @@ export default function Home() {
     setStrategy(null)
   }
 
+  // The page chrome (header, intro, footer) comes from QnAppShell in layout.tsx.
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                AI-Powered DeFi Yield Optimizer
-              </h1>
-              <p className="text-gray-600 mt-1">
-                Optimize your DeFi yield farming across Aerodrome pools on Base
-                with AI
-              </p>
-            </div>
-            <div className="flex items-center space-x-4">
-              <a
-                href="https://www.quicknode.com/swap-api?utm_source=internal&utm_campaign=sample-apps&utm_content=ai-powered-defi-yield-optimizer"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-blue-600 hover:text-blue-800 underline"
-              >
-                Powered by Quicknode Swap API (Aerodrome)
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
+    <>
+      {currentStep === "pools" && (
+        <PoolOverview
+          onStartQuiz={handleStartQuiz}
+          onPoolsLoaded={handlePoolsLoaded}
+        />
+      )}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentStep === "pools" && (
-          <PoolOverview
-            onStartQuiz={handleStartQuiz}
-            onPoolsLoaded={handlePoolsLoaded}
-          />
-        )}
+      {currentStep === "quiz" && (
+        <RiskAssessmentQuiz
+          onComplete={handleQuizComplete}
+          onBack={handleBackToPools}
+        />
+      )}
 
-        {currentStep === "quiz" && (
-          <RiskAssessmentQuiz
-            onComplete={handleQuizComplete}
-            onBack={handleBackToPools}
-          />
-        )}
-
-        {currentStep === "results" && riskProfile && (
-          <StrategyResults
-            riskProfile={riskProfile}
-            onBack={handleBackToPools}
-            poolData={poolData}
-          />
-        )}
-      </main>
-    </div>
+      {currentStep === "results" && riskProfile && (
+        <StrategyResults
+          riskProfile={riskProfile}
+          onBack={handleBackToPools}
+          poolData={poolData}
+        />
+      )}
+    </>
   );
 }

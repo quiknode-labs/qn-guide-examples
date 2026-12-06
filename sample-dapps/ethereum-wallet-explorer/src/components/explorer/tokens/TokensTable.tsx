@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { TableCell, TableRow, TableBody, Table, TableHeader, TableHead } from "../../ui/table";
 import { Button } from '../../ui/button';
 import TableSkeleton from '../helpers/TableSkeleton';
+import { QnEmptyState, QnErrorState } from '../../../qn-kit/react';
 
 interface ERC20Token {
     name: string;
@@ -59,36 +60,36 @@ const TokensTable = ({ walletAddress }: TokenProps) => {
         }
     };
 
-    if (error) return <div>Error: {error}</div>;
-    if (!loading && !tokens.length) return <div>No token balances found</div>;
+    if (error) return <QnErrorState title="Couldn't load token balances" error={error} />;
+    if (!loading && !tokens.length) return <QnEmptyState title="No ERC-20 tokens" description="This wallet holds no ERC-20 token balances." />;
 
     return (
         <>
             <Table>
                 <TableHeader>
-                    Unique count of Tokens in Wallet: <strong>{totalTokens}</strong>
-                    <br/>
-                    <br/>
                     <TableRow>
                         <TableHead>Name</TableHead>
                         <TableHead>Symbol</TableHead>
-                        <TableHead>Total Balance</TableHead>
+                        <TableHead className="is-numeric">Total balance</TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y">
+                <TableBody>
                     {loading ? <TableSkeleton numRows={5} /> : // Assuming 5 rows for skeleton loader
-                        tokens.map((token, index) => (
-                            <TableRow className="divide-x" key={token.address}>
-                                <TableCell className="font-medium">{token.name}</TableCell>
-                                <TableCell>{token.symbol}</TableCell>
-                                <TableCell>{(parseInt(token.totalBalance) / Math.pow(10, parseInt(token.decimals))).toString()}</TableCell>
+                        tokens.map((token) => (
+                            <TableRow key={token.address}>
+                                <TableCell>{token.name}</TableCell>
+                                <TableCell className="qn-muted">{token.symbol}</TableCell>
+                                <TableCell className="is-numeric qn-mono">{(parseInt(token.totalBalance) / Math.pow(10, parseInt(token.decimals))).toString()}</TableCell>
                             </TableRow>
                         ))}
                 </TableBody>
             </Table>
-            <div className="flex justify-between mt-4">
-                <Button variant="outline" onClick={prevPage} disabled={currentPage <= 1}>Previous</Button>
-                <Button variant="outline" onClick={nextPage} disabled={currentPage >= totalPages}>Next</Button>
+            <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+                <span className="qn-toolbar__count">{totalTokens} tokens · page {currentPage} of {totalPages}</span>
+                <div className="qn-row" style={{ gap: 8 }}>
+                    <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage <= 1}>Previous</Button>
+                    <Button variant="outline" size="sm" onClick={nextPage} disabled={currentPage >= totalPages}>Next</Button>
+                </div>
             </div>
         </>
     );

@@ -18,35 +18,35 @@ export default function QueryCard({
   return (
     <div
       className={clsx(
-        "rounded-xl border transition-all",
-        isExpanded
-          ? "border-[var(--color-brand)] shadow-md"
-          : "border-[var(--color-border)] hover:border-[var(--color-border-secondary)]"
+        "qn-card qn-card--app p-0 transition-colors",
+        isExpanded ? "border-foreground" : "hover:border-input"
       )}
     >
       <button
+        type="button"
         onClick={onToggle}
+        aria-expanded={isExpanded}
         className="flex w-full items-start justify-between gap-4 p-4 text-left"
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="inline-block rounded-full bg-[var(--color-bg-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--color-text-secondary)]">
+            <span className="qn-badge">
               {query.category}
             </span>
             {query.parameterizable && (
-              <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
+              <span className="qn-badge qn-badge--outline">
                 Parameterized
               </span>
             )}
           </div>
-          <h3 className="mt-2 font-medium">{query.title}</h3>
-          <p className="mt-0.5 text-sm text-[var(--color-text-secondary)] line-clamp-1">
+          <h3 className="mt-2 text-base">{query.title}</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground line-clamp-1">
             {query.description}
           </p>
         </div>
         <svg
           className={clsx(
-            "mt-1 h-5 w-5 shrink-0 text-[var(--color-text-tertiary)] transition-transform",
+            "mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform",
             isExpanded && "rotate-180"
           )}
           fill="none"
@@ -59,7 +59,7 @@ export default function QueryCard({
       </button>
 
       {isExpanded && (
-        <div className="border-t border-[var(--color-border)] p-4">
+        <div className="border-t border-border p-4">
           <QueryRunner query={query} />
         </div>
       )}

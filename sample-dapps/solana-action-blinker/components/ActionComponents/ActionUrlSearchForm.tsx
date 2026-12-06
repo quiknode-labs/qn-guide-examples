@@ -127,22 +127,28 @@ const ActionUrlSearchForm: React.FC<ActionUrlSearchFormProps> = ({ onSubmit, loa
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="Enter Solana Action URL"
-                className="w-full p-2 border border-gray-300 rounded"
-            />
+        <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <div className="qn-field min-w-0">
+                <label htmlFor="action-url" className="qn-field__label">Action URL</label>
+                <input
+                    id="action-url"
+                    type="text"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="Enter Solana Action URL"
+                    className="qn-input qn-input--sm w-full"
+                    aria-invalid={formError ? true : undefined}
+                    aria-describedby={formError ? "action-url-error" : undefined}
+                />
+            </div>
             <button
                 type="submit"
-                className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600 flex items-center justify-center"
+                className="qn-btn qn-btn--default qn-btn--size-sm"
                 disabled={loading}
             >
-                {loading ? <Spinner /> : "Parse Action"}
+                {loading ? <><Spinner /> Parsing</> : "Parse Action"}
             </button>
-            {formError && <div className="text-red-500">{formError}</div>}
+            {formError && <p id="action-url-error" className="qn-field__error sm:col-span-2">{formError}</p>}
         </form>
     );
 };

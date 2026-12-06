@@ -9,6 +9,8 @@ interface MetricsBarProps {
   coin: string;
 }
 
+// A dense stat strip. QnMetric (40px values) is sized for dashboards, so a trading
+// screen uses the kit label + mono value pattern at 14px instead.
 function Metric({
   label,
   value,
@@ -21,14 +23,12 @@ function Metric({
   color?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <span className="text-[9px] uppercase tracking-widest text-[var(--text-muted)] leading-none whitespace-nowrap">
-        {label}
-      </span>
+    <div className="flex flex-col gap-1.5 min-w-0">
+      <span className="qn-label qn-label--muted whitespace-nowrap">{label}</span>
       <NumberTransition
         value={value}
         format={format}
-        className={`text-[13px] font-mono tabular-nums leading-none whitespace-nowrap ${color || "text-[var(--text-primary)]"}`}
+        className={`qn-mono text-[14px] leading-none whitespace-nowrap ${color || "text-foreground"}`}
         springConfig={{ stiffness: 120, damping: 20 }}
       />
     </div>
@@ -36,7 +36,7 @@ function Metric({
 }
 
 function Divider() {
-  return <div className="w-px h-8 bg-[var(--border)] shrink-0" />;
+  return <div className="hidden md:block w-px h-8 bg-border shrink-0" aria-hidden="true" />;
 }
 
 export function MetricsBar({ metrics, coin }: MetricsBarProps) {
@@ -70,49 +70,48 @@ export function MetricsBar({ metrics, coin }: MetricsBarProps) {
       : 50;
 
   return (
-    <div className="liquid-glass liquid-glass-glow shrink-0">
-      <div className="flex items-center justify-center gap-5 h-[52px] px-5 overflow-x-auto">
-        {/* Hero: Mid Price */}
-        <div className="flex flex-col gap-1 shrink-0">
-          <span className="text-[9px] uppercase tracking-widest text-[var(--text-muted)] leading-none">
-            Mid Price
-          </span>
+    <div className="qn-card qn-card--app shrink-0 !py-3 !px-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {/* Mid price: the headline number */}
+        <div className="flex flex-col gap-1.5 shrink-0">
+          <span className="qn-label qn-label--muted">Mid price</span>
           <NumberTransition
             value={metrics.midPrice}
             format={fmtPrice}
-            className="text-[17px] font-mono font-semibold tabular-nums leading-none text-[var(--text-primary)] whitespace-nowrap"
+            className="qn-mono !text-[22px] leading-none text-foreground whitespace-nowrap"
             springConfig={{ stiffness: 120, damping: 20 }}
           />
         </div>
 
         <Divider />
 
-        <Metric label="Best Bid" value={metrics.bestBid} format={fmtPrice} color="text-[var(--bid)]" />
-        <Metric label="Best Ask" value={metrics.bestAsk} format={fmtPrice} color="text-[var(--ask)]" />
+        <Metric label="Best bid" value={metrics.bestBid} format={fmtPrice} color="text-up" />
+        <Metric label="Best ask" value={metrics.bestAsk} format={fmtPrice} color="text-down" />
         <Metric label="Spread" value={metrics.spreadBps} format={fmtBps} />
 
         <Divider />
 
-        {/* Depth with ratio bar */}
+        {/* Depth with bid/ask ratio bar */}
         <div className="flex flex-col gap-1.5 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <NumberTransition
               value={metrics.totalBidDepth}
               format={fmtSize}
-              className="font-mono tabular-nums text-[11px] text-[var(--bid)] whitespace-nowrap leading-none"
+              className="qn-mono text-up whitespace-nowrap leading-none"
             />
-            <span className="text-[9px] uppercase tracking-widest text-[var(--text-muted)] leading-none">Depth</span>
+            <span className="qn-label qn-label--muted">Depth</span>
             <NumberTransition
               value={metrics.totalAskDepth}
               format={fmtSize}
-              className="font-mono tabular-nums text-[11px] text-[var(--ask)] whitespace-nowrap leading-none"
+              className="qn-mono text-down whitespace-nowrap leading-none"
             />
           </div>
-          <div className="w-28 h-[3px] rounded-full bg-[var(--ask-soft)] overflow-hidden">
+          <div className="flex w-32 h-1 rounded-sm overflow-hidden" aria-hidden="true">
             <div
-              className="h-full rounded-full bg-[var(--bid)] transition-all duration-500 ease-out opacity-40"
+              className="h-full bg-up transition-all duration-500 ease-out"
               style={{ width: `${ratioPercent}%` }}
             />
+            <div className="h-full flex-1 bg-down" />
           </div>
         </div>
 
@@ -121,15 +120,15 @@ export function MetricsBar({ metrics, coin }: MetricsBarProps) {
           label="Imbalance"
           value={metrics.bookImbalance}
           format={fmtImbalance}
-          color={metrics.bookImbalance >= 0 ? "text-[var(--bid)]" : "text-[var(--ask)]"}
+          color={metrics.bookImbalance >= 0 ? "text-up" : "text-down"}
         />
 
         <Divider />
 
         <Metric label="Flow" value={metrics.flowRate} format={fmtRate} />
-        <Metric label="New" value={metrics.newOrders} format={fmtInt} color="text-[var(--bid)]" />
-        <Metric label="Filled" value={metrics.filledOrders} format={fmtInt} color="text-[var(--purple)]" />
-        <Metric label="Cxl" value={metrics.canceledOrders} format={fmtInt} />
+        <Metric label="New" value={metrics.newOrders} format={fmtInt} />
+        <Metric label="Filled" value={metrics.filledOrders} format={fmtInt} />
+        <Metric label="Canceled" value={metrics.canceledOrders} format={fmtInt} />
       </div>
     </div>
   );

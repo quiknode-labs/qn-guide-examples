@@ -4,8 +4,8 @@ import { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import { MetadataFormInputs } from '@/utils/types';
 
 
-const inputFieldClasses = 'border-2 border-gray-300 focus:text-black focus:border-black z-[3] flex items-center justify-center rounded-md p-2 transition-all focus:font-semibold';
-const labelClass = 'text-sm text-gray-500';
+const inputFieldClasses = 'qn-input qn-input--sm w-full';
+const labelClass = 'qn-field__label';
 
 interface Props {
     setFormData: Dispatch<SetStateAction<MetadataFormInputs>>;
@@ -20,70 +20,91 @@ export default function MetadataForm({ setFormData, formData }: Props) {
     };
 
     return (
-        <form className="grid gap-6" >
-            <div className="space-y-1 ">
-                <h2 className="text-xl text-black font-semibold">
-                    2. Enter Metadata
+        <form className="grid gap-5" >
+            <div className="qn-card__header">
+                <h2 className="qn-card__title">
+                    2. Enter metadata
                 </h2>
+                <p className="qn-card__description">Stored as JSON on IPFS and linked from the token&apos;s onchain metadata.</p>
             </div>
-            <div className="grid gap-1 h-full w-full">
-                <label htmlFor="name" className={labelClass}>Token Name: </label>
-                <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="The Quickest Token"
-                    className={`${inputFieldClasses} ${formData.name ? 'text-black' : 'text-gray-500'}`}
-                    required
-                />
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="qn-field">
+                    <label htmlFor="name" className={labelClass}>Token name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="The Quickest Token"
+                        className={inputFieldClasses}
+                        required
+                    />
+                </div>
 
-                <label htmlFor="symbol" className={labelClass}>Symbol: </label>
-                <input
-                    type="text"
-                    name="symbol"
-                    value={formData.symbol}
-                    onChange={handleChange}
-                    placeholder="$TQT"
-                    className={`${inputFieldClasses} ${formData.symbol ? 'text-black' : 'text-gray-500'}`}
-                    required
-                />
 
-                <label htmlFor="description" className={labelClass}>Description (max 100 char): </label>
-                <input
-                    type="text"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                    placeholder="Just a token that moves fast!"
-                    className={`${inputFieldClasses} ${formData.description ? 'text-black' : 'text-gray-500'}`}
-                    maxLength={100}
-                    required
-                />
+                <div className="qn-field">
+                    <label htmlFor="symbol" className={labelClass}>Symbol</label>
+                    <input
+                        type="text"
+                        id="symbol"
+                        name="symbol"
+                        value={formData.symbol}
+                        onChange={handleChange}
+                        placeholder="$TQT"
+                        className={inputFieldClasses}
+                        required
+                    />
+                </div>
 
-                <label htmlFor="decimals" className={labelClass}>Number of Token Decimals: </label>
-                <input
-                    type="number"
-                    name="decimals"
-                    value={formData.decimals || ''}
-                    onChange={handleChange}
-                    placeholder="6"
-                    className={`${inputFieldClasses} ${formData.decimals ? 'text-black' : 'text-gray-500'}`}
-                    maxLength={2}
-                    required
-                />
 
-                <label htmlFor="amount" className={labelClass}>Number of Tokens to Mint: </label>
-                <input
-                    type="number"
-                    name="amount"
-                    value={formData.amount || ''}
-                    onChange={handleChange}
-                    placeholder="1000000"
-                    className={`${inputFieldClasses} ${formData.amount ? 'text-black' : 'text-gray-500'}`}
-                    maxLength={15}
-                    required
-                />
+                <div className="qn-field sm:col-span-2">
+                    <label htmlFor="description" className={labelClass}>Description</label>
+                    <input
+                        type="text"
+                        id="description"
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                        placeholder="Just a token that moves fast!"
+                        className={inputFieldClasses}
+                        maxLength={100}
+                        required
+                    />
+                    <span className="qn-field__hint">Up to 100 characters.</span>
+                </div>
+
+
+                <div className="qn-field">
+                    <label htmlFor="decimals" className={labelClass}>Number of token decimals</label>
+                    <input
+                        type="number"
+                        id="decimals"
+                        name="decimals"
+                        value={formData.decimals || ''}
+                        onChange={handleChange}
+                        placeholder="6"
+                        className={inputFieldClasses}
+                        maxLength={2}
+                        required
+                    />
+                </div>
+
+
+                <div className="qn-field">
+                    <label htmlFor="amount" className={labelClass}>Number of tokens to mint</label>
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        value={formData.amount || ''}
+                        onChange={handleChange}
+                        placeholder="1000000"
+                        className={inputFieldClasses}
+                        maxLength={15}
+                        required
+                    />
+                </div>
             </div>
         </form>
     );

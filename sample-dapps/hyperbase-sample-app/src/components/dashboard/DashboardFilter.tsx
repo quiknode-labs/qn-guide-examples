@@ -21,7 +21,7 @@ export default function DashboardFilter({ filters, values, onChange }: Dashboard
     <div className="flex items-center gap-4 p-3 border-b border-border flex-wrap">
       {filters.map((filter) => (
         <div key={filter.id} className="flex items-center gap-2">
-          <span className="text-xs text-foreground-light font-mono">{filter.label}:</span>
+          <span className="text-xs text-muted-foreground font-mono">{filter.label}:</span>
           {filter.type === "date_range" ? (
             <DateRangePicker
               from={values[`${filter.id}_from`] || ""}
