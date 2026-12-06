@@ -33,7 +33,7 @@ module.exports = {
         brand: { DEFAULT: v("brand"), ink: v("brand-ink"), subtle: v("brand-subtle") },
         up: { DEFAULT: v("up"), subtle: v("up-subtle") },
         down: { DEFAULT: v("down"), subtle: v("down-subtle") },
-        chart: { 1: v("chart-1"), 2: v("chart-2"), 3: v("chart-3"), 4: v("chart-4"), 5: v("chart-5") },
+        chart: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, v(`chart-${i + 1}`)])),
       },
       borderRadius: { sm: "2px", DEFAULT: "4px", md: "4px", lg: "4px", xl: "6px" },
       fontFamily: {

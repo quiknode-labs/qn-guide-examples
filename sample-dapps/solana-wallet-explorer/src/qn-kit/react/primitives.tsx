@@ -94,9 +94,9 @@ export function QnErrorState({ title = "The request failed", error, onRetry }: {
   );
 }
 
-export function QnMetric({ label, value, unit, meta, delta }: { label: ReactNode; value: ReactNode; unit?: ReactNode; meta?: ReactNode; delta?: { value: ReactNode; good: boolean } }) {
+export function QnMetric({ label, value, unit, meta, delta, mono }: { label: ReactNode; value: ReactNode; unit?: ReactNode; meta?: ReactNode; delta?: { value: ReactNode; good: boolean }; /** Onchain amount (balance, volume, price): set in mono. */ mono?: boolean }) {
   return (
-    <div className="qn-metric qn-metric--flat">
+    <div className={`qn-metric qn-metric--flat${mono ? " qn-metric--mono" : ""}`}>
       <div className="qn-metric__head">
         <span>{label}</span>
         {delta ? <span className={`qn-delta ${delta.good ? "qn-delta--good" : "qn-delta--bad"}`}>{delta.value}</span> : null}

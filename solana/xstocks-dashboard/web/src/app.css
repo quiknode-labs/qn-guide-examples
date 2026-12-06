@@ -14,13 +14,13 @@
   --color-chart-3: var(--qn-chart-3);
   --color-chart-4: var(--qn-chart-4);
   --color-chart-5: var(--qn-chart-5);
-  --color-chart-6: color-mix(in oklab, var(--qn-chart-1) 55%, var(--qn-background));
-  --color-chart-7: color-mix(in oklab, var(--qn-chart-2) 55%, var(--qn-background));
-  --color-chart-8: color-mix(in oklab, var(--qn-chart-3) 55%, var(--qn-background));
-  --color-chart-9: color-mix(in oklab, var(--qn-chart-4) 55%, var(--qn-background));
-  --color-chart-10: color-mix(in oklab, var(--qn-chart-5) 55%, var(--qn-background));
-  --color-chart-11: var(--qn-muted-foreground);
-  --color-chart-12: var(--qn-input-strong);
+  --color-chart-6: var(--qn-chart-6);
+  --color-chart-7: var(--qn-chart-7);
+  --color-chart-8: var(--qn-chart-8);
+  --color-chart-9: var(--qn-chart-9);
+  --color-chart-10: var(--qn-chart-10);
+  --color-chart-11: var(--qn-chart-11);
+  --color-chart-12: var(--qn-chart-12);
 
   --background: var(--qn-card);
   --background-elevated: var(--qn-muted);

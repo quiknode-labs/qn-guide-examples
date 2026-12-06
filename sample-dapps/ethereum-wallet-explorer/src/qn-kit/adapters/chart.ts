@@ -8,7 +8,7 @@
 //   <Line stroke={theme.series[0]} />          // recharts
 //   <CartesianGrid stroke={theme.grid} />
 //
-// Series use --qn-chart-1…5 in order. Gains and losses use theme.up / theme.down, never new hex values.
+// Series use --qn-chart-1…12 in order (6–12 are tints and neutrals; prefer five or fewer). Gains and losses use theme.up / theme.down, never new hex values.
 import { useEffect, useState } from "react";
 import { onQnThemeChange } from "../react/theme";
 
@@ -77,7 +77,7 @@ export function qnChartTheme(): QnChartTheme {
   const css = getComputedStyle(document.documentElement);
   const token = (name: string) => resolveColor(css.getPropertyValue(`--qn-${name}`).trim());
   return {
-    series: [1, 2, 3, 4, 5].map((i) => token(`chart-${i}`)),
+    series: Array.from({ length: 12 }, (_, i) => token(`chart-${i + 1}`)),
     up: token("up"),
     down: token("down"),
     brand: token("brand"),

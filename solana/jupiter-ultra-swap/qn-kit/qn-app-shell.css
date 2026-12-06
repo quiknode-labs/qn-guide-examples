@@ -182,3 +182,18 @@
 
 /* An inline input sized by its content or a width utility (qn-input is full width by default). */
 .qn-input.qn-input--auto { width: auto; }
+
+/* Chart series 6-12, for charts with more than five series: tints of 1-5, then two neutrals.
+   Defined from the theme tokens, so they follow light and dark. Prefer five or fewer series. */
+:root {
+  --qn-chart-6: color-mix(in oklab, var(--qn-chart-1) 55%, var(--qn-background));
+  --qn-chart-7: color-mix(in oklab, var(--qn-chart-2) 55%, var(--qn-background));
+  --qn-chart-8: color-mix(in oklab, var(--qn-chart-3) 55%, var(--qn-background));
+  --qn-chart-9: color-mix(in oklab, var(--qn-chart-4) 55%, var(--qn-background));
+  --qn-chart-10: color-mix(in oklab, var(--qn-chart-5) 55%, var(--qn-background));
+  --qn-chart-11: var(--qn-muted-foreground);
+  --qn-chart-12: var(--qn-input-strong);
+}
+
+/* A headline number that is an onchain amount (balance, volume, price): mono, per the standard. */
+.qn-metric--mono .qn-metric__value b { font-family: var(--qn-font-mono); letter-spacing: -.03em; }

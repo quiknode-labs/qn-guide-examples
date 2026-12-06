@@ -36,7 +36,7 @@ Use the kit classes (see the gallery) or shadcn/ui components themed by the pres
 | Input, select | `qn-field` › `qn-field__label` + `qn-input qn-input--sm` (+ `qn-field__hint` / `qn-field__error`) |
 | Switch between views | `qn-segmented` (2–4 options) or `qn-tabs qn-tabs--line`. Don't nest tab sets: inside a tab panel, switch with `qn-segmented` (the tab styles match descendants and would collide). |
 | Panel | `qn-card qn-card--app` with `qn-card__header`, `__title`, `__description`, `__content` |
-| Headline number | `<QnMetric>` in a `qn-metrics` grid |
+| Headline number | `<QnMetric>` in a `qn-metrics` grid; add `mono` when it is an onchain amount (balance, volume, price) |
 | Many numbers in a strip (trading screens) | `<QnStat>` in a `qn-statbar`; a sub-line ("19.5% of cap") goes in `meta` |
 | Select | `<QnSelect>` (or `qn-select qn-select--sm` around a native select) |
 | Menu, popover | `qn-dropdown` › `qn-menu`; `qn-popover` › `qn-popover__content` |
