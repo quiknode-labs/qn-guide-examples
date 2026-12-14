@@ -1,7 +1,32 @@
 import { ethers } from 'ethers';
 import { ClobClient, Side, OrderType } from '@polymarket/clob-client';
+import { BuilderConfig } from '@polymarket/builder-signing-sdk';
 import { config } from './config.js';
 import type { Trade } from './monitor.js';
+
+export function resolveOptionalBuilderConfig(
+  builderCfg: typeof config.builder = config.builder
+): BuilderConfig | undefined {
+  if (builderCfg.remoteUrl) {
+    const remoteBuilderConfig: { url: string; token?: string } = {
+      url: builderCfg.remoteUrl,
+    };
+    if (builderCfg.remoteToken) {
+      remoteBuilderConfig.token = builderCfg.remoteToken;
+    }
+    return new BuilderConfig({ remoteBuilderConfig });
+  }
+  if (builderCfg.apiKey && builderCfg.secret && builderCfg.passphrase) {
+    return new BuilderConfig({
+      localBuilderCreds: {
+        key: builderCfg.apiKey,
+        secret: builderCfg.secret,
+        passphrase: builderCfg.passphrase,
+      },
+    });
+  }
+  return undefined;
+}
 
 interface MarketMetadata {
   tickSize: number;
@@ -32,6 +57,7 @@ export class TradeExecutor {
   private wallet: ethers.Wallet;
   private provider: ethers.providers.JsonRpcProvider;
   private clobClient: ClobClient;
+  private builderConfig: BuilderConfig | undefined;
   private apiCreds?: { apiKey: string; secret: string; passphrase: string };
   private marketCache: Map<string, MarketMetadata> = new Map();
   private readonly CACHE_TTL = 3600000;
@@ -61,6 +87,7 @@ export class TradeExecutor {
       headers: config.rpcToken ? { "x-token": config.rpcToken } : undefined,
     });
     this.wallet = new ethers.Wallet(config.privateKey, this.provider);
+    this.builderConfig = resolveOptionalBuilderConfig();
 
     this.clobClient = new ClobClient(
       'https://clob.polymarket.com',
@@ -69,7 +96,9 @@ export class TradeExecutor {
       undefined,
       undefined,
       undefined,
-      config.polymarketGeoToken || undefined
+      config.polymarketGeoToken || undefined,
+      undefined,
+      this.builderConfig
     );
   }
   
@@ -147,7 +176,9 @@ export class TradeExecutor {
       },
       0,
       funderAddress,
-      config.polymarketGeoToken || undefined
+      config.polymarketGeoToken || undefined,
+      undefined,
+      this.builderConfig
     );
   }
 
