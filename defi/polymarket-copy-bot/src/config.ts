@@ -12,6 +12,13 @@ export const config = {
   targetWallet: process.env.TARGET_WALLET || '',
   privateKey: process.env.PRIVATE_KEY || '',
   polymarketGeoToken: process.env.POLYMARKET_GEO_TOKEN || '',
+  builder: {
+    remoteUrl: process.env.POLY_BUILDER_REMOTE_URL?.trim() || '',
+    remoteToken: process.env.POLY_BUILDER_REMOTE_TOKEN?.trim() || '',
+    apiKey: process.env.POLY_BUILDER_API_KEY?.trim() || '',
+    secret: process.env.POLY_BUILDER_SECRET?.trim() || '',
+    passphrase: process.env.POLY_BUILDER_PASSPHRASE?.trim() || '',
+  },
   rpcToken: process.env.RPC_URL ? process.env.RPC_TOKEN : undefined,
   rpcUrl: process.env.RPC_URL || 'https://polygon-rpc.com',
   chainId: 137,
