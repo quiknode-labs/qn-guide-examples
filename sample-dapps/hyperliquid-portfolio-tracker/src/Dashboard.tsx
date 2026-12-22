@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ClearinghouseState, AssetPosition, UserRateLimit, UserVaultEquity, SpotBalance, Delegation } from './shared/types';
 import { Wallet, Activity, BarChart3, Search, Check, X } from 'lucide-react';
 import { switchIndexerWallet, formatAddress } from './shared/utils';
@@ -36,6 +36,7 @@ const Dashboard: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
 
+  const searchId = useRef(0);
   const isDataStale = latestState && (Date.now() - latestState.timestamp > 3000);
 
 
@@ -45,7 +46,8 @@ const Dashboard: React.FC = () => {
     return /^0x[a-fA-F0-9]{40}$/.test(address);
   };
 
-  const fetchData = useCallback(async (walletAddress: string = currentWallet): Promise<boolean> => {
+  const fetchData = useCallback(async (walletAddress: string): Promise<boolean> => {
+    const id = searchId.current;
     try {
       setError(null);
 
@@ -114,6 +116,7 @@ const Dashboard: React.FC = () => {
       const hasRealData = latestData !== null || rateLimitData !== null || (vaultData && vaultData.length > 0) || (spotBalancesData && spotBalancesData.length > 0);
 
 
+      if (id !== searchId.current) return false;
       // Update all data directly since database now guarantees uniqueness
       if (latestData) {
         setLatestState(latestData);
@@ -145,10 +148,11 @@ const Dashboard: React.FC = () => {
       return hasRealData || false;
 
     } catch (err: unknown) {
+      if (id !== searchId.current) return false;
       setError(err instanceof Error ? err.message : 'An error occurred');
       return false;
     } finally {
-      setIsLoading(false);
+      if (id === searchId.current) setIsLoading(false);
       // Don't set isSearching to false here, let the polling control it
     }
   }, []);
@@ -162,6 +166,7 @@ const Dashboard: React.FC = () => {
       return;
     }
 
+    const id = ++searchId.current;
     // Clear ALL old data immediately when switching wallets for clean separation
     setLatestState(null);
     setPositions([]);
@@ -193,8 +198,10 @@ const Dashboard: React.FC = () => {
       const maxAttempts = 10; // 30 seconds total
 
       const pollForData = async () => {
+        if (id !== searchId.current) return;
         attempts++;
         const hasAnyData = await fetchData(address);
+        if (id !== searchId.current) return;
 
         // If no real data yet and haven't exceeded max attempts, try again
         if (!hasAnyData && attempts < maxAttempts) {
@@ -210,6 +217,7 @@ const Dashboard: React.FC = () => {
       setTimeout(pollForData, 3000);
 
     } catch (error) {
+      if (id !== searchId.current) return;
       setError('Failed to switch wallet. Please try again.');
       setIsSearching(false);
       setHasInitialData(true);
@@ -223,6 +231,7 @@ const Dashboard: React.FC = () => {
   };
 
   const handleGoHome = () => {
+    searchId.current++;
     setHasStarted(false);
     setCurrentWallet('');
     setWalletInput('');
@@ -248,21 +257,27 @@ const Dashboard: React.FC = () => {
       setWalletInput(savedWallet);
       setHasStarted(true);
       // Start fetching data immediately for saved wallet
+      const id = searchId.current;
       fetchData(savedWallet).then(() => {
-        setHasInitialData(true);
+        if (id === searchId.current) setHasInitialData(true);
       });
     }
-  }, []);
+    return () => { searchId.current++; };
+  }, [fetchData]);
 
   useEffect(() => {
     // Only start auto-refresh if we have a wallet, have started, and have initial data
     if (currentWallet && hasStarted && hasInitialData) {
-      // Auto-refresh interval - adjust to optimize costs
-      // Examples: 1000ms (1 second), 2000ms (2 seconds), 5000ms (5 seconds)
-      const interval = setInterval(async () => {
-        await fetchData(currentWallet);
-      }, 1000);
-      return () => clearInterval(interval);
+      let cancelled = false;
+      const refresh = async () => {
+        if (!document.hidden) await fetchData(currentWallet);
+        if (!cancelled) timer = window.setTimeout(refresh, 1000);
+      };
+      let timer = window.setTimeout(refresh, 1000);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
     }
   }, [currentWallet, hasStarted, hasInitialData, fetchData]);
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { SwapCard } from "@/components/SwapCard";
 import { TokenInput } from "@/components/TokenInput";
 import { SwapButton } from "@/components/SwapButton";
@@ -30,6 +31,7 @@ const DEFAULT_TO_TOKEN: Token = {
 export default function Home() {
   // Wallet connection
   const { publicKey } = useWallet();
+  const { setVisible } = useWalletModal();
   
   // Token list and balances
   const { tokens, error: tokenListError } = useTokenList();
@@ -59,9 +61,10 @@ export default function Home() {
     setAmount("");
   };
 
-  // Filter tokens to only show those with balance > 0, sorted by balance
+  // Quotes work without a wallet. Once connected, offer only funded input tokens.
   const fromTokens = useMemo(() => {
-    if (!publicKey || balancesLoading) {
+    if (!publicKey) return tokens;
+    if (balancesLoading) {
       return [];
     }
 
@@ -100,7 +103,7 @@ export default function Home() {
   // Set default "from" token when balances load (only if no token is selected or selected token has no balance)
   useEffect(() => {
     if (!publicKey) {
-      setFromToken(null);
+      setFromToken((current) => current ?? DEFAULT_FROM_TOKEN);
       return;
     }
 
@@ -144,7 +147,7 @@ export default function Home() {
   const amountNum = parseFloat(amount) || 0;
   
   // Validation flags
-  const hasInsufficientBalance = amountNum > fromBalance;
+  const hasInsufficientBalance = !!publicKey && amountNum > fromBalance;
   const hasAmount = amountNum > 0;
   const tokensAreDifferent =
     fromToken && toToken && fromToken.address !== toToken.address;
@@ -198,11 +201,11 @@ export default function Home() {
           label="From"
           token={fromToken}
           amount={amount}
-          balance={fromBalance}
+          balance={publicKey ? fromBalance : undefined}
           tokens={fromTokens}
           onTokenSelect={handleFromTokenSelect}
           onAmountChange={setAmount}
-          disabled={status !== "idle" || !publicKey}
+          disabled={status !== "idle"}
         />
 
         <div className="flex justify-center">
@@ -253,17 +256,17 @@ export default function Home() {
               ? quoteInfo.outAmount || ""
               : estimatedOutput || ""
           }
-          balance={toBalance}
+          balance={publicKey ? toBalance : undefined}
           tokens={tokens}
           onTokenSelect={setToToken}
           onAmountChange={() => {}} // Read-only
-          disabled={status !== "idle" || !publicKey}
+          disabled={status !== "idle"}
           readOnly
         />
         </div>
 
         {/* Quote Details Box - Shows when user has entered an amount */}
-        {status === "idle" && hasAmount && fromToken && toToken && publicKey && (
+        {status === "idle" && hasAmount && fromToken && toToken && (
           <div className="rounded-sm border border-border bg-muted p-4">
             {/* Error: Same token selected */}
             {fromToken.address === toToken.address ? (
@@ -333,8 +336,8 @@ export default function Home() {
 
         <SwapButton
           status={status}
-          onClick={handleSwap}
-          disabled={!canSwap || quoteInfo.loading}
+          onClick={publicKey ? handleSwap : () => setVisible(true)}
+          disabled={!!publicKey && (!canSwap || quoteInfo.loading)}
           walletConnected={!!publicKey}
           hasAmount={hasAmount}
           hasInsufficientBalance={hasInsufficientBalance}

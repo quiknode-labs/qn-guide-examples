@@ -7,6 +7,7 @@ export interface Token {
   name: string;
   balance?: string;
   icon?: string;
+  usd?: string;
 }
 
 export interface MultiTokenValue {

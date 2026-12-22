@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     try {
         const publicKey = await parseAndValidateAddress(walletAddress);
         const connection = initializeConnection();
-        const txIds = await connection.getConfirmedSignaturesForAddress2(publicKey, { limit });
+        const txIds = await connection.getSignaturesForAddress(publicKey, { limit }, "confirmed");
     
         return new Response(JSON.stringify({ txIds }), {
           headers: { 'Content-Type': 'application/json' },

@@ -1,6 +1,10 @@
-# Jupiter Ultra Swap Demo
+# Jupiter Ultra Swap Demo (Legacy API)
+
+> Jupiter [no longer actively maintains Ultra Swap](https://developers.jup.ag/docs/ultra). This example uses the original Ultra endpoints. For new integrations, see [Swap API V2](https://developers.jup.ag/docs/swap).
 
 A single-page Solana swap UI demonstrating token swaps using Jupiter Ultra API, Quicknode RPC, Solana Wallet Adapter, and Solana Kit.
+
+You can preview a quote without connecting a wallet. Connect a funded wallet to sign and execute a swap.
 
 ## Features
 

@@ -20,7 +20,12 @@ const NftRow = ({ walletAddress }: NftProps) => {
         const fetchTokens = async () => {
             setLoading(true);
             try {
-                const response = await fetch(`http://localhost:3000/api/wallet/das?walletAddress=${walletAddress}&limit=${tokensPerPage}&page=${currentPage}`);
+                const params = new URLSearchParams({
+                    walletAddress,
+                    limit: String(tokensPerPage),
+                    page: String(currentPage),
+                });
+                const response = await fetch(`/api/wallet/das?${params}`);
                 if (!response.ok) throw new Error('Failed to fetch tokens');
                 const data: JsonResponse = await response.json();
                 setTokens(data.assets.items);

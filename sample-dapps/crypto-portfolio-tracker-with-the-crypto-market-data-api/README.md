@@ -1,4 +1,4 @@
-# Crypto Portfolio Tracker
+# Crypto Portfolio Tracker (Deprecated)
 
 > **⚠️ Deprecated — reference only.**
 > The **Crypto Market Data API** add-on is no longer offered by Quicknode, so this sample app can no longer be run end to end.

@@ -48,7 +48,7 @@ export default function SwapConfiguration({
   chainId,
 }: SwapConfigurationProps) {
   const { address } = useAccount();
-  const { quotes, loading: quotesLoading, fetchQuotes } = useSwapQuotes();
+  const { quotes, loading: quotesLoading, error: quoteError, fetchQuotes } = useSwapQuotes();
   const {
     sendCalls,
     data: callsId,
@@ -79,7 +79,7 @@ export default function SwapConfiguration({
 
   // Stable dependencies for quote fetching
   const stableTokensKey = useMemo(() => 
-    selectedTokens.sort().join(','), 
+    [...selectedTokens].sort().join(','),
     [selectedTokens]
   );
 
@@ -118,6 +118,9 @@ export default function SwapConfiguration({
     [quotes]
   );
 
+  const hasAllQuotes = !quotesLoading && selectedTokens.length > 0 &&
+    selectedTokens.every(token => quotes[token]?.route_found)
+
   const handleExecuteSwap = async () => {
     if (!address) {
       alert("Wallet not connected");
@@ -125,7 +128,7 @@ export default function SwapConfiguration({
     }
 
     // Prevent multiple executions
-    if (buildingCalls || sendingCalls) {
+    if (!hasAllQuotes || buildingCalls || sendingCalls) {
       return;
     }
 
@@ -289,10 +292,13 @@ export default function SwapConfiguration({
             </CardContent>
           </Card>
 
+          {(quoteError || buildError) && (
+            <QnAlert tone="warning" title="Sweep unavailable">{quoteError || buildError}</QnAlert>
+          )}
           <Button
             onClick={handleExecuteSwap}
             disabled={
-              quotesLoading || buildingCalls || Object.keys(quotes).length === 0
+              !hasAllQuotes || buildingCalls || sendingCalls
             }
             className="w-full"
           >

@@ -11,7 +11,7 @@ function reportParams(method: unknown, params: unknown): unknown[] | null {
   const address = params[0];
   if (typeof address !== "string" || (!ADDRESS.test(address))) return null;
 
-  return [address, { page: "1", size: "1000", fromHeight: "0", details: "txs" }];
+  return [address, { page: 1, size: 1000, fromHeight: 0, details: "txs" }];
 }
 
 async function readBody(req: RequestWithBody): Promise<unknown> {
@@ -61,7 +61,7 @@ export function createBlockbookHandler(endpoint: string | undefined, token: stri
       });
       const data = upstream.ok ? await upstream.json() : null;
       if (!data || data.error || data.result == null) {
-        return respond(res, 502, { error: "Blockbook did not return a result." });
+        return respond(res, 502, { error: "Ethereum Blockbook did not return a report. Check your endpoint’s Blockbook add-on and retry." });
       }
       return respond(res, 200, { jsonrpc: "2.0", id: 1, result: data.result });
     } catch {

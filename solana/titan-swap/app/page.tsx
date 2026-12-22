@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useWalletAccount } from "@/app/providers/WalletProvider";
 import { SwapCard } from "@/components/SwapCard";
 import { TokenInput } from "@/components/TokenInput";
+import { WalletButton } from "@/components/WalletButton";
 import { SwapButton } from "@/components/SwapButton";
 import { StatusMessage } from "@/components/StatusMessage";
 import { ProviderRace } from "@/components/ProviderRace";
@@ -48,7 +49,8 @@ export default function Home() {
 
   // Tokens with a positive balance, richest first (for the "From" selector).
   const fromTokens = useMemo(() => {
-    if (!address || balancesLoading) return [];
+    if (!address) return tokens;
+    if (balancesLoading) return [];
     const balanceMap = new Map<string, number>();
     balances.forEach((b) =>
       balanceMap.set(b.mint, b.balance / Math.pow(10, b.decimals))
@@ -70,7 +72,7 @@ export default function Home() {
   // Default the "From" token to the wallet's richest holding.
   useEffect(() => {
     if (!address) {
-      setFromToken(DEFAULT_FROM_TOKEN);
+      setFromToken((current) => current ?? DEFAULT_FROM_TOKEN);
       return;
     }
     if (balancesLoading || fromTokens.length === 0) return;
@@ -84,7 +86,7 @@ export default function Home() {
   const toBalance = toToken ? getBalance(toToken.address) : 0;
   const amountNum = parseFloat(amount) || 0;
 
-  const hasInsufficientBalance = amountNum > fromBalance;
+  const hasInsufficientBalance = !!address && amountNum > fromBalance;
   const hasAmount = amountNum > 0;
   const tokensAreDifferent =
     fromToken && toToken && fromToken.address !== toToken.address;
@@ -187,11 +189,11 @@ export default function Home() {
             label="From"
             token={fromToken}
             amount={amount}
-            balance={fromBalance}
+            balance={address ? fromBalance : undefined}
             tokens={fromTokens}
             onTokenSelect={handleFromTokenSelect}
             onAmountChange={setAmount}
-            disabled={inFlight || !address}
+            disabled={inFlight}
           />
 
           <div className="flex justify-center">
@@ -218,11 +220,11 @@ export default function Home() {
             label="To (estimated)"
             token={toToken}
             amount={status === "idle" ? quoteInfo.outAmount || "" : estimatedOutput || ""}
-            balance={toBalance}
+            balance={address ? toBalance : undefined}
             tokens={tokens}
             onTokenSelect={setToToken}
             onAmountChange={() => {}}
-            disabled={inFlight || !address}
+            disabled={inFlight}
             readOnly
           />
 
@@ -256,7 +258,7 @@ export default function Home() {
                   parseFloat(quoteInfo.priceImpactPct) > 1 ? "text-down" : "text-foreground"
                 }`}
               >
-                {parseFloat(quoteInfo.priceImpactPct || "0").toFixed(4)}%
+                {quoteInfo.priceImpactPct ? parseFloat(quoteInfo.priceImpactPct).toFixed(4) + "%" : "—"}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -287,14 +289,18 @@ export default function Home() {
         estimatedOutput={estimatedOutput}
       />
 
-      <SwapButton
-        status={status}
-        onClick={handleSwap}
-        disabled={!canSwap}
-        walletConnected={!!address}
-        hasAmount={hasAmount}
-        hasInsufficientBalance={hasInsufficientBalance}
-      />
+      {address ? (
+        <SwapButton
+          status={status}
+          onClick={handleSwap}
+          disabled={!canSwap}
+          walletConnected={!!address}
+          hasAmount={hasAmount}
+          hasInsufficientBalance={hasInsufficientBalance}
+        />
+      ) : (
+        <WalletButton />
+      )}
 
       {status === "error" && (
         <button
@@ -336,11 +342,11 @@ export default function Home() {
               </div>
               <QnEmptyState
                 bordered={false}
-                title={address ? "Enter an amount" : "Connect a wallet to start"}
+                title={address ? "Enter an amount" : "Connect a wallet to compare routes"}
                 description={
                   address
                     ? "Enter an amount to watch Titan's providers compete and see the route split across venues."
-                    : "Connect a wallet and enter an amount to watch Titan's providers compete for the best route."
+                    : "Preview a price without a wallet. Connect to compare providers and see the route across venues."
                 }
               />
             </section>

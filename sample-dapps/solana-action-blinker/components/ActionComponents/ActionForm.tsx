@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LinkedAction, ActionParameter } from "@solana/actions";
+import type { LinkedAction } from "@solana/actions";
 
 interface ActionFormProps {
     action: LinkedAction;
@@ -33,7 +33,7 @@ const ActionForm: React.FC<ActionFormProps> = ({ action, onSubmit, baseUrl }) =>
 
     return (
         <form onSubmit={handleSubmit} className="grid w-full gap-2">
-            {action.parameters?.map((param: ActionParameter) => (
+            {action.parameters?.map((param) => (
                 <div key={param.name} className="qn-field">
                     <label htmlFor={param.name} className="qn-field__label">
                         {param.label || param.name}

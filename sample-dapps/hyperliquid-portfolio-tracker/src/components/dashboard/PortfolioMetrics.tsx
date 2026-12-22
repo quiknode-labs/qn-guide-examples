@@ -26,6 +26,15 @@ export const PortfolioMetrics: React.FC<PortfolioMetricsProps> = ({
     maximumFractionDigits: 2
   });
 
+  const displayAmount = (amount: number) => {
+    const full = formatCurrency(amount);
+    if (Math.abs(amount) < 10000) return full;
+    const compact = new Intl.NumberFormat('en-US', {
+      notation: 'compact', style: 'currency', currency: 'USD', maximumFractionDigits: 2,
+    }).format(amount);
+    return <span title={full} aria-label={full}>{compact}</span>;
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -36,17 +45,17 @@ export const PortfolioMetrics: React.FC<PortfolioMetricsProps> = ({
       </CardHeader>
       <CardContent>
         <div className="qn-metrics">
-          <QnMetric label="Perp account value" value={formatCurrency(totalAccountValue)} />
+          <QnMetric label="Perp account value" value={displayAmount(totalAccountValue)} />
           <QnMetric
             label="Cumulative perp volume"
-            value={userRateLimit ? formatCurrency(userRateLimit.cum_vlm) : '—'}
+            value={userRateLimit ? displayAmount(userRateLimit.cum_vlm) : '—'}
             meta={userRateLimit ? undefined : 'No volume data'}
           />
           <QnMetric
             label="Unrealized PnL"
-            value={<span className={totalUnrealizedPnl >= 0 ? 'text-up' : 'text-down'}>{formatCurrency(totalUnrealizedPnl)}</span>}
+            value={<span className={totalUnrealizedPnl >= 0 ? 'text-up' : 'text-down'}>{displayAmount(totalUnrealizedPnl)}</span>}
           />
-          <QnMetric label="Total vault value" value={formatCurrency(vaultEquities.reduce((sum, vault) => sum + vault.equity, 0))} />
+          <QnMetric label="Total vault value" value={displayAmount(vaultEquities.reduce((sum, vault) => sum + vault.equity, 0))} />
           <QnMetric label="Total staked amount" value={totalStaked} unit="HYPE" />
         </div>
       </CardContent>

@@ -29,9 +29,11 @@ const TransactionsTable = ({ walletAddress }: TransactionProps) => {
     useEffect(() => {
         const fetchTransactions = async () => {
             setLoading(true);
+            setError(null);
+            setCurrentPage(0);
             try {
                 const response = await fetch(`/api/wallet/transactions?walletAddress=${walletAddress}`);
-                if (!response.ok) throw new Error('Failed to fetch transaction history');
+                if (!response.ok) throw new Error('Ethereum Blockbook could not load this wallet’s history. Check the Blockbook add-on and try again.');
                 const { transactions } = await response.json();
                 setTransactions(transactions);
             } catch (err) {

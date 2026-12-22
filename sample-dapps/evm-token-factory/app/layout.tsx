@@ -7,12 +7,12 @@ import { QnAppShell, QnConfigNotice, QnThemeScript } from '../qn-kit/react';
 
 export const metadata = {
   title: 'EVM token factory · Quicknode sample app',
-  description: 'Create your own ERC-20 token from a factory contract on Sepolia or Holesky, in one transaction.'
+  description: 'Create your own ERC-20 token from a factory contract on Sepolia, in one transaction.'
 }
 
 // What context/web3modal.tsx needs before it can start (it throws without them).
 // Only the variable names reach the page, never the values.
-const RPC_ENV = ['NEXT_PUBLIC_SEPOLIA_RPC_URL', 'NEXT_PUBLIC_HOLESKY_RPC_URL', 'NEXT_PUBLIC_MAINNET_RPC_URL'];
+const RPC_ENV = ['NEXT_PUBLIC_SEPOLIA_RPC_URL', 'NEXT_PUBLIC_MAINNET_RPC_URL'];
 
 function missingConfig() {
   const missing: string[] = [];

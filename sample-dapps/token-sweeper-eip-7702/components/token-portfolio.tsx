@@ -74,7 +74,7 @@ export default function TokenPortfolio({
               <Badge variant="success">Live data</Badge>
             )}
             {apiStatus === 'failed' && (
-              <Badge variant="warning">Mock data</Badge>
+              <Badge variant="warning">Unavailable</Badge>
             )}
           </div>
           <div className="flex gap-2">
@@ -152,7 +152,7 @@ export default function TokenPortfolio({
             description={
               searchTerm
                 ? "No token matches your search. Try a symbol such as USDC."
-                : "This wallet has no priced, non-spam tokens on this network. Switch network from the header, or try another wallet."
+                : "No balances match the verified token list and minimum value on this network. Switch network from the header, or try another wallet."
             }
           />
         )}

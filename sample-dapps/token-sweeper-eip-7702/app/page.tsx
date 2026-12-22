@@ -32,7 +32,7 @@ export default function TokenSweeperApp() {
   const chainId = useChainId()
   const { data: capabilities } = useCapabilities({ account: address })
 
-  const { tokens, loading, refetch, apiStatus } = useTokenBalances(address, chainId as SupportedChainId)
+  const { tokens, loading, refetch, apiStatus, error: portfolioError } = useTokenBalances(address, chainId as SupportedChainId)
   const { tokens: outcomeTokens, loading: outcomeTokensLoading } = useOutcomeTokens(chainId as SupportedChainId)
   const [selectedTokens, setSelectedTokens] = useState<string[]>([])
   const [outcomeToken, setOutcomeToken] = useState("")
@@ -51,15 +51,9 @@ export default function TokenSweeperApp() {
     
     // Show user-friendly warnings for missing configuration
     if (!result.isValid) {
-      console.warn('⚠️ Production configuration incomplete. Some features may use mock data.')
+      console.warn('⚠️ Production configuration incomplete. Check the required environment variables.')
     }
   }, [])
-
-  useEffect(() => {
-    if (status === 'connected' && address) {
-      refetch()
-    }
-  }, [status, address, chainId])
 
   // Handle account connection/disconnection events
   useAccountEffect({
@@ -73,13 +67,13 @@ export default function TokenSweeperApp() {
     },
   })
 
-  // Clear state when wallet address changes
+  // Selections and pending quotes belong to one account and network.
   useEffect(() => {
     setSelectedTokens([])
     setOutcomeToken("")
     setSwapResult(null)
     setSwapStep("select")
-  }, [address])
+  }, [address, chainId])
 
   const handleTokenSelection = (tokenAddress: string, selected: boolean) => {
     if (selected) {
@@ -184,7 +178,12 @@ export default function TokenSweeperApp() {
 
   return (
     <div className="grid gap-8">
-      {!atomicSupported && (
+      {portfolioError && (
+        <QnAlert tone="warning" title="Portfolio unavailable" action={<Button onClick={refetch}>Retry</Button>}>
+          {portfolioError}
+        </QnAlert>
+      )}
+      {!portfolioError && !atomicSupported && (
         <QnAlert
           tone="warning"
           title="Individual transactions mode"
@@ -198,7 +197,7 @@ export default function TokenSweeperApp() {
         </QnAlert>
       )}
 
-      {swapStep === "select" && (
+      {!portfolioError && swapStep === "select" && (
         <div className="grid items-start gap-6 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
             <TokenPortfolio
@@ -271,7 +270,7 @@ export default function TokenSweeperApp() {
         </div>
       )}
 
-      {(swapStep === "configure" || swapStep === "execute") && (
+      {!portfolioError && (swapStep === "configure" || swapStep === "execute") && (
         <SwapConfiguration
           selectedTokens={selectedTokens}
           tokens={tokens}

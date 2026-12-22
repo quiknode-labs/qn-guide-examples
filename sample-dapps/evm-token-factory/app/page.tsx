@@ -9,7 +9,6 @@ import { QnAddress, QnAlert, QnErrorState, QnMetric } from '../qn-kit/react';
 // Chains with a deployed factory (app/utils/ethereum.ts), for the panel beside the form.
 const FACTORY_CHAINS = [
   { id: 11155111, name: 'Sepolia' },
-  { id: 17000, name: 'Holesky' },
 ];
 
 export default function Home() {
@@ -102,7 +101,7 @@ export default function Home() {
             <div className="grid gap-5">
               {!isConnected && (
                 <QnAlert tone="info" title="Connect your wallet to create a token" action={<ConnectButton variant="secondary" />}>
-                  <p>Use a wallet on Sepolia or Holesky with some test ETH for gas. The <a className="qn-inline-link" href="https://faucet.quicknode.com/" target="_blank" rel="noreferrer">Quicknode faucet</a> has it.</p>
+                  <p>Use a wallet on Sepolia with some test ETH for gas. The <a className="qn-inline-link" href="https://faucet.quicknode.com/" target="_blank" rel="noreferrer">Quicknode faucet</a> has it.</p>
                 </QnAlert>
               )}
               {failed && <QnErrorState title="The token wasn't created" error={transactionStatus} />}

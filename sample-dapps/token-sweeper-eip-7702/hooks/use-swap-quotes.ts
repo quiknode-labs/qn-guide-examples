@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useRef } from "react"
-import { formatUnits, parseUnits } from "viem"
+import { formatUnits } from "viem"
 import type { SwapQuote, Token, SupportedChainId } from "@/types"
 import { APP_CONFIG } from "@/types"
 
@@ -11,19 +11,13 @@ export function useSwapQuotes() {
   const [quotes, setQuotes] = useState<Record<string, SwapQuote>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [lastFetchKey, setLastFetchKey] = useState<string>("")
   const activeRequestRef = useRef<string | null>(null)
 
   const fetchQuotes = useCallback(
     async (selectedTokens: string[], tokens: Token[], outcomeTokenAddress: string, chainId: SupportedChainId) => {
       // Create a unique key for this request
-      const fetchKey = `${chainId}-${outcomeTokenAddress}-${selectedTokens.sort().join(',')}-${tokens.map(t => `${t.contract_address}:${t.balance}`).sort().join(',')}`
+      const fetchKey = `${chainId}-${outcomeTokenAddress}-${[...selectedTokens].sort().join(',')}-${tokens.map(t => `${t.contract_address}:${t.balance}`).sort().join(',')}`
       
-      // Skip if we already have this exact request cached
-      if (fetchKey === lastFetchKey && Object.keys(quotes).length > 0) {
-        return
-      }
-
       // Skip if there's already an active request for this exact data
       if (activeRequestRef.current === fetchKey) {
         return
@@ -31,7 +25,7 @@ export function useSwapQuotes() {
 
       setLoading(true)
       setError(null)
-      setLastFetchKey(fetchKey)
+      setQuotes({})
       activeRequestRef.current = fetchKey
 
       try {
@@ -64,7 +58,9 @@ export function useSwapQuotes() {
             const data = await response.json()
 
             // New API response format with input/output objects
-            if (data.input && data.output && data.route) {
+            if (data.input?.token?.address?.toLowerCase() === tokenAddr.toLowerCase() &&
+                data.output?.token?.address?.toLowerCase() === outcomeTokenAddress.toLowerCase() &&
+                Number.isFinite(data.output.amount) && data.output.amount > 0 && data.route) {
 
               return {
                 tokenAddr,
@@ -103,65 +99,20 @@ export function useSwapQuotes() {
           }
         }
 
+        if (activeRequestRef.current !== fetchKey) return
+        if (Object.keys(newQuotes).length !== uniqueTokenAddresses.length) {
+          throw new Error("A quote was unavailable. Go back and review your selection.")
+        }
         setQuotes(newQuotes)
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred'
-        console.error("Error fetching quotes:", err)
-        setError(errorMessage)
-
-        // Fallback to mock quotes on error
-        console.log("Using mock quotes due to API error")
-        const mockQuotes: Record<string, SwapQuote> = {}
-        for (const tokenAddr of selectedTokens) {
-          const token = tokens.find((t) => t.contract_address === tokenAddr)
-          if (token) {
-            mockQuotes[tokenAddr] = {
-              input: {
-                token: {
-                  address: token.contract_address,
-                  symbol: token.contract_ticker_symbol,
-                  decimals: token.contract_decimals
-                },
-                amount: Number(formatUnits(BigInt(token.balance), token.contract_decimals)),
-                amount_wei: token.balance,
-                price_usd: token.quote / Number(formatUnits(BigInt(token.balance), token.contract_decimals)),
-                value_usd: token.quote
-              },
-              output: {
-                token: {
-                  address: "0x4200000000000000000000000000000000000006", // Mock WETH
-                  symbol: "WETH",
-                  decimals: 18
-                },
-                amount: token.quote * 0.98 / 3800,
-                amount_wei: parseUnits((token.quote * 0.98 / 3800).toString(), 18).toString(),
-                min_amount: token.quote * 0.975 / 3800,
-                min_amount_wei: parseUnits((token.quote * 0.975 / 3800).toString(), 18).toString(),
-                price_usd: 3800,
-                value_usd: token.quote * 0.98
-              },
-              route: {
-                path: [{
-                  pool_address: "0x1234567890123456789012345678901234567890",
-                  is_stable: false,
-                  is_cl: false,
-                  hop_number: 1
-                }],
-                hops: 1,
-                type: "direct"
-              },
-              execution_price: 30.5,
-              slippage: APP_CONFIG.SLIPPAGE_TOLERANCE,
-              route_found: true,
-              price_impact: 0.5,
-              gas_estimate: "0.002",
-            }
-          }
-        }
-        setQuotes(mockQuotes)
+        if (activeRequestRef.current !== fetchKey) return
+        setQuotes({})
+        setError(err instanceof Error ? err.message : "Quotes unavailable")
       } finally {
-        setLoading(false)
-        activeRequestRef.current = null // Clear active request
+        if (activeRequestRef.current === fetchKey) {
+          setLoading(false)
+          activeRequestRef.current = null
+        }
       }
     },
     [], // No dependencies needed as function doesn't use any external values

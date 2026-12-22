@@ -21,11 +21,12 @@ import { Shield, Filter } from "lucide-react";
 import { QnAlert, QnEmptyState } from "../../qn-kit/react";
 
 interface PoolOverviewProps {
+  aiEnabled: boolean;
   onStartQuiz: () => void;
   onPoolsLoaded?: (pools: DetailedPool[]) => void;
 }
 
-export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) {
+export function PoolOverview({ aiEnabled, onStartQuiz, onPoolsLoaded }: PoolOverviewProps) {
   const initialDisplayCount = 8; // Initial number of pools to display
   const [allPools, setAllPools] = useState<DetailedPool[]>([]);
   const [filteredPools, setFilteredPools] = useState<DetailedPool[]>([]);
@@ -52,7 +53,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
     concentratedOnly: false,
   });
 
-  console.log("All Pools:", allPools);
+
 
   useEffect(() => {
     const loadPools = async () => {
@@ -72,6 +73,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
           offset: 0,
         });
 
+        if (!result.pools.length) throw new Error("No verified pools available");
         setAllPools(result.pools);
         setUsingMockData(false);
         setHasMorePools(result.hasMore);
@@ -108,7 +110,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
         setUsingMockData(true);
         setHasMorePools(false);
         setError(
-          "Using demo data. Set QUICKNODE_ENDPOINT_URL in .env to load live pools."
+          "No verified pools were returned. These example pools use simulated values."
         );
         
         // Notify parent component about loaded pools (even if mock)
@@ -217,7 +219,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
         <div>
           <h2 className="qn-section__title">Top Aerodrome pools</h2>
           <p className="qn-section__desc">
-            Verified pools from the Swap API&apos;s Aerodrome <code className="qn-mono">/pools/detailed</code> endpoint
+            {usingMockData ? "Explore how the filters and sorting work with sample pools." : "Pools with two listed tokens from the Aerodrome Swap API."}
           </p>
         </div>
 
@@ -250,7 +252,15 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
             </SelectContent>
           </Select>
 
-          <Button onClick={onStartQuiz}>Build my strategy</Button>
+          {aiEnabled ? (
+            <Button disabled={loading || usingMockData || !allPools.length} onClick={onStartQuiz}>
+              Build my strategy
+            </Button>
+          ) : (
+            <span className="text-sm text-muted-foreground">
+              AI strategies require <code className="qn-mono">ANTHROPIC_API_KEY</code> in .env
+            </span>
+          )}
         </div>
       </div>
 
@@ -335,7 +345,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
         </div>
       ) : (
         <>
-          {allPools.length === 0 && (
+          {!usingMockData && allPools.length === 0 && (
             <QnEmptyState
               title="No verified pools came back"
               description={
@@ -395,7 +405,7 @@ export function PoolOverview({ onStartQuiz, onPoolsLoaded }: PoolOverviewProps) 
 
           {!hasMorePools && poolsToShow.length > 0 && (
             <p className="text-center text-[13px] text-muted-foreground">
-              All verified pools loaded
+              {usingMockData ? "All example pools loaded" : "All verified pools loaded"}
             </p>
           )}
         </>

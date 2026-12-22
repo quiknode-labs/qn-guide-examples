@@ -27,10 +27,10 @@ If this repo helps you ship faster, please ⭐ it to support the community.
 
 This repository powers Quicknode’s technical guides and tutorials. It includes:
 
-- **Sample App Library**: Full-stack, deployable apps (Next.js, React, etc.) that mirror what you see in the Sample App Library. Look for folders like `sample-dapps/` and other framework-specific directories.
+- **Sample App Library**: Full-stack apps built with Next.js, React, and other frameworks. The directory also keeps older examples for reference. Look for folders like `sample-dapps/` and other framework-specific directories.
 - **Guide Examples**: Smaller, focused examples, backend scripts, and snippets that pair with Quicknode Guides (e.g., `ethereum/`, `solana/`, `binance/`, `webhooks/`, and more).
 
-Each sub-folder has its own README with framework/runtime details, env vars, and run commands tailored to that example.
+Each sub-folder has its own README with setup and run commands. Entries marked **Deprecated** or **Historical** depend on retired services. Use them for reference only.
 
 ## How to Use This Repo
 
@@ -93,7 +93,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [Solana MCP Example](./AI/solana-mcp) - *MCP Server for Solana blockchain interactions*
 
 ### Base
-- [Base MEV-Protected Telegram Trading Bot](./base/telegram-trading-bot)
+- [Base MEV-Protected Telegram Trading Bot (Deprecated)](./base/telegram-trading-bot)
 
 ### Binance
 - [Create a BEP20 Token](./binance/bep20)
@@ -149,17 +149,17 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 
 ### Sample dApps
 - [AI-Powered DeFi Yield Optimizer for Aerodrome Finance](./sample-dapps/ai-powered-defi-yield-optimizer)
-- [AML and CFT Compliant dApp](./sample-dapps/aml-and-cft-compliant-dapp)
-- [Base DEX Aggregator App](./sample-dapps/base-dex-aggregator)
+- [AML and CFT Compliant dApp (Deprecated)](./sample-dapps/aml-and-cft-compliant-dapp)
+- [Base DEX Aggregator App (Deprecated)](./sample-dapps/base-dex-aggregator)
 - [Bitcoin Transaction Report Application](./sample-dapps/bitcoin-transaction-report-generator)
 - [x402 Video Paywall Demo](./sample-dapps/coinbase-x402) - *A demo application showing how to implement a video paywall using the x402 payment protocol*
-- [Crypto Portfolio Tracker](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
+- [Crypto Portfolio Tracker (Deprecated)](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
 - [Aave V3 Liquidation Tracker](./sample-dapps/ethereum-aave-liquidation-tracker)
-- [DEX Trade Performance Analyzer](./sample-dapps/ethereum-dex-trade-performance-analyzer)
+- [DEX Trade Performance Analyzer (Deprecated)](./sample-dapps/ethereum-dex-trade-performance-analyzer)
 - [Ethereum Transaction Report Application](./sample-dapps/ethereum-transaction-report-generator)
 - [Quicknode Ethereum Explorer Demo](./sample-dapps/ethereum-wallet-explorer)
 - [Quicknode EVM Token Factory Demo](./sample-dapps/evm-token-factory)
-- [Flashblocks Base App](./sample-dapps/flashblocks-base)
+- [Flashblocks Base App (Historical)](./sample-dapps/flashblocks-base)
 - [Hyperbase](./sample-dapps/hyperbase-sample-app)
 - [Hyperbook](./sample-dapps/hyperbook-l2-l4-visualizer)
 - [Quicknode Hyperliquid Portfolio Tracker](./sample-dapps/hyperliquid-portfolio-tracker)
@@ -187,7 +187,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [fungible-SPL-token](./solana/fungible-SPL-token)
 - [Jupiter Trading Bot Example](./solana/jupiter-bot)
 - [Jito Jupiter Swap](./solana/jupiter-jito)
-- [Jupiter Ultra Swap Demo](./solana/jupiter-ultra-swap)
+- [Jupiter Ultra Swap Demo (Legacy API)](./solana/jupiter-ultra-swap)
 - [How to Trade Kalshi Prediction Markets on Solana Using DFlow](./solana/kalshi-dflow)
 - [mint-nft](./solana/mint-nft)
 - [new-wallet-airdrop](./solana/new-wallet-airdrop)

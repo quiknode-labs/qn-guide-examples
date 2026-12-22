@@ -1,4 +1,4 @@
-# DEX Trade Performance Analyzer
+# DEX Trade Performance Analyzer (Deprecated)
 
 > **⚠️ Deprecated — reference only.**
 > Syve's **DEX Price Data & Wallet Tracking APIs** add-on is no longer offered by Quicknode, so this sample app can no longer be run end to end.
