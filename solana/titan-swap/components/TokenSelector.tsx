@@ -38,40 +38,45 @@ export function TokenSelector({
   );
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="qn-dropdown" ref={dropdownRef}>
       <button
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="flex items-center gap-2 px-3 py-2 border border-border bg-bg-elev hover:bg-bg-hover text-fg font-mono text-sm uppercase tracking-wide disabled:opacity-50 disabled:cursor-not-allowed"
+        className="qn-btn qn-btn--secondary qn-btn--size-sm"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
       >
         {selectedToken ? (
           <>
-            <span>{selectedToken.symbol}</span>
-            <svg className="w-3.5 h-3.5 text-fg-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className="qn-mono">{selectedToken.symbol}</span>
+            <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </>
         ) : (
-          <span className="text-fg-dim">Select</span>
+          <span>Select</span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-20 mt-1 w-72 panel max-h-72 overflow-hidden">
-          <div className="p-2 border-b border-border">
+        <div className="qn-menu qn-menu--end w-72 max-h-80 overflow-hidden grid-rows-[auto_1fr]">
+          <div className="pb-1.5 mb-1 border-b border-border">
             <input
               type="text"
               placeholder="Search tokens…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               autoFocus
-              className="w-full px-3 py-2 bg-bg-elev border border-border text-fg text-sm focus:outline-none focus:border-border-strong placeholder:text-fg-ghost"
+              aria-label="Search tokens"
+              className="qn-input qn-input--sm"
             />
           </div>
-          <div className="overflow-y-auto">
+          <div className="overflow-y-auto min-h-0" role="listbox">
             {filteredTokens.length === 0 ? (
-              <div className="p-4 text-center text-fg-dim text-sm">No tokens found</div>
+              <p className="m-0 p-3 text-center text-[13px] text-muted-foreground">
+                No tokens found. Try a symbol such as USDC or JUP.
+              </p>
             ) : (
               filteredTokens.slice(0, 50).map((token) => (
                 <button
@@ -82,12 +87,12 @@ export function TokenSelector({
                     setIsOpen(false);
                     setSearchQuery("");
                   }}
-                  className="w-full px-4 py-2 text-left hover:bg-bg-hover flex items-center justify-between"
+                  role="option"
+                  aria-selected={selectedToken?.address === token.address}
+                  className="qn-menu__item text-left"
                 >
-                  <div>
-                    <div className="font-mono text-sm text-fg uppercase tracking-wide">{token.symbol}</div>
-                    <div className="text-xs text-fg-dim">{token.name}</div>
-                  </div>
+                  <span className="qn-mono">{token.symbol}</span>
+                  <span className="qn-menu__text text-[13px] text-muted-foreground truncate">{token.name}</span>
                 </button>
               ))
             )}

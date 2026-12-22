@@ -1,4 +1,4 @@
-# Base MEV-Protected Telegram Trading Bot
+# Base MEV-Protected Telegram Trading Bot (Deprecated)
 
 > **⚠️ Deprecated — reference only.**
 > The **Base DeFi Power Bundle** (OpenOcean v4 Swap API + MEV Protection & Gas Recovery) is no longer offered by Quicknode, so this sample app can no longer be run end to end.

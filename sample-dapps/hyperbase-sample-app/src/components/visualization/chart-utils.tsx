@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { useQnChartTheme, type QnChartTheme } from "@/qn-kit/adapters/chart";
 
 // ── Number Formatting ─────────────────────────────────────
 
@@ -55,65 +56,72 @@ export function formatBigNumber(value: unknown, columnName?: string): string {
 }
 
 // ── Nivo Theme ────────────────────────────────────────────
+// Built from the kit's chart tokens, read at runtime with useQnChartTheme() so the charts
+// re-colour when the reader switches light and dark.
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const nivoTheme: any = {
-  background: "transparent",
-  text: {
-    fontSize: 10,
-    fill: "var(--foreground-light)",
-    fontFamily: "var(--font-geist-mono), 'Geist Mono', monospace",
-  },
-  axis: {
-    ticks: {
-      line: { stroke: "transparent" },
-      text: {
-        fontSize: 10,
-        fill: "var(--foreground-light)",
-        fontFamily: "var(--font-geist-mono), 'Geist Mono', monospace",
+/** Blend two rgb()/rgba() colours; used to extend the kit's five series colours for long pies. */
+function mix(a: string, b: string, t: number): string {
+  const pa = a.match(/[\d.]+/g)?.map(Number);
+  const pb = b.match(/[\d.]+/g)?.map(Number);
+  if (!pa || !pb || pa.length < 3 || pb.length < 3) return a;
+  const c = [0, 1, 2].map((k) => Math.round(pa[k] * (1 - t) + pb[k] * t));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
+
+/** Series colour i: --qn-chart-1…5 in order, then the same five blended towards the background. */
+export function seriesColor(theme: QnChartTheme, i: number): string {
+  const base = theme.series[i % theme.series.length];
+  const round = Math.floor(i / theme.series.length);
+  return round === 0 ? base : mix(base, theme.background, Math.min(0.25 * round + 0.2, 0.7));
+}
+
+export function makeNivoTheme(theme: QnChartTheme) {
+  const mono = { fontSize: 11, fill: theme.mutedText, fontFamily: theme.fontMono };
+  return {
+    background: "transparent",
+    text: mono,
+    axis: {
+      ticks: { line: { stroke: "transparent" }, text: mono },
+      domain: { line: { stroke: "transparent" } },
+    },
+    grid: { line: { stroke: theme.grid, strokeWidth: 1 } },
+    crosshair: { line: { stroke: theme.mutedText, strokeWidth: 1, strokeOpacity: 0.5 } },
+    legends: { text: { ...mono, fill: theme.mutedText } },
+    tooltip: {
+      container: {
+        background: theme.tooltipBackground,
+        color: theme.text,
+        border: `1px solid ${theme.tooltipBorder}`,
+        borderRadius: "2px",
+        fontSize: "11px",
+        fontFamily: theme.fontMono,
+        padding: "8px 12px",
       },
     },
-    domain: { line: { stroke: "transparent" } },
-  },
-  grid: {
-    line: {
-      stroke: "var(--border)",
-      strokeWidth: 1,
-      strokeDasharray: "3 3",
-    },
-  },
-  crosshair: {
-    line: {
-      stroke: "var(--foreground-light)",
-      strokeWidth: 1,
-      strokeOpacity: 0.25,
-    },
-  },
-  tooltip: {
-    container: {
-      background: "var(--background)",
-      boxShadow: "inset 0 0 0 1px var(--border), 0 4px 12px rgba(0,0,0,0.15)",
-      borderRadius: "8px",
-      fontSize: "11px",
-      fontFamily: "var(--font-geist-mono), 'Geist Mono', monospace",
-      padding: "8px 12px",
-    },
-  },
-};
+  };
+}
+
+/** The chart theme and series colours for nivo, updated on theme change. */
+export function useChartColors() {
+  const theme = useQnChartTheme();
+  return { theme, nivoTheme: makeNivoTheme(theme), color: (i: number) => seriesColor(theme, i) };
+}
 
 // ── Tooltip Styles (for custom slice/bar tooltips) ────────
+// HTML tooltips, so CSS variables work directly.
 
 export const tt = {
   wrap: {
-    background: "var(--background)",
-    boxShadow: "inset 0 0 0 1px var(--border), 0 4px 12px rgba(0,0,0,0.15)",
-    borderRadius: "8px",
+    background: "var(--qn-popover)",
+    color: "var(--qn-popover-foreground)",
+    border: "1px solid var(--qn-border)",
+    borderRadius: "2px",
     padding: "8px 12px",
-    fontFamily: "var(--font-geist-mono), 'Geist Mono', monospace",
+    fontFamily: "var(--qn-font-mono)",
   } as CSSProperties,
   label: {
-    color: "var(--foreground-light)",
-    fontSize: "10px",
+    color: "var(--qn-muted-foreground)",
+    fontSize: "11px",
     marginBottom: "4px",
   } as CSSProperties,
   row: {
@@ -123,19 +131,19 @@ export const tt = {
     lineHeight: "1.6",
   } as CSSProperties,
   dot: {
-    width: 6,
-    height: 6,
+    width: 8,
+    height: 8,
     borderRadius: "50%",
     flexShrink: 0,
   } as CSSProperties,
   name: {
-    color: "var(--foreground-medium)",
+    color: "var(--qn-muted-foreground)",
     fontSize: "11px",
   } as CSSProperties,
   val: {
-    color: "var(--foreground)",
-    fontWeight: 600,
+    color: "var(--qn-foreground)",
     fontSize: "11px",
+    fontVariantNumeric: "tabular-nums",
   } as CSSProperties,
 };
 

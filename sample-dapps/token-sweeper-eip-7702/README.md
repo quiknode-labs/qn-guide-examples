@@ -115,11 +115,18 @@ To run and use this application, you will need the following:
 
 - Once you are in your endpoint's dashboard, navigate to the **Add-ons** for your endpoint.
 - Enable the [Covalent GoldRush Wallet API](https://www.quicknode.com/add-ons/covalent-wallet-api?utm_source=internal&utm_campaign=sample-apps&utm_content=token-sweeper-eip-7702) endpoint add-on.
-- Activate the [Swap API](https://www.quicknode.com/swap-api?utm_source=internal&utm_campaign=sample-apps&utm_content=token-sweeper-eip-7702) with the Aerodrome and Velodrome integrations. You can use the free tier to start.
+- Activate the [Swap API](https://www.quicknode.com/swap-api?utm_source=internal&utm_campaign=sample-apps&utm_content=token-sweeper-eip-7702) with the Aerodrome and Velodrome integrations. Check the plan on each integration before enabling it.
 
 3. **Get Covalent API Key**: Click **Sign in to Dashboard** next to the Covalent GoldRush Wallet API add-on. This will redirect you to the Covalent dashboard where you can find your API key.
 
-4. **Get Swap API URLs**: Open **Getting Started** for the Aerodrome or Velodrome integration. This will show you the base API URLs you need to use in your application. Use the URL before the `/v1/...` part, as we will append the specific endpoints in our code. It should look something like this: `https://YOUR-QUICKNODE-ENDPOINT-URL/addon/YOUR-ADDON-ID`
+4. **Get the Swap API URLs**. Open **Getting Started** for each integration. Copy the authenticated server URL through the add-on ID. The app appends the version and route. Keep these URLs out of browser-facing variables.
+
+| Network | Server variable | URL suffix |
+| --- | --- | --- |
+| Base | `AERODROME_BASE_API` | `/addon/1051` |
+| Optimism | `VELODROME_OPTIMISM_API` | `/addon/1050` |
+
+The sweeper checks the provider’s listed tokens before showing balances. If the list contains only native ETH, no ERC-20 contracts qualify. You can still receive a price quote in this state. Wait for a populated list before testing a sweep. The app stops if balances, quotes or transaction calls are incomplete.
 
 #### Setting Up Reown (formerly, WalletConnect)
 
@@ -148,7 +155,7 @@ pnpm install
 
 3. **Set up environment variables**
 ```bash
-cp .env.example .env.local
+cp .env.example .env
 ```
 
 Required environment variables:
@@ -161,7 +168,7 @@ AERODROME_BASE_API=aerodrome-api-endpoint
 VELODROME_OPTIMISM_API=velodrome-api-endpoint
 ```
 
-Configure both variables with browser-facing RPC URLs you operate or have approved. Keep private RPC credentials and the Swap API and GoldRush credentials in server settings.
+Set the two `NEXT_PUBLIC_*_RPC_URL` variables to browser-facing RPC URLs you operate or have approved. Keep private RPC credentials and the Swap API and GoldRush credentials in server settings.
 
 4. **Start the development server**
 ```bash

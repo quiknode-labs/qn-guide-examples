@@ -58,7 +58,7 @@ export default function ChartTypePicker({ value, onChange, result }: ChartTypePi
   const validTypes = result ? getValidVizTypes(result) : null;
 
   return (
-    <div className="flex items-center gap-0.5 p-0.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1px var(--border)" }}>
+    <div className="qn-segmented" role="group" aria-label="Chart type">
       {VIZ_OPTIONS.map((opt) => {
         const isValid = !validTypes || validTypes.includes(opt.value);
         const isActive = effectiveValue === opt.value;
@@ -66,14 +66,11 @@ export default function ChartTypePicker({ value, onChange, result }: ChartTypePi
         return (
           <button
             key={opt.value}
+            type="button"
             onClick={() => onChange(opt.value)}
-            className={`flex items-center justify-center w-7 h-7 rounded-full transition-all ${
-              isActive
-                ? "bg-foreground text-background"
-                : isValid
-                  ? "text-foreground-light hover:text-foreground hover:bg-grid"
-                  : "text-foreground-light/25 cursor-not-allowed"
-            }`}
+            aria-pressed={isActive}
+            aria-label={opt.label}
+            className={!isValid && !isActive ? "opacity-40 cursor-not-allowed" : undefined}
             title={isValid ? opt.label : `${opt.label} (not suited for this data)`}
             disabled={!isValid && !isActive}
           >

@@ -3,7 +3,6 @@ export default function UseCaseLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">{children}</div>
-  );
+  // Width and padding come from QnAppShell in the root layout.
+  return <div>{children}</div>;
 }

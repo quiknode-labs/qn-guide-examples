@@ -85,24 +85,25 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto w-full">
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Risk Assessment Quiz</CardTitle>
-            <span className="text-sm text-gray-600">
+            <CardTitle>Risk assessment quiz</CardTitle>
+            <span className="qn-label qn-label--muted">
               Step {currentStep} of {totalSteps}
             </span>
           </div>
-          <Progress value={progress} className="w-full" />
+          <Progress value={progress} className="w-full mt-3" aria-label="Quiz progress" />
         </CardHeader>
 
         <CardContent className="space-y-6">
           {currentStep === 1 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">How much are you looking to invest?</h3>
+              <h3 className="text-base">How much are you looking to invest?</h3>
               <div className="space-y-4">
                 <Slider
+                  aria-label="Investment amount"
                   value={[answers.investmentAmount]}
                   onValueChange={(value) => setAnswers((prev) => ({ ...prev, investmentAmount: value[0] }))}
                   max={100000}
@@ -111,9 +112,9 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
                   className="w-full"
                 />
                 <div className="text-center">
-                  <span className="text-2xl font-bold text-blue-600">${answers.investmentAmount.toLocaleString()}</span>
+                  <span className="font-mono tabular-nums text-[22px]">${answers.investmentAmount.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-600">
+                <div className="flex justify-between font-mono text-[13px] text-muted-foreground">
                   <span>$1,000</span>
                   <span>$100,000+</span>
                 </div>
@@ -123,30 +124,30 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
 
           {currentStep === 2 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">What's your risk tolerance?</h3>
+              <h3 className="text-base">What's your risk tolerance?</h3>
               <RadioGroup
                 value={answers.riskTolerance}
                 onValueChange={(value) => setAnswers((prev) => ({ ...prev, riskTolerance: value }))}
               >
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="conservative" id="conservative" />
-                  <Label htmlFor="conservative" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Conservative</div>
-                    <div className="text-sm text-gray-600">I prefer stable returns with minimal risk</div>
+                  <Label htmlFor="conservative" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Conservative</div>
+                    <div className="text-[13px] text-muted-foreground">I prefer stable returns with minimal risk</div>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="moderate" id="moderate" />
-                  <Label htmlFor="moderate" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Moderate</div>
-                    <div className="text-sm text-gray-600">I'm comfortable with some volatility for better returns</div>
+                  <Label htmlFor="moderate" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Moderate</div>
+                    <div className="text-[13px] text-muted-foreground">I'm comfortable with some volatility for better returns</div>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="aggressive" id="aggressive" />
-                  <Label htmlFor="aggressive" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Aggressive</div>
-                    <div className="text-sm text-gray-600">I want maximum yield potential</div>
+                  <Label htmlFor="aggressive" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Aggressive</div>
+                    <div className="text-[13px] text-muted-foreground">I want maximum yield potential</div>
                   </Label>
                 </div>
               </RadioGroup>
@@ -155,30 +156,30 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
 
           {currentStep === 3 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">What's your investment time horizon?</h3>
+              <h3 className="text-base">What's your investment time horizon?</h3>
               <RadioGroup
                 value={answers.timeHorizon}
                 onValueChange={(value) => setAnswers((prev) => ({ ...prev, timeHorizon: value }))}
               >
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="short" id="short" />
-                  <Label htmlFor="short" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Short-term (1-3 months)</div>
-                    <div className="text-sm text-gray-600">Quick returns, higher liquidity needs</div>
+                  <Label htmlFor="short" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Short-term (1-3 months)</div>
+                    <div className="text-[13px] text-muted-foreground">Quick returns, higher liquidity needs</div>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="medium" id="medium" />
-                  <Label htmlFor="medium" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Medium-term (3-6 months)</div>
-                    <div className="text-sm text-gray-600">Balanced approach to growth and stability</div>
+                  <Label htmlFor="medium" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Medium-term (3-6 months)</div>
+                    <div className="text-[13px] text-muted-foreground">Balanced approach to growth and stability</div>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                   <RadioGroupItem value="long" id="long" />
-                  <Label htmlFor="long" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Long-term (6+ months)</div>
-                    <div className="text-sm text-gray-600">Maximum growth potential, can weather volatility</div>
+                  <Label htmlFor="long" className="flex-1 cursor-pointer space-y-1 leading-snug">
+                    <div>Long-term (6+ months)</div>
+                    <div className="text-[13px] text-muted-foreground">Maximum growth potential, can weather volatility</div>
                   </Label>
                 </div>
               </RadioGroup>
@@ -187,31 +188,31 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
 
           {currentStep === 4 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Which pool types interest you?</h3>
+              <h3 className="text-base">Which pool types interest you?</h3>
               <div className="space-y-3">
                 {[
-                  { id: "stable", label: "Stable Pairs", desc: "USDC/USDbC, DAI/USDC - Lower risk, steady returns" },
-                  { id: "major", label: "Major Tokens", desc: "ETH/USDC, WBTC/ETH - Moderate risk, good liquidity" },
+                  { id: "stable", label: "Stable pairs", desc: "USDC/USDbC, DAI/USDC - Lower risk, steady returns" },
+                  { id: "major", label: "Major tokens", desc: "ETH/USDC, WBTC/ETH - Moderate risk, good liquidity" },
                   {
                     id: "volatile",
-                    label: "Volatile Pairs",
+                    label: "Volatile pairs",
                     desc: "Altcoin pairs - Higher risk, higher potential returns",
                   },
                   {
                     id: "concentrated",
-                    label: "Concentrated Liquidity",
+                    label: "Concentrated liquidity",
                     desc: "Advanced strategies with focused price ranges",
                   },
                 ].map((poolType) => (
-                  <div key={poolType.id} className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                  <div key={poolType.id} className="flex items-center space-x-2 p-4 border rounded-sm hover:bg-muted">
                     <Checkbox
                       id={poolType.id}
                       checked={answers.poolTypes.includes(poolType.id)}
                       onCheckedChange={(checked) => handlePoolTypeChange(poolType.id, checked as boolean)}
                     />
-                    <Label htmlFor={poolType.id} className="flex-1 cursor-pointer">
-                      <div className="font-medium">{poolType.label}</div>
-                      <div className="text-sm text-gray-600">{poolType.desc}</div>
+                    <Label htmlFor={poolType.id} className="flex-1 cursor-pointer space-y-1 leading-snug">
+                      <div>{poolType.label}</div>
+                      <div className="text-[13px] text-muted-foreground">{poolType.desc}</div>
                     </Label>
                   </div>
                 ))}
@@ -221,10 +222,11 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
 
           {currentStep === 5 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Minimum pool size preference</h3>
-              <p className="text-gray-600">Larger pools typically have lower risk but may offer lower returns</p>
+              <h3 className="text-base">Minimum pool size preference</h3>
+              <p className="text-sm text-muted-foreground">Larger pools typically have lower risk but may offer lower returns</p>
               <div className="space-y-4">
                 <Slider
+                  aria-label="Minimum TVL"
                   value={[answers.minTVL]}
                   onValueChange={(value) => setAnswers((prev) => ({ ...prev, minTVL: value[0] }))}
                   max={10000000}
@@ -233,11 +235,11 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
                   className="w-full"
                 />
                 <div className="text-center">
-                  <span className="text-2xl font-bold text-blue-600">
+                  <span className="font-mono tabular-nums text-[22px]">
                     ${(answers.minTVL / 1000000).toFixed(1)}M+ TVL
                   </span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-600">
+                <div className="flex justify-between font-mono text-[13px] text-muted-foreground">
                   <span>$100K</span>
                   <span>$10M+</span>
                 </div>
@@ -247,13 +249,13 @@ export function RiskAssessmentQuiz({ onComplete, onBack }: RiskAssessmentQuizPro
 
           <div className="flex justify-between pt-6">
             <Button variant="outline" onClick={handlePrevious}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {currentStep === 1 ? "Back to Pools" : "Previous"}
+              <ArrowLeft className="w-4 h-4" />
+              {currentStep === 1 ? "Back to pools" : "Previous"}
             </Button>
 
-            <Button onClick={handleNext} disabled={!canProceed()} className="bg-blue-600 hover:bg-blue-700">
-              {currentStep === totalSteps ? "Generate Strategy" : "Next"}
-              {currentStep < totalSteps && <ArrowRight className="w-4 h-4 ml-2" />}
+            <Button onClick={handleNext} disabled={!canProceed()}>
+              {currentStep === totalSteps ? "Generate strategy" : "Next"}
+              {currentStep < totalSteps && <ArrowRight className="w-4 h-4" />}
             </Button>
           </div>
         </CardContent>

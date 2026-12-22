@@ -1,7 +1,7 @@
-import { AlertDialog, Text, Button, Flex } from "@radix-ui/themes";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { getErrorMessage } from "@/utils/errors";
-import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { IconAlert } from "../qn-kit/react";
 
 type Props = Readonly<{
   error: unknown;
@@ -13,7 +13,7 @@ export function ErrorDialog({ error, onClose, title }: Props) {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
-    <AlertDialog.Root
+    <Dialog.Root
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) {
@@ -23,92 +23,31 @@ export function ErrorDialog({ error, onClose, title }: Props) {
         }
       }}
     >
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
-      <AlertDialog.Content
-        style={{
-          background: "var(--gray-1)",
-          border: "1px solid var(--gray-5)",
-          maxWidth: "480px",
-          padding: "24px"
-        }}
-      >
-        <Flex direction="column" gap="4">
-          {/* Error Icon and Title */}
-          <Flex direction="column" gap="3" style={{ textAlign: "center" }}>
-            <div style={{ margin: "0 auto", position: "relative" }}>
-              <div
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "50%",
-                  background: "rgba(255, 86, 86, 0.1)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto"
-                }}
-              >
-                <ExclamationTriangleIcon
-                  width={24}
-                  height={24}
-                  color="#FF5656"
-                />
-              </div>
-            </div>
-            <AlertDialog.Title>
-              <Text
-                size="6"
-                weight="bold"
-                style={{
-                  color: "#FF5656",
-                  fontSize: "20px"
-                }}
-              >
+      <Dialog.Portal>
+        <Dialog.Overlay className="qn-overlay">
+          <Dialog.Content role="alertdialog" className="qn-alert-dialog">
+            <div className="flex items-center gap-2 text-destructive">
+              <IconAlert size={20} />
+              <Dialog.Title className="qn-alert-dialog__title text-[22px]">
                 {title ?? "Staking failed"}
-              </Text>
-            </AlertDialog.Title>
-          </Flex>
+              </Dialog.Title>
+            </div>
 
-          {/* Error Message */}
-          <AlertDialog.Description>
-            <Text
-              size="3"
-              style={{
-                color: "#999999",
-                textAlign: "center",
-                margin: "0 auto",
-                maxWidth: "320px",
-                lineHeight: "1.5"
-              }}
-            >
-              {getErrorMessage(error, "An unexpected error occurred")}
-            </Text>
-          </AlertDialog.Description>
+            {/* The error as returned, so readers can search it */}
+            <Dialog.Description asChild>
+              <div className="qn-alert-dialog__description break-words">
+                {getErrorMessage(error, "An unexpected error occurred")}
+              </div>
+            </Dialog.Description>
 
-          {/* Action Button */}
-          <Flex mt="4" justify="center" style={{ marginTop: "20px" }}>
-            <AlertDialog.Action>
-              <Button
-                size="3"
-                className="error-close-button"
-                style={{
-                  background: "#242424",
-                  color: "white",
-                  cursor: "pointer",
-                  padding: "20px 32px",
-                  borderRadius: "12px",
-                  border: "1px solid #2C2C2C",
-                  transition: "all 0.2s ease",
-                  fontWeight: "500",
-                  minWidth: "120px"
-                }}
-              >
+            <div className="qn-alert-dialog__actions">
+              <Dialog.Close className="qn-btn qn-btn--secondary qn-btn--size-sm">
                 Close
-              </Button>
-            </AlertDialog.Action>
-          </Flex>
-        </Flex>
-      </AlertDialog.Content>
-    </AlertDialog.Root>
+              </Dialog.Close>
+            </div>
+          </Dialog.Content>
+        </Dialog.Overlay>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

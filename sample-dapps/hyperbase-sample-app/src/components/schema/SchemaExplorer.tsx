@@ -5,6 +5,7 @@ import type { TableInfo } from "@/lib/types";
 import SearchInput from "@/components/shared/SearchInput";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import TableDetail from "./TableDetail";
+import { QnEmptyState, QnErrorState } from "@/qn-kit/react";
 
 export default function SchemaExplorer() {
   const [tables, setTables] = useState<TableInfo[]>([]);
@@ -26,7 +27,7 @@ export default function SchemaExplorer() {
   }, []);
 
   if (loading) return <LoadingSpinner className="h-64" />;
-  if (error) return <div className="p-8 text-qn-red">{error}</div>;
+  if (error) return <QnErrorState title="Couldn't load the schema" error={error} onRetry={() => window.location.reload()} />;
 
   const filtered = tables.filter((t) =>
     t.name.toLowerCase().includes(search.toLowerCase())
@@ -34,7 +35,7 @@ export default function SchemaExplorer() {
   const selected = tables.find((t) => t.name === selectedTable);
 
   return (
-    <div className="flex h-[calc(100vh-2rem)]">
+    <div className="card flex h-[calc(100vh-56px-48px-32px)] overflow-hidden">
       {/* Table list */}
       <div className="w-72 min-w-72 border-r border-border overflow-y-auto p-4">
         <SearchInput
@@ -48,15 +49,15 @@ export default function SchemaExplorer() {
             <button
               key={t.name}
               onClick={() => setSelectedTable(t.name)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded text-sm transition-colors ${
                 selectedTable === t.name
-                  ? "nav-active font-medium"
-                  : "text-foreground-medium hover:bg-grid hover:text-foreground"
+                  ? "nav-active"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >
               <div className="font-mono text-xs truncate">{t.name}</div>
               {t.row_count !== undefined && t.row_count > 0 && (
-                <div className="text-xs text-foreground-light mt-0.5">
+                <div className="text-xs text-muted-foreground mt-0.5">
                   {t.row_count.toLocaleString()} rows
                 </div>
               )}
@@ -70,9 +71,7 @@ export default function SchemaExplorer() {
         {selected ? (
           <TableDetail table={selected} />
         ) : (
-          <div className="text-foreground-light text-center mt-20">
-            Select a table to view its schema
-          </div>
+          <QnEmptyState title="No table selected" description="Pick a table on the left to see its columns. Try hyperliquid_trades." bordered={false} />
         )}
       </div>
     </div>

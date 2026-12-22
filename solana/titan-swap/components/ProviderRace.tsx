@@ -1,6 +1,7 @@
 "use client";
 
 import type { Token, TitanSwapRoute } from "@/lib/types";
+import { QnEmptyState, QnSkeletonRows } from "../qn-kit/react";
 
 interface ProviderRaceProps {
   quotes: TitanSwapRoute[];
@@ -29,30 +30,28 @@ export function ProviderRace({
   const winnerId = expectedWinner ?? (quotes[0]?.provider || null);
 
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="qn-eyebrow">Provider Race</span>
-        <div className="flex items-center gap-2">
-          {latencyMs != null && (
-            <span className="font-mono text-[10px] text-fg-ghost tabular-nums">
-              {latencyMs} ms
-            </span>
-          )}
-          <span className="font-mono text-[10px] text-fg-dim uppercase tabular-nums">
-            {quotes.length} {quotes.length === 1 ? "quote" : "quotes"}
-          </span>
-        </div>
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="race-title">
+      <div className="qn-card__bar">
+        <h2 id="race-title" className="qn-card__title">Provider race</h2>
+        <span className="qn-card__bar-meta">
+          {latencyMs != null && `${latencyMs} ms · `}
+          {quotes.length} {quotes.length === 1 ? "quote" : "quotes"}
+        </span>
       </div>
 
-      <div className="p-3 space-y-2">
+      <div className="p-4 grid gap-3">
         {loading && quotes.length === 0 && (
-          <div className="font-mono text-xs text-fg-dim py-2">Polling providers…</div>
+          <div aria-busy="true" aria-label="Polling providers…">
+            <QnSkeletonRows rows={4} height={22} />
+          </div>
         )}
 
         {!loading && quotes.length === 0 && (
-          <div className="font-mono text-xs text-fg-ghost py-2">
-            Enter an amount to see providers compete.
-          </div>
+          <QnEmptyState
+            bordered={false}
+            title="No quotes yet"
+            description="Enter an amount to see providers compete. If it stays empty, try a larger amount or the SOL/USDC pair."
+          />
         )}
 
         {quotes.map((q) => {
@@ -64,33 +63,29 @@ export function ProviderRace({
             best > 0 ? ((best - parseInt(q.outAmount)) / best) * 10000 : 0;
 
           return (
-            <div key={q.provider} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
+            <div key={q.provider} className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-3 text-[13px]">
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`font-mono uppercase tracking-wide ${
-                      isWinner ? "text-fg" : "text-fg-muted"
-                    }`}
-                  >
+                  <span className={`qn-mono ${isWinner ? "text-foreground" : "text-muted-foreground"}`}>
                     {q.provider}
                   </span>
-                  {isWinner && <span className="qn-badge qn-badge--accent">Best</span>}
+                  {isWinner && <span className="qn-badge qn-badge--success">Best</span>}
                 </div>
-                <div className="flex items-center gap-2 font-mono tabular-nums">
-                  <span className={isWinner ? "text-fg" : "text-fg-muted"}>
+                <div className="flex items-center gap-3 font-mono tabular-nums">
+                  <span className={isWinner ? "text-foreground" : "text-muted-foreground"}>
                     {out.toFixed(toToken.decimals > 6 ? 6 : toToken.decimals)}
                   </span>
-                  <span className="text-fg-ghost w-14 text-right">
+                  <span className="text-muted-foreground w-20 text-right">
                     {isWinner ? "—" : `-${bpsBehind.toFixed(1)} bps`}
                   </span>
                 </div>
               </div>
-              <div className="h-1.5 bg-bg-hover overflow-hidden">
+              <div className="h-1.5 rounded-sm bg-muted overflow-hidden">
                 <div
-                  className="h-full"
+                  className="h-full rounded-sm"
                   style={{
                     width: `${Math.max(pct, 2)}%`,
-                    background: isWinner ? "var(--accent)" : "var(--border-strong)",
+                    background: isWinner ? "var(--qn-chart-1)" : "var(--qn-input)",
                   }}
                 />
               </div>
@@ -98,6 +93,6 @@ export function ProviderRace({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

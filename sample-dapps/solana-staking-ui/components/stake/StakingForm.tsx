@@ -1,6 +1,5 @@
 "use client";
-import { Card, Flex, Text, Separator } from "@radix-ui/themes";
-import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { IconChevronDown } from "../../qn-kit/react";
 import {
   Form,
   FormControl,
@@ -178,29 +177,30 @@ export function StakingForm() {
     stakeSol > balance - STAKE_PROGRAM.STAKE_ACCOUNT_RENT - PRIORITY_FEE_BUFFER;
 
   return (
-    <Card
-      size="3"
-      style={{ width: "100%", maxWidth: "480px", background: "var(--gray-1)" }}
-    >
-      <Flex direction="column" gap="5">
+    <section className="qn-card qn-card--app" aria-label="Stake SOL">
+      <div className="grid gap-5">
         {isConnected && (
           <>
             {/* Wallet Balance Header */}
-            <Flex align="center" justify="between">
+            <div className="flex items-center justify-between">
               <WalletHeader
                 address={selectedWalletAccount?.address}
                 balance={balance}
               />
-            </Flex>
+            </div>
 
-            <Separator size="4" />
+            <hr className="m-0 border-0 border-t border-border" />
 
             {/* Staking Input Section */}
             <Form id="stakeForm">
-              <FormField name="stakeAmount">
+              <FormField name="stakeAmount" className="qn-field">
+                <label className="qn-field__label" htmlFor="stakeAmount">
+                  Amount to stake
+                </label>
                 <div className="relative w-full">
                   <FormControl asChild>
                     <input
+                      id="stakeAmount"
                       name="stakeAmount"
                       type="text"
                       inputMode="decimal"
@@ -208,37 +208,35 @@ export function StakingForm() {
                       onChange={(e) =>
                         handleInputChange(e.target.value.replace(/,/g, ""))
                       }
-                      className="w-full bg-black text-4xl font-bold outline-none focus:ring-2 focus:ring-blue-500 rounded-lg p-4 text-left"
+                      className="qn-input h-16 pr-32 font-mono text-3xl tabular-nums"
                       placeholder="0.00"
                       aria-label="Stake Amount"
                     />
                   </FormControl>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                    <Text size="3" className="text-gray-500">
-                      SOL
-                    </Text>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                    <span className="qn-mono text-muted-foreground">SOL</span>
                     {selectedWalletAccount && balance > 0 && (
                       <button
                         type="button"
                         onClick={handleMaxClick}
-                        className="px-2 py-1 text-sm bg-gray-700 text-white rounded hover:bg-gray-600 transition-colors"
+                        className="qn-btn qn-btn--secondary qn-btn--size-xs"
                       >
-                        MAX
+                        Max
                       </button>
                     )}
                   </div>
-                  <FormMessage match="valueMissing">
-                    Please enter an amount
-                  </FormMessage>
-                  <FormMessage match="typeMismatch">
-                    Please enter a valid number
-                  </FormMessage>
                 </div>
+                <FormMessage match="valueMissing" className="qn-field__error">
+                  Please enter an amount
+                </FormMessage>
+                <FormMessage match="typeMismatch" className="qn-field__error">
+                  Please enter a valid number
+                </FormMessage>
+                <span className="qn-field__hint">
+                  ≈ {formatUsdPrice(stakeAmount, solPrice)}
+                </span>
               </FormField>
             </Form>
-            <Text size="2" color="gray" className="ml-4">
-              ≈ {formatUsdPrice(stakeAmount, solPrice)}
-            </Text>
 
             {/* Validator Info */}
             <ValidatorInfo apy={apy} />
@@ -250,7 +248,7 @@ export function StakingForm() {
 
         {/* Stake Button */}
         {isConnected && selectedWalletAccount ? (
-          <>
+          <div className="grid gap-2">
             <StakeButton
               account={selectedWalletAccount}
               stakeAmount={stakeAmount}
@@ -258,7 +256,7 @@ export function StakingForm() {
               inSufficientBalance={inSufficientBalance}
             />
             <WalletDisconnectButton />
-          </>
+          </div>
         ) : (
           <WalletConnectButton />
         )}
@@ -266,17 +264,16 @@ export function StakingForm() {
         {/* Stake Accounts Table */}
         {stakeAccounts.length > 0 && (
           <>
-            <Separator size="4" />
-            <Flex
-              align="center"
-              gap="2"
-              style={{ cursor: "pointer" }}
+            <hr className="m-0 border-0 border-t border-border" />
+            <button
+              type="button"
+              className="flex items-center gap-2 border-0 bg-transparent p-0 text-left text-foreground cursor-pointer"
+              aria-expanded={showStakeAccounts}
               onClick={() => setShowStakeAccounts(!showStakeAccounts)}
             >
-              <Text size="2" weight="bold">
-                Your Stake Accounts
-              </Text>
-              <ChevronDownIcon
+              <span className="text-base">Your Stake Accounts</span>
+              <IconChevronDown
+                size={16}
                 style={{
                   transform: showStakeAccounts
                     ? "rotate(0deg)"
@@ -284,7 +281,7 @@ export function StakingForm() {
                   transition: "transform 0.2s ease"
                 }}
               />
-            </Flex>
+            </button>
             {showStakeAccounts && (
               <StakeAccountsTable
                 stakeAccounts={stakeAccounts}
@@ -293,7 +290,7 @@ export function StakingForm() {
             )}
           </>
         )}
-      </Flex>
-    </Card>
+      </div>
+    </section>
   );
 }

@@ -1,12 +1,13 @@
-# AML and CFT Compliant dApp
+# AML and CFT Compliant dApp (Deprecated)
 
-> Chainlink deprecated Functions on testnet on June 15, 2026, and on mainnet on June 30, 2026. The Functions setup below is historical. For new onchain workflows, see the [Chainlink Runtime Environment (CRE)](https://docs.chain.link/cre).
+> **Deprecated — reference only.**
+> [Chainlink Functions](https://docs.chain.link/chainlink-functions) shut down on testnets on June 15, 2026, and on mainnet on June 30, 2026. The staking contract can no longer receive new risk scores through this integration. The setup below documents the original deployment. For new workflows, see [Chainlink Runtime Environment (CRE)](https://docs.chain.link/cre).
 
 ![AML and CFT Compliant dApp Screenshot](./public/app-overview.png)
 
 **AML and CFT Compliant dApp** is a decentralized application (dApp) built on Ethereum-compatible networks (e.g., Base mainnet) that enables secure ETH staking with a compliance layer powered by [Chainlink Functions](https://chain.link/functions) and the [Risk Assessment API](https://www.quicknode.com/add-ons/risk-assessment-api?utm_source=internal&utm_campaign=sample-apps&utm_content=aml-and-cft-compliant-dapp) from the [Quicknode Add-ons](https://www.quicknode.com/add-ons?utm_source=internal&utm_campaign=sample-apps&utm_content=aml-and-cft-compliant-dapp). This project demonstrates a practical integration of off-chain data into smart contracts, ensuring only low-risk wallets can participate in the staking pool.
 
-This project is deployed on **Base Mainnet** by default. If you choose to use a different network, make sure to update the relevant environment variables accordingly.
+The original deployment targeted **Base Mainnet**.
 
 > We have a **[detailed step-by-step guide](https://www.quicknode.com/guides/ethereum-development/dapps/how-to-build-a-secure-dapp-with-aml-and-cft-compliance?utm_source=internal&utm_campaign=sample-apps&utm_content=aml-and-cft-compliant-dapp)** that walks you through the entire setup process, including deploying the smart contract, configuring Chainlink Functions, and integrating the Risk Assessment API. If you're new to Chainlink Functions or Quicknode add-ons, this guide will help you understand the integration in more depth.
 
@@ -199,7 +200,7 @@ The frontend is built with Next.js, leveraging modern React patterns and blockch
 - **Components & Hooks:** Manage UI and blockchain interactions with Mantine and Wagmi/Viem.
 - **Configuration:** Centralizes wallet connectivity and contract addresses.
 
-## Getting Started
+## Historical setup
 
 ### Prerequisites
 
@@ -209,7 +210,7 @@ The frontend is built with Next.js, leveraging modern React patterns and blockch
 - **Base Mainnet RPC URL:** Provided by [Quicknode](https://www.quicknode.com/?utm_source=internal&utm_campaign=sample-apps&utm_content=aml-and-cft-compliant-dapp) with the Risk Assessment API enabled
 - **Chainlink Functions Subscription**
 
-## Installation
+## Original installation steps
 
 Follow these steps to set up and deploy the AML and CFT Compliant dApp project.
 

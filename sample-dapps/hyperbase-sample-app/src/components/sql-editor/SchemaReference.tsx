@@ -25,9 +25,9 @@ export default function SchemaReference({ onInsert }: SchemaReferenceProps) {
   );
 
   return (
-    <div className="w-60 min-w-60 border-l border-border overflow-y-auto">
+    <div className="hidden md:block w-60 min-w-60 border-l border-border overflow-y-auto">
       <div className="p-3">
-        <div className="label-mono mb-2">// Tables</div>
+        <div className="qn-label qn-label--muted mb-2">Tables</div>
         <SearchInput value={search} onChange={setSearch} placeholder="Filter..." className="text-xs" />
       </div>
       <div className="px-2 pb-4">
@@ -35,10 +35,10 @@ export default function SchemaReference({ onInsert }: SchemaReferenceProps) {
           <div key={t.name}>
             <button
               onClick={() => setExpanded(expanded === t.name ? null : t.name)}
-              className="w-full text-left px-2 py-1.5 rounded text-xs font-mono hover:bg-grid transition-colors flex items-center justify-between group"
+              className="w-full text-left px-2 py-1.5 rounded text-xs font-mono hover:bg-accent transition-colors flex items-center justify-between group"
             >
               <span className="truncate">{t.name}</span>
-              <span className="text-foreground-light text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-muted-foreground text-[11px] opacity-0 group-hover:opacity-100 transition-opacity">
                 {expanded === t.name ? "-" : "+"}
               </span>
             </button>
@@ -48,10 +48,10 @@ export default function SchemaReference({ onInsert }: SchemaReferenceProps) {
                   <button
                     key={col.name}
                     onClick={() => onInsert?.(col.name)}
-                    className="w-full text-left px-2 py-1 text-xs font-mono text-foreground-medium hover:text-foreground hover:bg-grid rounded transition-colors flex items-center justify-between"
+                    className="w-full text-left px-2 py-1 text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-accent rounded transition-colors flex items-center justify-between"
                   >
                     <span>{col.name}</span>
-                    <span className="text-[10px] text-foreground-light">{col.type}</span>
+                    <span className="text-[11px] text-muted-foreground">{col.type}</span>
                   </button>
                 ))}
               </div>

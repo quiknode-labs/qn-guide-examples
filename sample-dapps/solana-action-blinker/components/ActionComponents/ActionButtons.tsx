@@ -19,9 +19,9 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({ links, label, disabled, o
 
     if (links?.actions) {
         return (
-            <div>
-                <strong>Linked Actions:</strong>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-2 w-full">
+            <div className="qn-stack qn-stack--sm">
+                <h3 className="qn-label qn-label--muted">Linked actions</h3>
+                <div className="grid w-full grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3">
                     {links.actions.map((action, index) => (
                         <ActionForm
                             key={index}
@@ -39,8 +39,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({ links, label, disabled, o
         <button
             onClick={() => onSubmit()}
             disabled={disabled}
-            className={`w-full px-4 py-2 bg-blue-500 text-white rounded ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-600'
-                }`}
+            className="qn-btn qn-btn--default qn-btn--size-sm w-full"
         >
             {label}
         </button>

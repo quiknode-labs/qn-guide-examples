@@ -122,7 +122,7 @@ export function useQuote(
             ...emptyQuote(false, "price"),
             outAmount: isNaN(out) ? "" : out.toFixed(6),
             exchangeRate: isNaN(out) ? "" : (out / amountNum).toFixed(6),
-            priceImpactPct: res.priceImpact != null ? String(res.priceImpact) : "0",
+            priceImpactPct: res.priceImpact != null ? String(res.priceImpact) : "",
             slippageBps,
             latencyMs,
           });

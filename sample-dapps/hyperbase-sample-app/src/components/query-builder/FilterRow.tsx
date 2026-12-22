@@ -64,7 +64,7 @@ export default function FilterRow({ filter, columns, onChange, onRemove }: Filte
             className="input-ring text-xs w-28"
             placeholder="from"
           />
-          <span className="text-xs text-foreground-light">and</span>
+          <span className="text-xs text-muted-foreground">and</span>
           <input
             type={filter.type === "date" ? "date" : "text"}
             value={Array.isArray(filter.value) ? String(filter.value[1]) : ""}
@@ -90,7 +90,7 @@ export default function FilterRow({ filter, columns, onChange, onRemove }: Filte
       ) : null}
 
       {/* Remove */}
-      <button onClick={onRemove} className="text-foreground-light hover:text-qn-red text-sm ml-1">
+      <button onClick={onRemove} className="text-muted-foreground hover:text-destructive text-sm ml-1">
         x
       </button>
     </div>

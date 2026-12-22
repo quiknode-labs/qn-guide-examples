@@ -15,26 +15,20 @@ interface L4PanelProps {
 
 export function L4Panel({ events, snapshotInfo, coin, status, className = "" }: L4PanelProps) {
   return (
-    <div className={`liquid-glass liquid-glass-glow flex flex-col ${className}`}>
-      {/* Panel header */}
-      <div className="flex items-center justify-center h-11 px-4 shrink-0 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[12px] font-semibold tracking-wide text-[var(--text-primary)]">
-            ORDER FLOW
-          </span>
-          <span className="text-[10px] font-mono text-[var(--text-muted)]">L4</span>
-          <span className="text-[11px] font-mono text-[var(--accent)]">{coin}</span>
-          <span className="text-[10px] font-mono text-[var(--text-muted)]">
-            / {events.length} events
-          </span>
-        </div>
+    <section className={`qn-card qn-card--app hb-panel ${className}`} aria-labelledby="l4-title">
+      <div className="hb-panel__head">
+        <h2 id="l4-title" className="text-[14px] text-foreground">Order flow</h2>
+        <span className="qn-badge qn-badge--outline hb-badge">L4</span>
+        <span className="qn-mono text-muted-foreground ml-auto">
+          {coin} · {events.length} events
+        </span>
       </div>
 
       {/* Snapshot */}
       {snapshotInfo && <SnapshotSummary snapshot={snapshotInfo} />}
 
       {/* Column headers */}
-      <div className="of-row shrink-0 h-7 text-[10px] uppercase tracking-wider font-mono text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+      <div className="of-row hb-thead">
         <span />
         <span>Type</span>
         <span>Side</span>
@@ -47,6 +41,6 @@ export function L4Panel({ events, snapshotInfo, coin, status, className = "" }: 
       <div className="flex-1 min-h-0 overflow-hidden">
         <OrderFlowFeed events={events} status={status} />
       </div>
-    </div>
+    </section>
   );
 }

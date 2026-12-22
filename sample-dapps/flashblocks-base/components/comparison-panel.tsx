@@ -7,7 +7,6 @@ import { useTransactionTracking } from "@/hooks/use-transaction-tracking"
 import { useBalanceTracker } from "@/hooks/use-balance-tracker"
 import { MetricsDisplay } from "./metrics-display"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Wallet, AlertCircle, ExternalLink } from "lucide-react"
 import type { ComparisonMetrics } from "@/types"
 import { QUICKNODE_LINKS } from "@/lib/constants"
@@ -50,18 +49,12 @@ export const ComparisonPanel: React.FC = () => {
   return (
     <div className="space-y-6">
       {!isConnected && (
-        <Card className="border-blue-200 bg-blue-50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <Wallet className="w-5 h-5 text-blue-600" />
-              <div>
-                <p className="text-sm font-medium text-blue-900">
-                  Connect your wallet to unlock full features
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-3 rounded-sm border border-border bg-card p-4">
+          <Wallet className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <p className="text-[14px] text-muted-foreground">
+            Connect your wallet to unlock full features
+          </p>
+        </div>
       )}
 
       {/* Comparison Grid */}
@@ -72,37 +65,35 @@ export const ComparisonPanel: React.FC = () => {
 
       {/* Transaction Controls */}
       <div className="flex flex-col items-center gap-4">
-        <div className="flex gap-3 w-full max-w-md">
+        <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row">
           <Button
-            variant="outline"
-            size="lg"
+            variant="secondary"
             onClick={() => window.open(QUICKNODE_LINKS.FAUCET, "_blank")}
           >
-            Get Testnet ETH
-            <ExternalLink className="w-3 h-3 ml-1" />
+            Get testnet ETH
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </Button>
           {isConnected ? (
             <Button
               onClick={sendTransaction}
               disabled={isTransactionInProgress}
-              size="lg"
               className="flex-1"
             >
               {isTransactionInProgress
-                ? "Transaction in Progress..."
-                : "Send 0.0001 ETH Test Transaction"}
+                ? "Transaction in progress..."
+                : "Send 0.0001 ETH test transaction"}
             </Button>
           ) : (
-            <Button disabled size="lg" className="flex-1">
-              <AlertCircle className="w-4 h-4 mr-2" />
-              Connect Wallet to Send Test Transaction
+            <Button disabled className="flex-1">
+              <AlertCircle className="h-4 w-4" aria-hidden />
+              Connect wallet to send test transaction
             </Button>
           )}
         </div>
 
         {(flashblocksTracker || traditionalTracker) && (
-          <Button onClick={resetTransactions} variant="outline" size="sm">
-            Reset Demo
+          <Button onClick={resetTransactions} variant="ghost" size="sm">
+            Reset demo
           </Button>
         )}
       </div>

@@ -1,5 +1,4 @@
-import { Button, Flex, Dialog, Text } from "@radix-ui/themes";
-import { LockClosedIcon } from "@radix-ui/react-icons";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useRef, useState } from "react";
 import { UiWalletAccount } from "@wallet-standard/react";
 import { useWalletAccountTransactionSendingSigner } from "@solana/react";
@@ -15,7 +14,6 @@ import { getCurrentChain } from "@/utils/config";
 import { LAMPORTS_PER_SOL } from "@/utils/constants";
 import { ErrorDialog } from "../ErrorDialog";
 import { StakeSuccessModal } from "./StakeSuccessModal";
-import Image from "next/image";
 
 interface StakeButtonProps {
   account: UiWalletAccount;
@@ -139,114 +137,50 @@ export function StakeButton({
   const isZeroStake = stakeAmountNumber <= 0;
   const disableStakeButton = isSendingTransaction || inSufficientBalance || isZeroStake;
   const buttonLabel = isSendingTransaction
-    ? "Confirming Transaction"
+    ? "Confirming transaction"
     : inSufficientBalance
-      ? "Insufficient Balance"
+      ? "Insufficient balance"
       : isZeroStake
         ? "Enter stake amount"
         : "Stake";
-  const buttonBackground = disableStakeButton ? "grey" : "#009fd1";
 
   return (
     <>
-      <Button
+      <button
         type="button"
-        size="3"
-        style={{
-          width: "100%",
-          background: buttonBackground,
-          color: "white",
-          cursor: isSendingTransaction ? "default" : "pointer"
-        }}
+        className="qn-btn qn-btn--default qn-btn--size-sm qn-btn--block"
         onClick={handleSubmit}
         disabled={disableStakeButton}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px"
-          }}
-        >
-          <LockClosedIcon width={20} height={20} color="white" />
-          <span>{buttonLabel}</span>
-          </div>
-      </Button>
+        {buttonLabel}
+      </button>
 
-      {/* Loading Dialog */}
+      {/* Progress dialog while the wallet signs and the transaction confirms */}
       <Dialog.Root open={isSendingTransaction}>
-        {/* Dialog Backdrop */}
-        {isSendingTransaction && (
-          <div
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              background: "rgba(0, 0, 0, 0.5)",
-              backdropFilter: "blur(4px)",
-              zIndex: 5
-            }}
-          />
-        )}
-
-        {/* Dialog Content */}
-        <Dialog.Content
-          style={{
-            background: "var(--gray-1)",
-            border: "1px solid var(--gray-5)",
-            maxWidth: "480px",
-            padding: "24px",
-            position: "relative",
-            zIndex: 10
-          }}
-        >
-          <Flex direction="column" gap="5">
-            {/* Loading Header */}
-            <Flex direction="column" gap="2" style={{ textAlign: "center" }}>
-              <div style={{ margin: "0 auto", position: "relative" }}>
-                <div
-                  style={{
-                    borderRadius: "50%",
-                    padding: "8px",
-                    background: "var(--gray-2)",
-                    animation: "pulse 2s infinite",
-                    width: "64px",
-                    height: "64px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
-                  }}
-                >
-                  <Image
-                    src="/quicknode.svg"
-                    alt="Quicknode Logo"
-                    width={48}
-                    height={48}
-                    style={{
-                      animation: "spin 3s linear infinite"
-                    }}
-                  />
+        <Dialog.Portal>
+          <Dialog.Overlay className="qn-overlay">
+            <Dialog.Content
+              className="qn-dialog qn-dialog--md max-w-[440px]"
+              onEscapeKeyDown={(e) => e.preventDefault()}
+              onPointerDownOutside={(e) => e.preventDefault()}
+            >
+              <div className="qn-dialog__body grid gap-5" aria-busy="true">
+                <div className="qn-dialog__header">
+                  <Dialog.Title className="qn-dialog__title">
+                    Staking your SOL...
+                  </Dialog.Title>
+                  <Dialog.Description className="qn-dialog__description">
+                    Please wait while we process your stake transaction...
+                  </Dialog.Description>
+                </div>
+                <div className="grid gap-2">
+                  <span className="qn-skeleton h-2" />
+                  <span className="qn-skeleton h-2 w-2/3" />
                 </div>
               </div>
-              <Dialog.Title
-                style={{
-                  color: "#009fd1",
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  marginTop: "12px"
-                }}
-              >
-                Staking your SOL...
-              </Dialog.Title>
-              <Text size="2" color="gray" style={{ marginTop: "-8px" }}>
-                Please wait while we process your stake transaction...
-              </Text>
-            </Flex>
-          </Flex>
-        </Dialog.Content>
+            </Dialog.Content>
+          </Dialog.Overlay>
+        </Dialog.Portal>
       </Dialog.Root>
 
       <StakeSuccessModal
@@ -264,27 +198,6 @@ export function StakeButton({
         />
       )}
 
-      <style jsx global>{`
-        @keyframes spin {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-        @keyframes pulse {
-          0% {
-            box-shadow: 0 0 0 0 rgba(0, 159, 209, 0.4);
-          }
-          70% {
-            box-shadow: 0 0 0 10px rgba(0, 159, 209, 0);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(0, 159, 209, 0);
-          }
-        }
-      `}</style>
     </>
   );
 }

@@ -8,6 +8,7 @@ import { getDefaultConfig, RainbowKitProvider } from "@rainbow-me/rainbowkit";
 import { base, optimism } from "wagmi/chains";
 import { http } from "wagmi";
 import { custom } from "viem";
+import { qnRainbowKitTheme } from "@/qn-kit/adapters/rainbowkit";
 
 function walletTransport(url: string | undefined, name: string) {
   return url ? http(url) : custom({
@@ -31,6 +32,9 @@ const config = getDefaultConfig({
   appName: "Token Sweeper",
 });
 
+// Kit tokens only, so it follows the app's light/dark theme without re-rendering (see qn-kit/adapters/rainbowkit.ts).
+const rainbowKitTheme = qnRainbowKitTheme();
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -44,7 +48,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider modalSize="compact" initialChain={base}>
+        <RainbowKitProvider modalSize="compact" initialChain={base} theme={rainbowKitTheme}>
           {children}
         </RainbowKitProvider>
       </QueryClientProvider>

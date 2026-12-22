@@ -15,16 +15,16 @@ export default function CategoryFilter({
   const categories: (QueryCategory | "All")[] = ["All", ...QUERY_CATEGORIES];
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
       {categories.map((cat) => (
         <button
           key={cat}
+          type="button"
           onClick={() => onSelect(cat)}
+          aria-pressed={selected === cat}
           className={clsx(
-            "rounded-full px-3 py-1 text-sm font-medium transition-colors",
-            selected === cat
-              ? "bg-[var(--color-brand)] text-black"
-              : "bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text)]"
+            "qn-btn qn-btn--size-xs",
+            selected === cat ? "qn-btn--default" : "qn-btn--secondary"
           )}
         >
           {cat}

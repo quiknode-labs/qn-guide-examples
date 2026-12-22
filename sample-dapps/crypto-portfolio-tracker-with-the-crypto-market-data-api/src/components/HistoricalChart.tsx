@@ -14,7 +14,9 @@ import {
 } from "chart.js";
 import "chartjs-adapter-date-fns";
 
-import { colorPalette } from "../utils/colorPalette";
+import { useQnChartTheme } from "../qn-kit/adapters/chart";
+import { QnEmptyState } from "../qn-kit/react";
+import { withAlpha } from "../utils/colorPalette";
 
 import { HistoricalDataEntry } from "../interfaces";
 
@@ -35,8 +37,17 @@ interface HistoricalChartProps {
 }
 
 const HistoricalChart: React.FC<HistoricalChartProps> = ({ data }) => {
+  // Colours come from the kit tokens and update when the reader switches light and dark.
+  const theme = useQnChartTheme();
+
   if (!data || data.length === 0) {
-    return <div>No historical data</div>;
+    return (
+      <QnEmptyState
+        title="No historical data"
+        description="Choose a currency and an interval, then select Get historical chart."
+        bordered={false}
+      />
+    );
   }
 
   const labels = data.map((entry) => entry.date);
@@ -54,9 +65,12 @@ const HistoricalChart: React.FC<HistoricalChartProps> = ({ data }) => {
   const datasets = sortedAssets.map((asset, index) => ({
     label: asset,
     data: data.map((entry) => entry[asset] as number),
-    fill: true,
-    backgroundColor: `${colorPalette[index % colorPalette.length]}80`,
-    borderColor: colorPalette[index % colorPalette.length],
+    // Stacked areas: fill each band down to the one below it, so the tints don't overlap.
+    fill: index === 0 ? "origin" : "-1",
+    backgroundColor: withAlpha(theme.series[index % theme.series.length], 0.22),
+    borderColor: theme.series[index % theme.series.length],
+    borderWidth: 1.5,
+    pointRadius: 0,
   }));
 
   const chartData = {
@@ -64,6 +78,7 @@ const HistoricalChart: React.FC<HistoricalChartProps> = ({ data }) => {
     datasets,
   };
 
+  const tick = { color: theme.mutedText, font: { family: theme.fontMono, size: 11 } };
   const options: ChartOptions<"line"> = {
     responsive: true,
     scales: {
@@ -72,15 +87,35 @@ const HistoricalChart: React.FC<HistoricalChartProps> = ({ data }) => {
         time: {
           unit: "day",
         },
+        ticks: tick,
+        grid: { color: theme.grid },
+        border: { color: theme.axis },
       },
       y: {
         stacked: true,
+        ticks: tick,
+        grid: { color: theme.grid },
+        border: { color: theme.axis },
       },
     },
     plugins: {
+      // The card header shows the title ("Historical portfolio value").
       title: {
-        display: true,
+        display: false,
         text: "Historical Portfolio Value",
+      },
+      legend: {
+        labels: { color: theme.text, font: { family: theme.fontMono, size: 11 }, boxWidth: 10, boxHeight: 10 },
+      },
+      tooltip: {
+        backgroundColor: theme.tooltipBackground,
+        borderColor: theme.tooltipBorder,
+        borderWidth: 1,
+        titleColor: theme.text,
+        bodyColor: theme.text,
+        titleFont: { family: theme.fontMono, size: 11 },
+        bodyFont: { family: theme.fontMono, size: 12 },
+        cornerRadius: 2,
       },
     },
   };

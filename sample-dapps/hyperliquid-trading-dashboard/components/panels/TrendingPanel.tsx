@@ -7,7 +7,7 @@ import { TimeRangeMinutes } from "@/components/TimeRangePills";
 export default function TrendingPanel(props: { windowMin: TimeRangeMinutes }) {
   return (
     <Tile
-      title="Trending Coins"
+      title="Trending coins"
       subtitle="Top 10 by trade count with volume sparklines"
     >
       <TrendingTable windowMin={props.windowMin} />

@@ -7,6 +7,7 @@ import useTransactionProcessor from "@/hooks/useTransactionProcessor";
 import ActionButtons from "./ActionButtons";
 import ActionDetails from "./ActionDetails";
 import ErrorMessage from "../ErrorMessage";
+import { QnAlert, QnEmptyState } from "../../qn-kit/react";
 
 interface ParsedActionProps {
     results: ActionGetResponse;
@@ -32,7 +33,7 @@ const ParsedAction: React.FC<ParsedActionProps> = ({ results, actionUrl }) => {
                 <div>
                     Success!&nbsp;
                     <a href={transactionUrl} target='_blank' rel='noreferrer'>
-                        (View Transaction ↗️)
+                        View transaction ↗
                     </a>
                 </div>
             );
@@ -40,9 +41,11 @@ const ParsedAction: React.FC<ParsedActionProps> = ({ results, actionUrl }) => {
     }, [transactionUrl]);
 
     return (
-        <div className="space-y-2">
-            <h2 className="text-xl font-semibold">Parsed Action:</h2>
-            <div className="text-slate-500 text-sm italic">{actionUrl}</div>
+        <div className="qn-stack">
+            <div className="qn-card__header">
+                <h2 className="qn-card__title">Parsed action</h2>
+                <p className="qn-card__description break-all font-mono text-[13px]">{actionUrl}</p>
+            </div>
 
             <ActionDetails
                 icon={icon}
@@ -52,10 +55,9 @@ const ParsedAction: React.FC<ParsedActionProps> = ({ results, actionUrl }) => {
                 disabled={disabled}
             />
 
-            <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="alert">
-                <p className="font-bold">Warning</p>
+            <QnAlert tone="warning" title="Warning">
                 <p>These actions have not been vetted and could potentially be malicious. Use at your own risk. Always verify the source and content of actions before proceeding.</p>
-            </div>
+            </QnAlert>
 
             {connected ? (
                 <ActionButtons
@@ -66,9 +68,10 @@ const ParsedAction: React.FC<ParsedActionProps> = ({ results, actionUrl }) => {
                     actionUrl={actionUrl}
                 />
             ) : (
-                <div className="text-center text-gray-500">
-                    Please connect your wallet to view available actions.
-                </div>
+                <QnEmptyState
+                    title="Please connect your wallet to view available actions."
+                    description="Use Select Wallet in the header. Nothing is signed until you approve it in your wallet."
+                />
             )}
 
             {error && <ErrorMessage message={error.message} />}

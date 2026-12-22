@@ -210,10 +210,7 @@ export async function getOrFetchSolanaToken(
 
   if (chain === 'solana-mainnet') {
     const tokens = await fetchTokenList()
-    let entry = tokens?.get(mint)
-    if (!entry) {
-      entry = await fetchTokenBySearch(mint)
-    }
+    const entry = tokens?.get(mint) ?? await fetchTokenBySearch(mint)
 
     if (entry) {
       if (typeof entry.name === 'string') {

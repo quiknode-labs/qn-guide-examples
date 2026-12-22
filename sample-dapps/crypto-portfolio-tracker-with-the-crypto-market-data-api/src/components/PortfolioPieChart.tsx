@@ -3,7 +3,8 @@ import React from "react";
 import { Pie } from "react-chartjs-2";
 import { Chart, registerables } from "chart.js";
 import { PortfolioHolding } from "../interfaces";
-import { colorPalette } from "../utils/colorPalette";
+import { useQnChartTheme } from "../qn-kit/adapters/chart";
+import { QnEmptyState } from "../qn-kit/react";
 
 Chart.register(...registerables);
 
@@ -18,8 +19,11 @@ const PortfolioPieChart: React.FC<PortfolioPieChartProps> = ({
   exchangeRates,
   currency,
 }) => {
+  // Colours come from the kit tokens and update when the reader switches light and dark.
+  const theme = useQnChartTheme();
+
   if (!holdings || holdings.length === 0 || !exchangeRates) {
-    return <div>No data available</div>;
+    return <QnEmptyState title="No data available" description="Add a holding to see how your portfolio splits." bordered={false} />;
   }
 
   const sortedHoldings = [...holdings].sort((a, b) => {
@@ -41,7 +45,9 @@ const PortfolioPieChart: React.FC<PortfolioPieChartProps> = ({
     datasets: [
       {
         data,
-        backgroundColor: colorPalette,
+        backgroundColor: theme.series,
+        borderColor: theme.background,
+        borderWidth: 2,
       },
     ],
   };
@@ -50,11 +56,23 @@ const PortfolioPieChart: React.FC<PortfolioPieChartProps> = ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
+      // The card header shows the title ("Portfolio chart").
       title: {
-        display: true,
+        display: false,
         text: "Portfolio Chart",
       },
+      legend: {
+        position: "bottom" as const,
+        labels: { color: theme.text, font: { family: theme.fontMono, size: 11 }, boxWidth: 10, boxHeight: 10 },
+      },
       tooltip: {
+        backgroundColor: theme.tooltipBackground,
+        borderColor: theme.tooltipBorder,
+        borderWidth: 1,
+        titleColor: theme.text,
+        bodyColor: theme.text,
+        bodyFont: { family: theme.fontMono, size: 12 },
+        cornerRadius: 2,
         callbacks: {
           /* eslint-disable  @typescript-eslint/no-explicit-any */
           label: function (context: any) {

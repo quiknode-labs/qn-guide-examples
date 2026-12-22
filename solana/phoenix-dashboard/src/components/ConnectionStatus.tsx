@@ -10,28 +10,24 @@ export function ConnectionStatus() {
         ? "Reconnecting"
         : "Connecting";
 
-  const dotColor =
+  const dotClass =
     connection === "open"
-      ? "bg-accent"
+      ? "qn-dot"
       : connection === "reconnecting"
-        ? "bg-bear"
-        : "bg-fg-ghost";
+        ? "qn-dot qn-dot--warning"
+        : "qn-dot qn-dot--idle";
 
   const exchangeBadge = !exchangeFlags.active
-    ? { text: "Closed", cls: "qn-badge qn-badge--bear" }
+    ? { text: "Closed", cls: "qn-badge qn-badge--destructive" }
     : exchangeFlags.gated
-      ? { text: "Gated", cls: "qn-badge" }
-      : { text: "Live", cls: "qn-badge qn-badge--accent" };
+      ? { text: "Gated", cls: "qn-badge qn-badge--warning" }
+      : { text: "Live", cls: "qn-badge qn-badge--success" };
 
   return (
     <div className="flex items-center gap-3">
       <span className={exchangeBadge.cls}>{exchangeBadge.text}</span>
-      <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-fg-dim tracking-wide">
-        <span
-          className={`inline-block w-1.5 h-1.5 ${dotColor} ${
-            connection !== "open" ? "animate-pulse" : ""
-          }`}
-        />
+      <span className="flex items-center gap-2 text-[13px] text-muted-foreground" role="status">
+        <span className={dotClass} aria-hidden="true" />
         {label}
       </span>
     </div>

@@ -1,5 +1,6 @@
 import type { MarketConfig } from "../types";
 import { fmtPct } from "../utils/format";
+import { QnSkeletonRows } from "../qn-kit/react";
 
 interface Props {
   config: MarketConfig | null;
@@ -19,23 +20,23 @@ function fmtBase(amount: number, symbol: string): string {
 
 export function MarketInfo({ config }: Props) {
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="qn-eyebrow">Market Info</span>
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="market-info-title">
+      <div className="qn-card__bar">
+        <h2 id="market-info-title" className="qn-card__title">Market info</h2>
         {config && (
-          <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
+          <span className="qn-card__bar-meta">
             assetId {config.assetId} · {config.marketStatus}
           </span>
         )}
       </div>
       {config == null ? (
-        <div className="p-5 font-mono uppercase text-[10px] tracking-wide text-fg-ghost">
-          // Loading
+        <div className="p-4" aria-busy="true">
+          <QnSkeletonRows rows={3} height={36} />
         </div>
       ) : (
         <MarketInfoBody config={config} />
       )}
-    </div>
+    </section>
   );
 }
 
@@ -56,7 +57,7 @@ function MarketInfoBody({ config }: { config: MarketConfig }) {
   const maxLiq = lotsToBase(config.maxLiquidationSizeBaseLots, baseLotsDecimals);
 
   return (
-    <div className="p-5 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5 text-xs">
+    <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5">
       <Field
         label="Max leverage"
         value={`${topTier?.maxLeverage.toFixed(0) ?? "—"}×`}
@@ -87,9 +88,9 @@ function MarketInfoBody({ config }: { config: MarketConfig }) {
       <Field label="Open interest cap" value={fmtBase(oiCap, symbol)} sub="market-wide" />
       <Field label="Max liquidation" value={fmtBase(maxLiq, symbol)} sub="single liquidation" />
 
-      <div className="col-span-2 md:col-span-4 mt-1">
-        <div className="qn-eyebrow mb-2">Risk factors</div>
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-x-6 gap-y-3 text-[11px]">
+      <div className="col-span-2 md:col-span-4 mt-1 pt-4 border-t border-border">
+        <h3 className="qn-label mb-3">Risk factors</h3>
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-x-6 gap-y-3">
           <Field label="Maintenance" value={`${config.riskFactors.maintenance}%`} compact />
           <Field label="Backstop" value={`${config.riskFactors.backstop}%`} compact />
           <Field label="High risk" value={`${config.riskFactors.highRisk}%`} compact />
@@ -118,12 +119,10 @@ function Field({
   compact?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="font-mono uppercase text-[10px] tracking-wider text-fg-ghost">{label}</span>
-      <span className={`font-mono tabular-nums text-fg ${compact ? "text-xs" : "text-sm"}`}>
-        {value}
-      </span>
-      {sub && <span className="font-mono text-[10px] text-fg-ghost">{sub}</span>}
+    <div className="qn-stat">
+      <span className="qn-stat__label">{label}</span>
+      <span className={`qn-stat__value${compact ? " text-[13px]" : ""}`}>{value}</span>
+      {sub && <span className="px-caption">{sub}</span>}
     </div>
   );
 }

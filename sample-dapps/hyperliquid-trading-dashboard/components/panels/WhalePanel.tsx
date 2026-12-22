@@ -7,6 +7,7 @@ import WhaleTable from "@/components/tables/WhaleTable";
 import Sparkline from "@/components/Sparkline";
 import { TimeRangeMinutes } from "@/components/TimeRangePills";
 import { qs } from "@/lib/query";
+import { fetcher } from "@/lib/fetcher";
 
 const DEFAULT_THRESHOLD = 50_000;
 
@@ -16,14 +17,12 @@ const WHALE_COINS = [
   { coin: "USDC", label: "USDC" }
 ];
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
 function getSparklineColor(data: number[]) {
-  if (!data || data.length < 2) return { stroke: "#3EE148", fill: "#3EE148" };
+  if (!data || data.length < 2) return { stroke: "var(--qn-up)", fill: "var(--qn-up)" };
   const isUp = data[data.length - 1] >= data[0];
-  return isUp 
-    ? { stroke: "#3EE148", fill: "#3EE148" }
-    : { stroke: "#7646E7", fill: "#7646E7" };
+  return isUp
+    ? { stroke: "var(--qn-up)", fill: "var(--qn-up)" }
+    : { stroke: "var(--qn-down)", fill: "var(--qn-down)" };
 }
 
 export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
@@ -42,8 +41,8 @@ export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
   const customCoinColors = getSparklineColor(customCoinData);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    // Two columns: each whale table needs ~560px for its five columns.
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {WHALE_COINS.map((t) => {
           const coinData = sparklineData?.sparklines?.[t.coin]?.volume ?? [];
           const colors = getSparklineColor(coinData);
@@ -51,10 +50,10 @@ export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
           return (
             <Tile
               key={t.coin}
-              title={`${t.coin} Whales`}
+              title={`${t.coin} whales`}
               subtitle={`≥ $${(threshold / 1000).toFixed(0)}K notional`}
               right={
-                <div className="flex flex-col items-end gap-1">
+                <div className="flex flex-col items-end gap-0.5">
                   <Sparkline 
                     data={coinData}
                     color={colors.stroke}
@@ -62,7 +61,7 @@ export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
                     width={72}
                     height={28}
                   />
-                  <span className="text-[10px] text-qn-grey-400">Volume</span>
+                  <span className="qn-label qn-label--muted">Volume</span>
                 </div>
               }
             >
@@ -75,10 +74,9 @@ export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
             </Tile>
           );
         })}
-      </div>
 
       <Tile
-        title="Track Any Coin"
+        title="Track any coin"
         subtitle="Enter a Hyperliquid ticker (e.g., HYPE, DOGE, WIF, PEPE)"
         right={
           <div className="flex items-center gap-3">
@@ -92,8 +90,9 @@ export default function WhalePanel(props: { windowMin: TimeRangeMinutes }) {
             <input
               value={customCoin}
               onChange={(e) => setCustomCoin(e.target.value.toUpperCase().trim())}
-              className="qn-input w-24 text-center font-medium"
+              className="qn-input qn-input--sm qn-mono w-24 text-center"
               placeholder="HYPE"
+              aria-label="Hyperliquid ticker"
             />
           </div>
         }

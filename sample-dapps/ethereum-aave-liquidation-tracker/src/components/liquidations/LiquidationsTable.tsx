@@ -28,6 +28,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { QnEmptyState, QnErrorState, QnSkeletonRows } from "@/qn-kit/react";
 
 
 
@@ -50,24 +51,35 @@ export function LiquidationsTable() {
 
 
 
-  const { data, isLoading, error } = useLiquidations({
+  const { data, isLoading, error, refetch } = useLiquidations({
     page,
     pageSize,
     filters,
   });
 
   if (error) {
-    return <div className="text-destructive">Error loading liquidations</div>;
+    return (
+      <QnErrorState
+        title="Error loading liquidations"
+        error={error instanceof Error ? error : (error as { message?: string })?.message ?? error}
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Liquidations</h2>
+    <section className="qn-section">
+      <div className="qn-section__head">
+        <div>
+          <h2 className="qn-section__title">Liquidations</h2>
+          <p className="qn-section__desc">
+            Every <code className="qn-mono">LiquidationCall</code> event your Stream delivered, newest first
+          </p>
+        </div>
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="outline">
-              <Filter className="mr-2 h-4 w-4" />
+              <Filter className="h-4 w-4" />
               Filters
             </Button>
           </SheetTrigger>
@@ -82,19 +94,19 @@ export function LiquidationsTable() {
         </Sheet>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-sm border">
         <TooltipProvider>
-          <Table>
+          <Table className="qn-table--dense">
             <TableHeader>
               <TableRow>
                 <TableHead>Time</TableHead>
                 <TableHead>Block</TableHead>
                 <TableHead>Liquidator</TableHead>
-                <TableHead>Liquidated Wallet</TableHead>
-                <TableHead>Collateral Asset</TableHead>
-                <TableHead>Collateral Amount</TableHead>
-                <TableHead>Debt Asset</TableHead>
-                <TableHead>Debt Amount</TableHead>
+                <TableHead>Liquidated wallet</TableHead>
+                <TableHead>Collateral asset</TableHead>
+                <TableHead className="is-numeric">Collateral amount</TableHead>
+                <TableHead>Debt asset</TableHead>
+                <TableHead className="is-numeric">Debt amount</TableHead>
                 <TableHead>Transaction</TableHead>
                 <TableHead>Receive aToken</TableHead>
               </TableRow>
@@ -102,14 +114,24 @@ export function LiquidationsTable() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center">
-                    Loading...
+                  <TableCell colSpan={10} className="py-4">
+                    <QnSkeletonRows rows={8} />
+                  </TableCell>
+                </TableRow>
+              ) : !data?.data.length ? (
+                <TableRow>
+                  <TableCell colSpan={10} className="py-4">
+                    <QnEmptyState
+                      bordered={false}
+                      title="No liquidations match"
+                      description="Reset the filters, or check that your Stream is delivering LiquidationCall events to the webhook."
+                    />
                   </TableCell>
                 </TableRow>
               ) : (
                 data?.data.map((event) => (
-                  <TableRow key={event.id} className="hover:bg-muted/50">
-                    <TableCell>
+                  <TableRow key={event.id}>
+                    <TableCell className="font-mono whitespace-nowrap">
                       <Tooltip>
                         <TooltipTrigger>
                           {format(
@@ -131,7 +153,7 @@ export function LiquidationsTable() {
                             openEtherscan("block", event.block_number)
                           }
                         >
-                          #{event.block_number}
+                          <span className="font-mono">#{event.block_number}</span>
                         </Button>
                       </div>
                     </TableCell>
@@ -144,14 +166,14 @@ export function LiquidationsTable() {
                             openEtherscan("address", event.liquidator_address)
                           }
                         >
-                          {formatAddress(event.liquidator_address)}
+                          <span className="font-mono">{formatAddress(event.liquidator_address)}</span>
                         </Button>
                         <Button
                           variant="link"
                           size="sm"
                           className={`h-8 w-8 p-0 transition-colors ${
                             copyStatus[event.liquidator_address]
-                              ? "text-green-500"
+                              ? "text-up"
                               : ""
                           }`}
                           onClick={() =>
@@ -171,14 +193,14 @@ export function LiquidationsTable() {
                             openEtherscan("address", event.liquidated_wallet)
                           }
                         >
-                          {formatAddress(event.liquidated_wallet)}
+                          <span className="font-mono">{formatAddress(event.liquidated_wallet)}</span>
                         </Button>
                         <Button
                           variant="link"
                           size="sm"
                           className={`h-8 w-8 p-0 transition-colors ${
                             copyStatus[event.liquidated_wallet]
-                              ? "text-green-500"
+                              ? "text-up"
                               : ""
                           }`}
                           onClick={() =>
@@ -219,7 +241,7 @@ export function LiquidationsTable() {
                     </TableCell>
 
                     {/* Collateral Amount */}
-                    <TableCell>
+                    <TableCell className="is-numeric font-mono">
                       <div className="flex flex-col">
                         <span>
                           {formatUSD(
@@ -227,7 +249,7 @@ export function LiquidationsTable() {
                               event.collateral_asset.price
                           )}
                         </span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-[13px] text-muted-foreground">
                           {formatNumber(event.collateral_asset.amount)}{" "}
                           {event.collateral_asset.symbol}
                         </span>
@@ -260,14 +282,14 @@ export function LiquidationsTable() {
                     </TableCell>
 
                     {/* Debt Amount */}
-                    <TableCell>
+                    <TableCell className="is-numeric font-mono">
                       <div className="flex flex-col">
                         <span>
                           {formatUSD(
                             event.debt_asset.amount * event.debt_asset.price
                           )}
                         </span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-[13px] text-muted-foreground">
                           {formatNumber(event.debt_asset.amount)}{" "}
                           {event.debt_asset.symbol}
                         </span>
@@ -292,7 +314,7 @@ export function LiquidationsTable() {
                           size="sm"
                           className={`h-8 w-8 p-0 transition-colors ${
                             copyStatus[event.transaction_hash]
-                              ? "text-green-500"
+                              ? "text-up"
                               : ""
                           }`}
                           onClick={() =>
@@ -307,8 +329,8 @@ export function LiquidationsTable() {
                       <span
                         className={
                           event.receive_a_token
-                            ? "text-green-500"
-                            : "text-red-500"
+                            ? "qn-badge qn-badge--success"
+                            : "qn-badge"
                         }
                       >
                         {event.receive_a_token ? "Yes" : "No"}
@@ -327,6 +349,6 @@ export function LiquidationsTable() {
         totalItems={data?.count ?? 0}
         onPageChange={setPage}
       />
-    </div>
+    </section>
   );
 }

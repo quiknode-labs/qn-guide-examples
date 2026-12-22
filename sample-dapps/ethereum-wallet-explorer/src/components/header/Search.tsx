@@ -2,7 +2,7 @@
 import React, { FormEventHandler, useState } from 'react';
 import { useRouter } from 'next/navigation'; 
 import { Input } from "../ui/input";
-import { ethers } from 'ethers';
+import { Button } from "../ui/button";
 
 
 const Search = () => {
@@ -24,17 +24,19 @@ const Search = () => {
     };
 
     return (
-        <>
-            <form className="flex-1 flex justify-center" onSubmit={handleSearch}>
+        <form className="qn-row" style={{ alignItems: 'flex-start' }} onSubmit={handleSearch}>
+            <label className="qn-field" style={{ flex: '1 1 360px', maxWidth: 560 }}>
+                <span className="qn-sr">Wallet address or ENS name</span>
                 <Input
                     name="search"
-                    className="w-[400px] sm:w-[300px] lg:w-[400px]"
-                    placeholder="Wallet address or ENS..."
+                    placeholder="Wallet address or ENS name"
                     type="search"
+                    aria-invalid={error ? true : undefined}
                 />
-            </form>
-            {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
-        </>
+                {error && <span className="qn-field__error">{error}</span>}
+            </label>
+            <Button type="submit" size="sm">Look up</Button>
+        </form>
     );
 };
 

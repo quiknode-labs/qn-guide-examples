@@ -2,9 +2,10 @@
 import { useContext } from "react";
 import { useWallets, useDisconnect, UiWallet } from "@wallet-standard/react";
 import { SelectedWalletAccountContext } from "../context/SelectedWalletAccountContext";
-import { Button } from "@radix-ui/themes";
+import { shortenAddress } from "@/utils/solana/address";
 
-function WalletDisconnectButton() {
+/** `compact` is the header version: the connected address; clicking it disconnects. */
+function WalletDisconnectButton({ compact = false }: { compact?: boolean }) {
   const [selectedWalletAccount, setSelectedWalletAccount] = useContext(
     SelectedWalletAccountContext
   );
@@ -25,24 +26,32 @@ function WalletDisconnectButton() {
     }
   };
 
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={handleDisconnect}
+        disabled={isDisconnecting}
+        title="Disconnect wallet"
+        className="qn-btn qn-btn--secondary qn-btn--size-xs"
+      >
+        <span className="qn-dot" aria-hidden="true" />
+        <span className="qn-mono">
+          {isDisconnecting ? "Disconnecting..." : shortenAddress(selectedWalletAccount.address)}
+        </span>
+      </button>
+    );
+  }
+
   return (
-    <Button
-      size="3"
+    <button
+      type="button"
       onClick={handleDisconnect}
       disabled={isDisconnecting}
-      className="hover:bg-red-600 transition-colors"
-      style={{
-        width: "100%",
-        background: isDisconnecting ? "#ccc" : "var(--gray-3)",
-        color: "white",
-        cursor: isDisconnecting ? "not-allowed" : "pointer",
-        display: "flex",
-        alignItems: "center",
-        gap: "8px"
-      }}
+      className="qn-btn qn-btn--secondary qn-btn--size-sm qn-btn--block"
     >
       {isDisconnecting ? "Disconnecting..." : "Disconnect"}
-    </Button>
+    </button>
   );
 }
 

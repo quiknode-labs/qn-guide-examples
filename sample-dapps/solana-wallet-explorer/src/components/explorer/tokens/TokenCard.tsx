@@ -1,11 +1,12 @@
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import TokenTable, { TokenProps } from "./TokenTable";
 
 
 const TokenCard = ({ walletAddress }: TokenProps) => (
   <Card>
-    <CardHeader className="flex flex-row items-center space-y-0">
-      <CardTitle className="text-sm font-medium">Tokens</CardTitle>
+    <CardHeader>
+      <CardTitle>Tokens</CardTitle>
+      <CardDescription>SPL token accounts from <code className="qn-mono">getParsedProgramAccounts</code>.</CardDescription>
     </CardHeader>
     <CardContent>
       <TokenTable walletAddress={walletAddress} />

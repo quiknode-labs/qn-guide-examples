@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { TableCell, TableRow, TableBody, Table, TableHeader, TableHead } from "../../ui/table";
 import { Button } from '../../ui/button';
 import TableSkeleton from '../helpers/TableSkeleton';
+import { QnEmptyState, QnErrorState } from '../../../qn-kit/react';
 import { json } from 'stream/consumers';
 
 interface NFT {
@@ -61,42 +62,43 @@ const NFTsTable = ({ walletAddress }: NFTProps) => {
         }
     };
 
-    if (error) return <div>Error: {error}</div>;
-    if (!loading && !nfts.length) return <div>No NFTs found</div>;
+    if (error) return <QnErrorState title="Couldn't load NFTs" error={error} />;
+    if (!loading && !nfts.length) return <QnEmptyState title="No NFTs" description="This wallet holds no ERC-721 or ERC-1155 tokens." />;
 
     return (
         <>
             <Table>
                 <TableHeader>
-                    Unique count of NFTs in Wallet: <strong>{totalTokens}</strong>
-                    <br/>
-                    <br/>
                     <TableRow>
-                        <TableHead>Collection Name</TableHead>
-                        <TableHead>Token ID</TableHead>
                         <TableHead>Image</TableHead>
+                        <TableHead>Collection</TableHead>
+                        <TableHead>Token ID</TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y">
+                <TableBody>
                     {loading ? <TableSkeleton numRows={7} /> :
-                        nfts.map((nft, index) => (
-                            <TableRow className="divide-x" key={nft.collectionAddress + nft.collectionTokenId}>
-                                <TableCell>{nft.collectionName}</TableCell>
-                                <TableCell>{nft.collectionTokenId}</TableCell>
-                                <TableCell>
+                        nfts.map((nft) => (
+                            <TableRow key={nft.collectionAddress + nft.collectionTokenId}>
+                                <TableCell style={{ width: 72, paddingBlock: 8 }}>
                                     {nft.imageUrl ? (
-                                        <img src={nft.imageUrl} alt={nft.name} style={{ width: '100px', height: '100px' }} />
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={nft.imageUrl} alt={nft.name} width={48} height={48} style={{ display: 'block', width: 48, height: 48, objectFit: 'cover', borderRadius: 2, background: 'var(--qn-muted)' }} />
                                     ) : (
-                                        "No Image Found"
+                                        <span className="qn-avatar qn-avatar--lg qn-muted" title="No image found">–</span>
                                     )}
                                 </TableCell>
+                                <TableCell>{nft.collectionName}</TableCell>
+                                <TableCell className="qn-mono" style={{ maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={nft.collectionTokenId}>{nft.collectionTokenId}</TableCell>
                             </TableRow>
                         ))}
                 </TableBody>
             </Table>
-            <div className="flex justify-between mt-4">
-                <Button variant="outline" onClick={prevPage} disabled={currentPage <= 1}>Previous</Button>
-                <Button variant="outline" onClick={nextPage} disabled={currentPage >= totalPages}>Next</Button>
+            <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+                <span className="qn-toolbar__count">{totalTokens} NFTs · page {currentPage} of {totalPages}</span>
+                <div className="qn-row" style={{ gap: 8 }}>
+                    <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage <= 1}>Previous</Button>
+                    <Button variant="outline" size="sm" onClick={nextPage} disabled={currentPage >= totalPages}>Next</Button>
+                </div>
             </div>
         </>
     );

@@ -1,15 +1,8 @@
 import type { ChartConfig, ColumnMeta } from "@/types";
 
-const CHART_COLORS = [
-  "#2563eb", // blue
-  "#7c3aed", // violet
-  "#0891b2", // cyan
-  "#059669", // emerald
-  "#d97706", // amber
-  "#dc2626", // red
-  "#ec4899", // pink
-  "#8b5cf6", // purple
-];
+// Series colours are the Quicknode kit's chart tokens, in order. In a component, prefer
+// useQnChartTheme() from "@/qn-kit/adapters/chart", which resolves them and follows the theme.
+const CHART_COLORS = [1, 2, 3, 4, 5].map((i) => `var(--qn-chart-${i})`);
 
 export function getChartColor(index: number): string {
   return CHART_COLORS[index % CHART_COLORS.length];

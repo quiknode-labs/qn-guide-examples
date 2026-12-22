@@ -1,6 +1,3 @@
-import { Flex, Text } from "@radix-ui/themes";
-import { DotFilledIcon } from "@radix-ui/react-icons";
-
 const FEATURES = [
   "0% Commission: 100% Fees and Jito Tips to Stakers",
   "100% Uptime",
@@ -11,16 +8,16 @@ const FEATURES = [
 
 export function FeaturesList() {
   return (
-    <Flex direction="column" gap="2">
-      <Text size="2" weight="bold">
-        Why stake with Quicknode:
-      </Text>
-      {FEATURES.map((feature) => (
-        <Flex align="center" gap="2" key={feature}>
-          <DotFilledIcon width={16} height={16} color="#009fd1" />
-          <Text size="2">{feature}</Text>
-        </Flex>
-      ))}
-    </Flex>
+    <div className="grid gap-2">
+      <h3 className="qn-label qn-label--muted m-0">Why stake with Quicknode</h3>
+      <ul role="list" className="m-0 grid gap-2 p-0">
+        {FEATURES.map((feature) => (
+          <li className="flex items-center gap-2 text-sm" key={feature}>
+            <span className="qn-dot qn-dot--idle" aria-hidden="true" />
+            {feature}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

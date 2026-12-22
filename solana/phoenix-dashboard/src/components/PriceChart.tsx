@@ -13,36 +13,41 @@ import type { FundingPoint, MarketConfig, Timeframe } from "../types";
 import { usePhoenix } from "../ws/PhoenixWebSocket";
 import { fmtPct, fmtUsd } from "../utils/format";
 import { formatCountdown, useFundingCountdown } from "../utils/useFundingCountdown";
+import { onQnThemeChange, qnChartTheme, type QnChartTheme } from "../qn-kit/adapters/chart";
 
 const TIMEFRAMES: Timeframe[] = ["1m", "5m", "15m", "1h", "4h", "1d"];
 const MAX_OVERLAY_POINTS = 600;
 const SPREAD_ALERT_BPS = 10; // 0.10%
 
-// QN chart palette + foreground tones used inside the lightweight-charts canvas.
-// (canvas can't read CSS vars at runtime, so the hex values are pinned here.)
-const QN_GRID = "rgba(255,255,255,0.07)";
-const QN_BORDER = "rgba(255,255,255,0.18)";
-const QN_FG_MUTED = "rgba(255,255,255,0.55)";
-const QN_BULL = "#6ec692"; // oklch(73.23% 0.139 161.34) — chart-9-green
-const QN_BEAR = "#e9787e"; // oklch(71.66% 0.155 13.91)  — chart-11-red
-const QN_ACCENT = "#6CFF75";
-const QN_OVERLAY = "#c08bff"; // muted purple line for oracle overlay
+// Chart colours come from the Quicknode kit tokens. The canvas can't read CSS variables, so
+// qnChartTheme() resolves them to rgb() strings; onQnThemeChange() re-applies them when the
+// reader switches light and dark. Mark price is series 2, the oracle overlay series 3.
+function chartOptions(theme: QnChartTheme) {
+  return {
+    layout: {
+      background: { color: "transparent" } as const,
+      textColor: theme.mutedText,
+      fontFamily: theme.fontMono,
+    },
+    grid: {
+      vertLines: { color: theme.grid },
+      horzLines: { color: theme.grid },
+    },
+    rightPriceScale: { borderColor: theme.axis },
+    timeScale: { borderColor: theme.axis, timeVisible: true, secondsVisible: false },
+    crosshair: { mode: 0 },
+    autoSize: true,
+  };
+}
 
-const CHART_OPTIONS = {
-  layout: {
-    background: { color: "transparent" } as const,
-    textColor: QN_FG_MUTED,
-    fontFamily: '"Geist Mono", ui-monospace, monospace',
-  },
-  grid: {
-    vertLines: { color: QN_GRID },
-    horzLines: { color: QN_GRID },
-  },
-  rightPriceScale: { borderColor: QN_BORDER },
-  timeScale: { borderColor: QN_BORDER, timeVisible: true, secondsVisible: false },
-  crosshair: { mode: 0 },
-  autoSize: true,
-};
+function candleColors(theme: QnChartTheme) {
+  return {
+    upColor: theme.up,
+    downColor: theme.down,
+    wickUpColor: theme.up,
+    wickDownColor: theme.down,
+  };
+}
 
 interface PriceChartProps {
   config: MarketConfig | null;
@@ -61,25 +66,23 @@ export function PriceChart({ config }: PriceChartProps) {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const chart = createChart(el, CHART_OPTIONS);
+    const theme = qnChartTheme();
+    const chart = createChart(el, chartOptions(theme));
     chartRef.current = chart;
 
     candleSeriesRef.current = chart.addSeries(CandlestickSeries, {
-      upColor: QN_BULL,
-      downColor: QN_BEAR,
-      wickUpColor: QN_BULL,
-      wickDownColor: QN_BEAR,
+      ...candleColors(theme),
       borderVisible: false,
     });
     markSeriesRef.current = chart.addSeries(LineSeries, {
-      color: QN_ACCENT,
+      color: theme.series[1],
       lineWidth: 1,
       priceLineVisible: false,
       lastValueVisible: false,
       crosshairMarkerVisible: false,
     });
     oracleSeriesRef.current = chart.addSeries(LineSeries, {
-      color: QN_OVERLAY,
+      color: theme.series[2],
       lineWidth: 1,
       lineStyle: 2,
       priceLineVisible: false,
@@ -87,7 +90,16 @@ export function PriceChart({ config }: PriceChartProps) {
       crosshairMarkerVisible: false,
     });
 
+    const stopThemeSync = onQnThemeChange(() => {
+      const next = qnChartTheme();
+      chart.applyOptions(chartOptions(next));
+      candleSeriesRef.current?.applyOptions(candleColors(next));
+      markSeriesRef.current?.applyOptions({ color: next.series[1] });
+      oracleSeriesRef.current?.applyOptions({ color: next.series[2] });
+    });
+
     return () => {
+      stopThemeSync();
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
@@ -151,58 +163,62 @@ export function PriceChart({ config }: PriceChartProps) {
   }, [stats.markPx, stats.oraclePx]);
 
   const spreadTone =
-    spread && Math.abs(spread.bps) > SPREAD_ALERT_BPS ? "text-bear" : "text-fg-muted";
+    spread && Math.abs(spread.bps) > SPREAD_ALERT_BPS ? "qn-down" : "text-muted-foreground";
 
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <div className="flex items-center gap-5">
-          <span className="qn-eyebrow">Price</span>
-          <div className="flex items-center gap-px border border-border">
-            {TIMEFRAMES.map((tf) => (
-              <button
-                key={tf}
-                onClick={() => setTimeframe(tf)}
-                className={`px-2.5 py-1 font-mono uppercase text-[11px] tracking-wide transition-colors ${
-                  timeframe === tf
-                    ? "bg-accent text-accent-fg"
-                    : "text-fg-dim hover:bg-bg-hover hover:text-fg"
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-wide">
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="price-title">
+      <div className="qn-card__bar flex-wrap py-2">
+        <h2 id="price-title" className="qn-card__title">Price</h2>
+        <span className="qn-segmented" role="group" aria-label="Candle timeframe">
+          {TIMEFRAMES.map((tf) => (
+            <button
+              key={tf}
+              type="button"
+              aria-pressed={timeframe === tf}
+              onClick={() => setTimeframe(tf)}
+            >
+              {tf}
+            </button>
+          ))}
+        </span>
+        <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1 px-caption">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-px bg-accent" />
-            <span className="text-fg-dim">Mark</span>
-            <span className="text-fg tabular-nums normal-case">{fmtUsd(stats.markPx, 3)}</span>
+            <span className="w-3 h-0.5" style={{ background: "var(--qn-chart-2)" }} aria-hidden="true" />
+            <span>Mark</span>
+            <span className="text-foreground">{fmtUsd(stats.markPx, 3)}</span>
           </span>
           <span className="flex items-center gap-1.5">
             <span
-              className="w-2.5 h-px"
-              style={{ background: "#c08bff", boxShadow: "inset 0 0 0 1px #c08bff" }}
+              className="w-3 h-0"
+              style={{ borderTop: "2px dashed var(--qn-chart-3)" }}
+              aria-hidden="true"
             />
-            <span className="text-fg-dim">Oracle</span>
-            <span className="text-fg tabular-nums normal-case">{fmtUsd(stats.oraclePx, 3)}</span>
+            <span>Oracle</span>
+            <span className="text-foreground">{fmtUsd(stats.oraclePx, 3)}</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="text-fg-dim">Spread</span>
-            <span className={`tabular-nums normal-case ${spreadTone}`}>
+            <span>Spread</span>
+            <span className={spreadTone}>
               {spread ? `${fmtPct(spread.bps / 100, 3)} (${spread.bps.toFixed(1)} bps)` : "—"}
             </span>
           </span>
         </div>
       </div>
-      <div ref={containerRef} className="h-[420px]" />
+      <div className="relative h-[420px]">
+        <div ref={containerRef} className="absolute inset-0" />
+        {candles.length === 0 && (
+          <div className="absolute inset-0 p-4 flex flex-col gap-3" aria-busy="true" aria-label="Loading candles">
+            <span className="qn-skeleton flex-1" />
+            <span className="qn-skeleton h-5 w-2/3" />
+          </div>
+        )}
+      </div>
       <FundingHistoryStrip
         history={fundingHistory}
         currentRate={stats.funding}
         intervalSeconds={config?.fundingIntervalSeconds ?? null}
       />
-    </div>
+    </section>
   );
 }
 
@@ -221,27 +237,25 @@ function FundingHistoryStrip({
       ? currentRate * (31_536_000 / intervalSeconds) * 100
       : null;
   const aprTone =
-    aprRate == null ? "text-fg-muted" : aprRate < 0 ? "text-bull" : "text-bear";
+    aprRate == null ? "text-muted-foreground" : aprRate < 0 ? "qn-up" : "qn-down";
 
   if (!history.length) {
     return (
-      <div className="border-t border-border px-4 py-2.5 flex items-center gap-5">
-        <div className="flex flex-col gap-0.5 min-w-[8rem]">
-          <span className="qn-eyebrow">Funding · this session</span>
+      <div className="border-t border-border px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-col gap-1 min-w-[8rem]">
+          <span className="qn-stat__label">Funding · this session</span>
           <span
-            className={`font-mono tabular-nums text-sm ${
+            className={`qn-stat__value ${
               currentRate == null
-                ? "text-fg-muted"
+                ? "text-muted-foreground"
                 : currentRate < 0
-                  ? "text-bull"
-                  : "text-bear"
+                  ? "qn-up"
+                  : "qn-down"
             }`}
           >
             {currentRate != null ? fmtPct(currentRate * 100, 4) : "—"}
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
-            waiting for stream
-          </span>
+          <span className="px-caption">Waiting for the funding stream</span>
         </div>
         <FundingApr aprRate={aprRate} aprTone={aprTone} countdownMs={countdownMs} />
       </div>
@@ -283,21 +297,21 @@ function FundingHistoryStrip({
         : `${Math.floor(sessionMs / 1000)}s`;
 
   return (
-    <div className="border-t border-border px-4 py-2.5 flex items-center gap-5">
-      <div className="flex flex-col gap-0.5 min-w-[8rem]">
-        <span className="qn-eyebrow">Funding · this session</span>
+    <div className="border-t border-border px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="flex flex-col gap-1 min-w-[8rem]">
+        <span className="qn-stat__label">Funding · this session</span>
         <span
-          className={`font-mono tabular-nums text-sm ${last.rate < 0 ? "text-bull" : "text-bear"}`}
+          className={`qn-stat__value ${last.rate < 0 ? "qn-up" : "qn-down"}`}
         >
           {fmtPct(last.rate * 100, 4)}
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
+        <span className="px-caption">
           {history.length} updates · {sessionLabel}
         </span>
       </div>
 
-      <div className="flex-1 flex items-center gap-3">
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost whitespace-nowrap">
+      <div className="flex-1 min-w-[14rem] flex items-center gap-3">
+        <span className="px-caption whitespace-nowrap">
           min {fmtPct(min * 100, 4)}
         </span>
         <svg
@@ -311,7 +325,7 @@ function FundingHistoryStrip({
               x2={W}
               y1={zeroY}
               y2={zeroY}
-              stroke="rgba(255,255,255,0.25)"
+              style={{ stroke: "var(--qn-input)" }}
               strokeWidth="0.5"
               strokeDasharray="2 2"
             />
@@ -319,7 +333,7 @@ function FundingHistoryStrip({
           <path
             d={stepPath}
             fill="none"
-            stroke={last.rate < 0 ? "#6ec692" : "#e9787e"}
+            style={{ stroke: last.rate < 0 ? "var(--qn-up)" : "var(--qn-down)" }}
             strokeWidth="1.25"
             vectorEffect="non-scaling-stroke"
           />
@@ -327,10 +341,10 @@ function FundingHistoryStrip({
             cx={x(history.length - 1)}
             cy={y(last.rate)}
             r="1.6"
-            fill={last.rate < 0 ? "#6ec692" : "#e9787e"}
+            style={{ fill: last.rate < 0 ? "var(--qn-up)" : "var(--qn-down)" }}
           />
         </svg>
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost whitespace-nowrap">
+        <span className="px-caption whitespace-nowrap">
           max {fmtPct(max * 100, 4)}
         </span>
       </div>
@@ -350,13 +364,13 @@ function FundingApr({
   countdownMs: number | null;
 }) {
   return (
-    <div className="flex flex-col gap-0.5 items-end min-w-[7rem] border-l border-border pl-5">
-      <span className="qn-eyebrow">Annualized</span>
-      <span className={`font-mono tabular-nums text-sm ${aprTone}`}>
+    <div className="flex flex-col gap-1 items-end min-w-[7rem] border-l border-border pl-5">
+      <span className="qn-stat__label">Annualized</span>
+      <span className={`qn-stat__value ${aprTone}`}>
         {aprRate != null ? fmtPct(aprRate, 2) : "—"} APR
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
-        next in {formatCountdown(countdownMs)}
+      <span className="px-caption">
+        Next in {formatCountdown(countdownMs)}
       </span>
     </div>
   );

@@ -3,7 +3,7 @@ import type { Gap, Marker } from "../../../shared/types.ts";
 import { clock, shortClock } from "../format.ts";
 import { Swatch } from "./Frame.tsx";
 
-/** Hand-built SVG charts. Colors come from CSS variables, marks are square, numbers are Geist Mono. */
+/** Hand-built SVG charts. Colors come from the kit tokens (CSS variables, so they follow light and dark), marks are square, numbers are Geist Mono. */
 
 export function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T | null>(null);
@@ -126,13 +126,13 @@ export function TimeChart({ from, to, series, sessions = [], gaps = [], markers 
           onMouseLeave={() => setHover(null)}
         >
           <defs>
-            <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="4" height="8" fill="var(--grid)" />
+            <pattern id={patternId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="1" height="6" fill="var(--qn-input-strong)" />
             </pattern>
           </defs>
           <rect x={M.left} y={M.top} width={innerW} height={innerH} fill="var(--background)" stroke="var(--border)" />
           {sessions.map(([start, end]) => (
-            <rect key={start} x={x(start)} y={M.top} width={Math.max(0, x(end) - x(start))} height={innerH} fill="var(--background-elevated)" />
+            <rect key={start} x={x(start)} y={M.top} width={Math.max(0, x(end) - x(start))} height={innerH} fill="var(--qn-muted)" />
           ))}
           {gaps.filter((gap) => (gap.to ?? to) >= from).map((gap) => (
             <g key={gap.from}>
@@ -173,7 +173,7 @@ export function TimeChart({ from, to, series, sessions = [], gaps = [], markers 
         </svg>
       ) : null}
       {hover !== null ? (
-        <div className="xs-num pointer-events-none absolute top-4 right-4 flex flex-col gap-0.5 border border-(--foreground) bg-(--background) px-2 py-1 text-xs text-(--foreground)">
+        <div className="xs-num pointer-events-none absolute top-4 right-4 flex flex-col gap-0.5 rounded-sm border border-(--border) bg-(--qn-popover) px-2 py-1 text-xs text-(--foreground)">
           <span className="text-(--foreground-medium)">{clock(hover)}</span>
           {series.map((s) => {
             const value = valueAt(s, hover);
@@ -201,14 +201,14 @@ export function BarList({ rows, onSelect }: {
       {rows.map((row) => (
         <div key={row.key} className="grid grid-cols-[7rem_1fr_5rem] items-center gap-3">
           {onSelect ? (
-            <button type="button" onClick={() => onSelect(row.key)} className="xs-num cursor-pointer truncate text-left text-sm text-(--foreground) underline decoration-(--border) underline-offset-4 hover:decoration-(--foreground)">
+            <button type="button" onClick={() => onSelect(row.key)} className="qn-inline-link xs-num cursor-pointer truncate border-0 bg-transparent p-0 text-left text-sm">
               {row.label}
             </button>
           ) : (
             <span className="xs-num truncate text-sm text-(--foreground)">{row.label}</span>
           )}
           <div className="h-3.5 bg-(--background-elevated)">
-            <div className="h-full border border-(--foreground)" style={{ width: `${Math.max(0.5, (row.value / max) * 100)}%`, background: row.color }} />
+            <div className="h-full" style={{ width: `${Math.max(0.5, (row.value / max) * 100)}%`, background: row.color }} />
           </div>
           <span className="xs-num text-right text-sm text-(--foreground)">{row.display}</span>
         </div>
@@ -228,16 +228,16 @@ export function ShareColumns({ times, names, values, colors, height = 240 }: {
   const [hover, setHover] = useState<number | null>(null);
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-stretch gap-1 border-b border-(--foreground)" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className="flex items-stretch gap-1 border-b border-(--border)" style={{ height }} onMouseLeave={() => setHover(null)}>
         {times.map((time, column) => {
           const total = names.reduce((sum, _name, row) => sum + values[row][column], 0);
           return (
             <div key={time} className="flex flex-1 flex-col-reverse" onMouseEnter={() => setHover(column)}>
               {total === 0 ? (
-                <div className="xs-stripes h-full w-full" />
+                <div className="h-full w-full bg-(--background-elevated)" />
               ) : (
                 names.map((name, row) => (
-                  <div key={name} className="w-full border border-(--foreground) border-b-0" style={{ height: `${(values[row][column] / total) * 100}%`, background: colors[row], display: values[row][column] === 0 ? "none" : undefined }} />
+                  <div key={name} className="w-full border-t border-(--background)" style={{ height: `${(values[row][column] / total) * 100}%`, background: colors[row], display: values[row][column] === 0 ? "none" : undefined }} />
                 ))
               )}
             </div>
@@ -275,11 +275,11 @@ export function DivergingBars({ rows, positiveColor, negativeColor, format, heig
       {rows.map((row) => (
         <div key={row.label} className="flex min-w-0 flex-1 flex-col items-center" title={`${row.label} ${format(row.value)}`}>
           <div className="flex w-full flex-col justify-end" style={{ height: half }}>
-            {row.value > 0 ? <div className="mx-auto w-3/4 border border-(--foreground)" style={{ height: `${(row.value / max) * 100}%`, background: positiveColor }} /> : null}
+            {row.value > 0 ? <div className="mx-auto w-3/4" style={{ height: `${(row.value / max) * 100}%`, background: positiveColor }} /> : null}
           </div>
-          <div className="h-px w-full bg-(--foreground)" />
+          <div className="h-px w-full bg-(--qn-input-strong)" />
           <div className="w-full" style={{ height: half }}>
-            {row.value < 0 ? <div className="mx-auto w-3/4 border border-(--foreground)" style={{ height: `${(-row.value / max) * 100}%`, background: negativeColor }} /> : null}
+            {row.value < 0 ? <div className="mx-auto w-3/4" style={{ height: `${(-row.value / max) * 100}%`, background: negativeColor }} /> : null}
           </div>
           <span className="xs-num mt-1 truncate text-xs text-(--foreground)">{row.label}</span>
           <span className="xs-num truncate text-xs text-(--foreground-medium)">{format(row.value)}</span>
@@ -299,10 +299,10 @@ export function Columns({ bars, color, format, height = 180 }: {
   const max = Math.max(1, ...bars.map((bar) => bar.usd));
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-end gap-1 border-b border-(--foreground)" style={{ height }}>
+      <div className="flex items-end gap-1 border-b border-(--border)" style={{ height }}>
         {bars.map((bar) => (
           <div key={bar.t} className="flex-1" title={`${shortClock(bar.t)} ${format(bar.usd)}`} style={{ height: "100%", display: "flex", alignItems: "flex-end" }}>
-            <div className={bar.usd > 0 ? "w-full border border-(--foreground) border-b-0" : "w-full"} style={{ height: `${(bar.usd / max) * 100}%`, background: color }} />
+            <div className="w-full" style={{ height: `${(bar.usd / max) * 100}%`, background: color }} />
           </div>
         ))}
       </div>
@@ -317,11 +317,11 @@ export function Columns({ bars, color, format, height = 180 }: {
 /** One horizontal bar split into segments. Used for where tokens go. */
 export function SplitBar({ parts }: { parts: { label: string; value: number; color: string }[] }) {
   const total = parts.reduce((sum, part) => sum + part.value, 0);
-  if (total === 0) return <div className="xs-stripes h-8 border border-(--foreground)" />;
+  if (total === 0) return <div className="h-8 border border-(--border) bg-(--background-elevated)" />;
   return (
-    <div className="flex h-8 border border-(--foreground)">
+    <div className="flex h-8 border border-(--border)">
       {parts.filter((part) => part.value > 0).map((part) => (
-        <div key={part.label} title={part.label} className="h-full border-r border-(--foreground) last:border-r-0" style={{ width: `${(part.value / total) * 100}%`, background: part.color }} />
+        <div key={part.label} title={part.label} className="h-full border-r border-(--background) last:border-r-0" style={{ width: `${(part.value / total) * 100}%`, background: part.color }} />
       ))}
     </div>
   );

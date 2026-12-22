@@ -25,7 +25,7 @@ const stats: StatConfig[] = [
     extract: (d) => formatNumber(d.data.length),
   },
   {
-    label: "Total Notional",
+    label: "Total notional",
     extract: (d) => {
       const sum = d.data.reduce(
         (acc, row) => acc + Number(row.notional ?? 0),
@@ -35,14 +35,14 @@ const stats: StatConfig[] = [
     },
   },
   {
-    label: "Coins Affected",
+    label: "Coins affected",
     extract: (d) => {
       const coins = new Set(d.data.map((row) => row.coin));
       return formatNumber(coins.size);
     },
   },
   {
-    label: "Largest Liquidation",
+    label: "Largest liquidation",
     extract: (d) => {
       const max = Math.max(...d.data.map((row) => Number(row.notional ?? 0)));
       return formatUsd(max);
@@ -58,15 +58,13 @@ export default function LiquidationsPage() {
       <div>
         <Link
           href="/"
-          className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+          className="text-sm text-muted-foreground hover:text-foreground"
         >
-          &larr; Back to Home
+          &larr; Back to home
         </Link>
-        <h1 className="mt-3 text-3xl font-bold">{query.title}</h1>
-        <p className="mt-1 font-mono text-xs text-[var(--color-text-tertiary)]">
-          // Example implementation
-        </p>
-        <p className="mt-2 text-[var(--color-text-secondary)]">
+        <p className="qn-label qn-label--muted mt-4">Example implementation</p>
+        <h2 className="qn-section__title mt-2">{query.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           {query.description}
         </p>
       </div>
@@ -77,10 +75,10 @@ export default function LiquidationsPage() {
 
       <QueryRunner query={query} defaultOpen onData={setResults} />
 
-      <div className="border-t border-[var(--color-border)] pt-6 text-center">
+      <div className="border-t border-border pt-6">
         <Link
           href="/explorer"
-          className="text-sm font-medium text-[var(--color-brand)] hover:underline"
+          className="text-sm text-foreground underline underline-offset-2"
         >
           Browse more example queries &rarr;
         </Link>

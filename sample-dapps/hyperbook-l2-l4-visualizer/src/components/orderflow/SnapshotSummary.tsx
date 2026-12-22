@@ -9,16 +9,13 @@ interface SnapshotSummaryProps {
 
 export function SnapshotSummary({ snapshot }: SnapshotSummaryProps) {
   return (
-    <div className="flex items-center gap-3 h-7 shrink-0 text-[10px] font-mono border-b border-[var(--border)] liquid-glass-subtle" style={{ padding: "0 16px 0 24px" }}>
-      <span className="text-[var(--bid)] tabular-nums">
-        {snapshot.bidCount.toLocaleString()} bids
-      </span>
-      <span className="text-[var(--text-muted)]">/</span>
-      <span className="text-[var(--ask)] tabular-nums">
-        {snapshot.askCount.toLocaleString()} asks
-      </span>
-      <span className="text-[var(--text-muted)] ml-auto tabular-nums">
-        Block {formatBlockHeight(snapshot.height)}
+    <div className="flex items-center gap-3 h-8 px-4 shrink-0 qn-mono whitespace-nowrap overflow-hidden border-b border-border bg-muted">
+      <span className="qn-label qn-label--muted hidden sm:flex">Snapshot</span>
+      <span className="text-up">{snapshot.bidCount.toLocaleString()} bids</span>
+      <span className="text-muted-foreground">/</span>
+      <span className="text-down">{snapshot.askCount.toLocaleString()} asks</span>
+      <span className="text-muted-foreground ml-auto">
+        <span className="hidden sm:inline">Block </span>{formatBlockHeight(snapshot.height)}
       </span>
     </div>
   );

@@ -169,9 +169,13 @@ export async function fetchPrice(params: {
     amount: params.amount,
     slippageBps: params.slippageBps,
   });
+  const outputAmount = raw?.amountOut ?? raw?.outputAmount ?? raw?.outAmount;
+  if (!Number.isFinite(Number(outputAmount)) || Number(outputAmount) <= 0) {
+    throw new Error("No routes found for this amount");
+  }
   return {
-    inputAmount: String(raw?.inputAmount ?? params.amount),
-    outputAmount: String(raw?.outputAmount ?? raw?.outAmount ?? "0"),
+    inputAmount: String(raw?.amountIn ?? raw?.inputAmount ?? params.amount),
+    outputAmount: String(outputAmount),
     priceImpact: raw?.priceImpact != null ? Number(raw.priceImpact) : undefined,
   };
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Share2, Sparkles, TrendingUp } from "lucide-react";
+import { Download, Loader2, Share2, Sparkles, TrendingUp } from "lucide-react";
 import { getTokenSymbolFromAddress } from "@/lib/token-config";
 import html2canvas from "html2canvas";
 import { getExplorerUrl } from "@/lib/utils";
+import { inlineRgbColors } from "@/qn-kit/adapters/html2canvas";
 import type { SupportedChainId } from "@/types";
 
 interface SocialCardProps {
@@ -42,6 +43,8 @@ export default function SocialCard({ result }: SocialCardProps) {
         allowTaint: true,
         width: cardRef.current.offsetWidth,
         height: cardRef.current.offsetHeight,
+        // The kit's colour tokens are oklch(); html2canvas 1.4 can't parse them.
+        onclone: inlineRgbColors,
       });
 
       return new Promise((resolve) => {
@@ -100,95 +103,84 @@ export default function SocialCard({ result }: SocialCardProps) {
     window.open(tweetUrl, "_blank");
   };
 
+  const rule = { borderColor: "color-mix(in srgb, currentColor 25%, transparent)" };
+
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6">
       <Card
         ref={cardRef}
-        className="bg-gradient-to-br from-blue-600 to-purple-700 text-white overflow-hidden"
+        className="overflow-hidden border-primary bg-primary text-primary-foreground"
       >
-        <CardContent className="p-8 relative">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>
+        <div className="grid gap-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-sm">
+              <Sparkles className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+              Token sweeper
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.075em]">{result.chain}</span>
+          </div>
 
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-6">
-              <Sparkles className="w-6 h-6" />
-              <span className="font-bold text-lg">Token Sweeper</span>
+          <h2 className="qn-section__title">Wallet dust cleared</h2>
+
+          <div className="grid grid-cols-2 gap-6 border-y py-5" style={rule}>
+            <div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.075em]">Tokens swapped</div>
+              <div className="mt-1 text-[28px] leading-tight tabular-nums">{result.tokensSwapped}</div>
             </div>
-
-            <h2 className="text-3xl font-bold mb-6">Wallet Dust Cleared!</h2>
-
-            <div className="grid grid-cols-2 gap-6 mb-6">
-              <div className="text-center">
-                <div className="text-3xl font-bold mb-1">
-                  {result.tokensSwapped}
-                </div>
-                <div className="text-blue-100">Tokens Swapped</div>
-              </div>
-
-              <div className="text-center">
-                <div className="text-3xl font-bold mb-1">
-                  ${result.totalValue.toFixed(2)}
-                </div>
-                <div className="text-blue-100">Total Value</div>
-              </div>
-            </div>
-
-            <div className="text-center mb-6">
-              <div className="flex items-center justify-center gap-2 text-lg">
-                <TrendingUp className="w-5 h-5" />
-                <span>
-                  for{" "}
-                  <strong>
-                    ${result.totalValue.toFixed(2)} worth of{" "}
-                    {outcomeTokenSymbol}
-                  </strong>
-                </span>
-              </div>
-              {result.isAtomic && (
-                <div className="text-blue-100 text-sm mt-1">
-                  <a
-                    href={explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors underline"
-                  >
-                    In one transaction
-                  </a>{" "}
-                  on {result.chain}
-                </div>
-              )}
-            </div>
-
-            <div className="text-center text-sm text-blue-100">
-              Powered by TokenSweeper
+            <div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.075em]">Total value</div>
+              <div className="mt-1 text-[28px] leading-tight tabular-nums">${result.totalValue.toFixed(2)}</div>
             </div>
           </div>
-        </CardContent>
+
+          <div className="grid gap-1">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+              <span>
+                for ${result.totalValue.toFixed(2)} worth of {outcomeTokenSymbol}
+              </span>
+            </div>
+            {result.isAtomic && (
+              <div className="text-sm">
+                <a
+                  href={explorerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4"
+                >
+                  In one transaction
+                </a>{" "}
+                on {result.chain}
+              </div>
+            )}
+          </div>
+
+          <div className="text-[13px]">Powered by TokenSweeper</div>
+        </div>
       </Card>
 
-      <div className="flex gap-4 justify-center">
+      <div className="flex justify-center gap-3">
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={handleDownload}
           disabled={downloading}
-          className="flex-1 max-w-xs bg-transparent"
+          className="max-w-xs flex-1"
         >
           {downloading ? (
             <>
-              <div className="w-4 h-4 mr-2 animate-spin border-2 border-current border-t-transparent rounded-full"></div>
+              <Loader2 className="animate-spin" />
               Generating...
             </>
           ) : (
             <>
-              <Download className="w-4 h-4 mr-2" />
+              <Download />
               Download PNG
             </>
           )}
         </Button>
 
-        <Button onClick={handleShare} className="flex-1 max-w-xs">
-          <Share2 className="w-4 h-4 mr-2" />
+        <Button onClick={handleShare} className="max-w-xs flex-1">
+          <Share2 />
           Share on X
         </Button>
       </div>

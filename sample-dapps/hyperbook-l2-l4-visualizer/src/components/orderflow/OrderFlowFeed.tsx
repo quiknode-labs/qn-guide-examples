@@ -5,6 +5,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { OrderFlowRow } from "./OrderFlowRow";
 import type { L4DiffEvent } from "@/types/orderflow";
 import type { StreamStatus } from "@/types/stream";
+import { QnEmptyState, QnErrorState, QnSkeletonRows } from "@/qn-kit/react";
 
 interface OrderFlowFeedProps {
   events: L4DiffEvent[];
@@ -22,25 +23,37 @@ export function OrderFlowFeed({ events, status }: OrderFlowFeedProps) {
   });
 
   if (events.length === 0) {
-    const msg =
-      status === "connecting"
-        ? "Connecting to L4 stream..."
-        : status === "connected"
-          ? "Waiting for order activity..."
-          : status === "reconnecting"
-            ? "Reconnecting..."
-            : status === "error"
-              ? "Connection error"
-              : "Disconnected";
+    if (status === "error" || status === "disconnected") {
+      return (
+        <div className="p-4">
+          <QnErrorState
+            title="The L4 stream stopped"
+            error={
+              status === "error"
+                ? "StreamL4Book worker crashed. Check the dev server log for the gRPC error."
+                : "StreamL4Book connection closed."
+            }
+            onRetry={() => window.location.reload()}
+          />
+        </div>
+      );
+    }
 
+    if (status === "connected") {
+      return (
+        <div className="p-4">
+          <QnEmptyState
+            title="Waiting for order activity"
+            description="This market is quiet right now. Try BTC, ETH or DOGE for a busy book."
+          />
+        </div>
+      );
+    }
+
+    // connecting / reconnecting: rows shaped like the feed
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-1.5">
-        <span className="text-[var(--text-muted)] text-[12px]">{msg}</span>
-        {status === "connected" && (
-          <span className="text-[var(--text-muted)] text-[11px]">
-            Try BTC, ETH, or DOGE for active markets
-          </span>
-        )}
+      <div className="p-4">
+        <QnSkeletonRows rows={14} height={18} />
       </div>
     );
   }

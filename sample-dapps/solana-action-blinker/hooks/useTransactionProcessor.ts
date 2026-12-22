@@ -60,15 +60,18 @@ const useTransactionProcessor = (postResults?: ActionPostResponse | null) => {
 
     useEffect(() => {
         const processTransaction = async () => {
-            if (!postResults?.transaction || !signTransaction) return;
+            const transaction = postResults && typeof postResults === "object" && "transaction" in postResults
+                ? postResults.transaction
+                : undefined;
+            if (typeof transaction !== "string" || !transaction || !signTransaction) return;
 
             try {
                 let signature: string;
                 try {
-                    signature = await processLegacyTransaction(postResults.transaction);
+                    signature = await processLegacyTransaction(transaction);
                 } catch (err) {
                     if (err instanceof Error && err.message.includes('VersionedMessage.deserialize()')) {
-                        signature = await processVersionedTransaction(postResults.transaction);
+                        signature = await processVersionedTransaction(transaction);
                     } else {
                         throw err;
                     }

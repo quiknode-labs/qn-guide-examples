@@ -14,10 +14,10 @@ import { getContractAddress } from '@/config/addresses'
 import { RWA721_ABI } from '@/lib/abi/rwa721'
 import { Navigation } from '@/components/navigation'
 import { LocationPicker } from '@/components/location-picker'
-import { OutrunBackground } from '@/components/outrun-background'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { formatTokenId } from '@/lib/tokenId'
+import { QnAlert, QnErrorState } from '@/qn-kit/react'
 
 export default function MintPage() {
   const { address, chainId, isConnected } = useAccount()
@@ -336,21 +336,20 @@ export default function MintPage() {
 
   return (
     <>
-      <OutrunBackground />
       <Navigation />
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto">
-          <Card className="bg-card/50 backdrop-blur-sm border-2 border-primary/30">
+      <div>
+        <div>
+          <Card>
             <CardHeader>
-              <CardTitle className="text-3xl glow-text-pink" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
-                Mint RWA Token
+              <CardTitle className="text-[22px] leading-tight">
+                Mint RWA token
               </CardTitle>
-              <CardDescription className="text-base space-y-1">
+              <CardDescription className="space-y-1">
                 <div>Create a new tokenized real world asset on {chainId === 84532 ? 'Base Sepolia' : 'Ethereum Sepolia'}</div>
                 {nextTokenId && (
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="text-xs text-muted-foreground">Next token ID:</span>
-                    <Badge variant="secondary" className="font-mono text-xs">
+                    <span className="qn-label qn-label--muted">Next token ID</span>
+                    <Badge variant="secondary" className="font-mono">
                       {formatTokenId(nextTokenId)}
                     </Badge>
                   </div>
@@ -359,43 +358,36 @@ export default function MintPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {!isConnected && (
-                <div className="p-4 border rounded-lg bg-muted text-center">
-                  Please connect your wallet to mint an NFT
-                </div>
+                <QnAlert tone="info" title="Please connect your wallet to mint an NFT" />
               )}
 
               {isConnected && !isSupportedChain && (
-                <div className="p-4 border border-yellow-500 rounded-lg bg-yellow-500/10 text-yellow-500 space-y-3">
-                  <div className="font-semibold">Unsupported Network</div>
-                  <p className="text-sm">
+                <QnAlert tone="warning" title="Unsupported network">
+                  <p>
                     You are currently connected to {getChainName(chainId)}.
                     Please switch to Base Sepolia or Ethereum Sepolia to mint RWA tokens.
                   </p>
-                  <div className="flex gap-2 justify-center">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     <Button
                       onClick={() => switchChain?.({ chainId: 84532 })}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
-                      className="border-yellow-500 text-yellow-500 hover:bg-yellow-500/20"
                     >
                       Switch to Base Sepolia
                     </Button>
                     <Button
                       onClick={() => switchChain?.({ chainId: 11155111 })}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
-                      className="border-yellow-500 text-yellow-500 hover:bg-yellow-500/20"
                     >
                       Switch to Ethereum Sepolia
                     </Button>
                   </div>
-                </div>
+                </QnAlert>
               )}
 
               {error && (
-                <div className="p-4 border border-red-500 rounded-lg bg-red-500/10 text-red-500">
-                  {error}
-                </div>
+                <QnErrorState title="Minting failed" error={error} />
               )}
 
               {/* 2-column grid for desktop, single column for mobile */}
@@ -426,13 +418,13 @@ export default function MintPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="category">Asset Category *</Label>
+                    <Label htmlFor="category">Asset category *</Label>
                     <Select value={category} onValueChange={setCategory} disabled={isPending || isConfirming || isUploading}>
                       <SelectTrigger id="category">
                         <SelectValue placeholder="Select asset category" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="RealEstate">Real Estate</SelectItem>
+                        <SelectItem value="RealEstate">Real estate</SelectItem>
                         <SelectItem value="Art">Art</SelectItem>
                         <SelectItem value="Vehicle">Vehicle</SelectItem>
                         <SelectItem value="Commodity">Commodity</SelectItem>
@@ -443,7 +435,7 @@ export default function MintPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="valuation">Valuation (USD, Optional)</Label>
+                    <Label htmlFor="valuation">Valuation (USD, optional)</Label>
                     <Input
                       id="valuation"
                       type="number"
@@ -455,7 +447,7 @@ export default function MintPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="issuance-date">Issuance Date *</Label>
+                    <Label htmlFor="issuance-date">Issuance date *</Label>
                     <Input
                       id="issuance-date"
                       type="date"
@@ -482,7 +474,7 @@ export default function MintPage() {
                         <img
                           src={imagePreview}
                           alt="Preview"
-                          className="w-full rounded-lg border glow-purple"
+                          className="w-full rounded-sm border border-border"
                         />
                       </div>
                     )}
@@ -494,7 +486,7 @@ export default function MintPage() {
                   />
 
                   <div className="space-y-2">
-                    <Label htmlFor="external-url">External URL (Optional)</Label>
+                    <Label htmlFor="external-url">External URL (optional)</Label>
                     <Input
                       id="external-url"
                       value={externalUrl}
@@ -510,13 +502,13 @@ export default function MintPage() {
               {category === 'RealEstate' && (
                 <div className="space-y-4 border-t pt-6">
                   <div className="space-y-2">
-                    <h3 className="text-base font-semibold">Real Estate Attributes</h3>
+                    <h3 className="text-[16px]">Real estate attributes</h3>
                     <p className="text-sm text-muted-foreground">Optional property-specific details</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="square-footage">Square Footage</Label>
+                      <Label htmlFor="square-footage">Square footage</Label>
                       <Input
                         id="square-footage"
                         type="number"
@@ -528,7 +520,7 @@ export default function MintPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="property-type">Property Type</Label>
+                      <Label htmlFor="property-type">Property type</Label>
                       <Input
                         id="property-type"
                         value={propertyType}
@@ -563,7 +555,7 @@ export default function MintPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="year-built">Year Built</Label>
+                      <Label htmlFor="year-built">Year built</Label>
                       <Input
                         id="year-built"
                         type="number"
@@ -580,7 +572,7 @@ export default function MintPage() {
               {category === 'Art' && (
                 <div className="space-y-4 border-t pt-6">
                   <div className="space-y-2">
-                    <h3 className="text-base font-semibold">Art Attributes</h3>
+                    <h3 className="text-[16px]">Art attributes</h3>
                     <p className="text-sm text-muted-foreground">Optional artwork-specific details</p>
                   </div>
 
@@ -608,7 +600,7 @@ export default function MintPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="year-created">Year Created</Label>
+                      <Label htmlFor="year-created">Year created</Label>
                       <Input
                         id="year-created"
                         type="number"
@@ -647,7 +639,7 @@ export default function MintPage() {
               {category === 'Vehicle' && (
                 <div className="space-y-4 border-t pt-6">
                   <div className="space-y-2">
-                    <h3 className="text-base font-semibold">Vehicle Attributes</h3>
+                    <h3 className="text-[16px]">Vehicle attributes</h3>
                     <p className="text-sm text-muted-foreground">Optional vehicle-specific details</p>
                   </div>
 
@@ -715,7 +707,7 @@ export default function MintPage() {
               {category === 'Commodity' && (
                 <div className="space-y-4 border-t pt-6">
                   <div className="space-y-2">
-                    <h3 className="text-base font-semibold">Commodity Attributes</h3>
+                    <h3 className="text-[16px]">Commodity attributes</h3>
                     <p className="text-sm text-muted-foreground">Optional commodity-specific details</p>
                   </div>
 
@@ -770,7 +762,7 @@ export default function MintPage() {
               {category === 'Collectibles' && (
                 <div className="space-y-4 border-t pt-6">
                   <div className="space-y-2">
-                    <h3 className="text-base font-semibold">Collectibles Attributes</h3>
+                    <h3 className="text-[16px]">Collectibles attributes</h3>
                     <p className="text-sm text-muted-foreground">Optional collectible-specific details</p>
                   </div>
 
@@ -787,7 +779,7 @@ export default function MintPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="grader">Grader (Optional)</Label>
+                      <Label htmlFor="grader">Grader (optional)</Label>
                       <Input
                         id="grader"
                         value={grader}
@@ -798,7 +790,7 @@ export default function MintPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="collectible-category">Collectible Type (Optional)</Label>
+                      <Label htmlFor="collectible-category">Collectible type (optional)</Label>
                       <Input
                         id="collectible-category"
                         value={collectibleCategory}
@@ -812,7 +804,7 @@ export default function MintPage() {
               )}
 
               <div className="space-y-4 border-t pt-6">
-                <Label>Custom Attributes</Label>
+                <Label>Custom attributes</Label>
                 <div className="flex gap-2">
                   <Input
                     placeholder="Trait type (e.g., Weight)"
@@ -829,7 +821,7 @@ export default function MintPage() {
                   <Button
                     onClick={addAttribute}
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     disabled={isPending || isConfirming || isUploading}
                   >
                     Add
@@ -839,11 +831,12 @@ export default function MintPage() {
                 {attributes.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-4">
                     {attributes.map((attr, index) => (
-                      <Badge key={index} variant="secondary" className="text-sm">
+                      <Badge key={index} variant="secondary">
                         {attr.trait_type}: {attr.value}
                         <button
                           onClick={() => removeAttribute(index)}
-                          className="ml-2 hover:text-red-500"
+                          className="ml-1 text-muted-foreground hover:text-destructive"
+                          aria-label={`Remove ${attr.trait_type}`}
                           disabled={isPending || isConfirming || isUploading}
                         >
                           ×
@@ -866,7 +859,7 @@ export default function MintPage() {
                   ? 'Confirming...'
                   : isConfirming
                   ? 'Minting...'
-                  : 'Mint RWA Token'}
+                  : 'Mint RWA token'}
               </Button>
             </CardContent>
           </Card>

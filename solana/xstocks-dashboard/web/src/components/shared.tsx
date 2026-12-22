@@ -1,4 +1,4 @@
-import { Badge, Heading, Logo, Panel, RollingNumber, Status, Table, Tag, cn } from "../ui.tsx";
+import { Badge, RollingNumber, Status, Table, Tag, cn } from "../ui.tsx";
 import type { CorporateAction, DecodedEvent, Opportunity, Snapshot } from "../../../shared/types.ts";
 import { EVENT_META, countdown, duration, pct, span, stamp } from "../format.ts";
 import type { Reading } from "../insights.ts";
@@ -12,46 +12,47 @@ export function TopBar({ snapshot }: { snapshot: Snapshot }) {
   useTick(1000);
   const { status } = snapshot;
   const slotAge = status.slotTime ? Math.max(0, Math.round((Date.now() - status.slotTime) / 1000)) : null;
+  // Live status strip under the kit header: market, stream, latest slot, and how long the app has watched.
   return (
-    <header data-theme="inverted" className="bg-(--background) text-(--foreground)">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
-        <a href="#/" className="flex items-center gap-3 no-underline">
-          <Logo className="h-6 text-(--foreground)" aria-label="Quicknode" />
-          <Heading level={1} size="xl">xStocks Live</Heading>
-        </a>
-        <div className="ml-auto flex flex-wrap items-center gap-3">
-          <Badge>{status.marketOpen ? "US MARKET OPEN" : "US MARKET CLOSED"}</Badge>
+    <div className="qn-statbar" aria-label="Stream status">
+      <div className="qn-stat">
+        <span className="qn-stat__label">US market</span>
+        <span className="qn-stat__value text-sm">{status.marketOpen ? "Open" : "Closed"}</span>
+      </div>
+      <div className="qn-stat">
+        <span className="qn-stat__label">Solana gRPC</span>
+        <span className="qn-stat__value">
           <Status
             size="sm"
             variant={status.phase === "live" ? "success" : status.phase === "reconnecting" ? "warning" : "info"}
             label={status.phase === "live" ? "Stream connected" : status.phase === "reconnecting" ? "Reconnecting" : "Starting"}
           />
-          <span className="xs-num text-xs uppercase text-(--foreground-medium)">
-            Slot {status.slot?.toLocaleString("en-US") ?? "n/a"}
-            {slotAge !== null ? ` · ${slotAge}s ago` : ""}
-          </span>
-          <span className="xs-num text-xs uppercase text-(--foreground-medium)">
-            Watching for {duration((Date.now() - status.startedAt) / 1000)}
-          </span>
-        </div>
+        </span>
       </div>
-    </header>
+      <div className="qn-stat">
+        <span className="qn-stat__label">Slot</span>
+        <span className="qn-stat__value xs-num text-sm">{status.slot?.toLocaleString("en-US") ?? "n/a"}</span>
+        {slotAge !== null ? <span className="qn-stat__meta">{slotAge}s ago</span> : null}
+      </div>
+      <div className="qn-stat">
+        <span className="qn-stat__label">Watching for</span>
+        <span className="qn-stat__value xs-num text-sm">{duration((Date.now() - status.startedAt) / 1000)}</span>
+      </div>
+    </div>
   );
 }
 
 export function Kpi({ label, value, caption, partial }: { label: string; value: string; caption: string; partial?: boolean }) {
   return (
-    <div data-theme="white" className="min-w-0">
-      <Panel size="base" ink className="h-full w-full gap-1">
-        <div className="flex w-full items-center justify-between gap-2">
-          <span className="xs-num text-xs uppercase text-(--foreground-medium)">{label}</span>
-          {partial ? <Tag label="partial" /> : null}
-        </div>
-        <span className="xs-num text-3xl text-(--foreground)">
-          <RollingNumber>{value}</RollingNumber>
-        </span>
-        <span className="text-sm text-(--foreground-medium)">{caption}</span>
-      </Panel>
+    <div className="qn-metric qn-metric--flat h-full">
+      <div className="qn-metric__head">
+        <span>{label}</span>
+        {partial ? <Tag label="Partial" /> : null}
+      </div>
+      <div className="qn-metric__value xs-num">
+        <b><RollingNumber>{value}</RollingNumber></b>
+      </div>
+      <div className="qn-metric__meta">{caption}</div>
     </div>
   );
 }
@@ -69,13 +70,13 @@ export function EventBadge({ type }: { type: DecodedEvent["type"] }) {
 /** Summary card: one headline figure and the sentence that says what it means. Jumps to its section. */
 export function Insight({ eyebrow, value, sentence, partial, onClick }: { eyebrow: string; value: string; sentence: string; partial?: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex cursor-pointer flex-col gap-1 border border-(--border) bg-(--background-elevated) p-4 text-left hover:border-(--foreground)">
-      <span className="flex w-full items-center justify-between gap-2">
-        <span className="xs-num text-xs uppercase text-(--foreground-medium)">{eyebrow}</span>
-        {partial ? <Tag label="partial" /> : null}
+    <button type="button" onClick={onClick} className="qn-metric qn-metric--flat xs-metric-button h-full">
+      <span className="qn-metric__head">
+        <span>{eyebrow}</span>
+        {partial ? <Tag label="Partial" /> : null}
       </span>
-      <span className="xs-num text-3xl text-(--foreground)"><RollingNumber>{value}</RollingNumber></span>
-      <span className="text-sm text-(--foreground-medium)">{sentence}</span>
+      <span className="qn-metric__value xs-num"><b><RollingNumber>{value}</RollingNumber></b></span>
+      <span className="qn-metric__meta">{sentence}</span>
     </button>
   );
 }
@@ -98,10 +99,10 @@ export function GapBar({ value, muted = false }: { value: number | null; muted?:
   );
 }
 
-/** A plain-language verdict. Flagged readings get an ink chip so they stand out in a column. */
+/** A plain-language verdict. Flagged readings get a warning badge so they stand out in a column. */
 export function ReadingLabel({ reading }: { reading: Reading }) {
   return (
-    <span title={reading.detail} className={cn("text-sm whitespace-nowrap", reading.flag ? "bg-(--background-inverted) px-1.5 py-0.5 text-(--foreground-inverted)" : reading.label === "Still learning" ? "text-(--foreground-light)" : "text-(--foreground)")}>
+    <span title={reading.detail} className={cn("whitespace-nowrap", reading.flag ? "qn-badge qn-badge--warning" : reading.label === "Still learning" ? "text-sm text-(--foreground-light)" : "text-sm text-(--foreground)")}>
       {reading.label}
     </span>
   );
@@ -135,7 +136,7 @@ function shareChange(action: CorporateAction): number {
 export function CorporateTable({ upcoming, applied, now, showTicker = true }: { upcoming: CorporateAction[]; applied: CorporateAction[]; now: number; showTicker?: boolean }) {
   const rows = [...upcoming.map((action) => ({ action, upcoming: true })), ...applied.map((action) => ({ action, upcoming: false }))];
   return (
-    <div className="-mx-4 max-h-80 overflow-auto">
+    <div className="xs-bleed max-h-80 overflow-auto">
       <Table className="w-full" hasBorder={false}>
         <Table.Header>
           {showTicker ? <Table.Column>Ticker</Table.Column> : null}

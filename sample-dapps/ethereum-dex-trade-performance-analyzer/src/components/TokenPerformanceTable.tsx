@@ -28,180 +28,82 @@ const TokenPerformanceTable: React.FC<TokenPerformanceTableProps> = ({
     return `https://etherscan.io/token/${tokenAddress}`;
   };
 
+  const usd = (value: number, maximumFractionDigits = 2) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits,
+    }).format(value);
+
+  const tone = (value: number) => (value >= 0 ? "qn-up" : "qn-down");
+
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className="qn-table-wrap">
+      <table className="qn-table">
+        <thead>
           <tr>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Token
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              PNL
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Total Trades
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Total Buy
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Total Sell
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Avg Buy Price
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Current Price
-            </th>
-            <th
-              scope="col"
-              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-            >
-              Actions
-            </th>
+            <th scope="col">Token</th>
+            <th scope="col" className="is-numeric">PnL</th>
+            <th scope="col" className="is-numeric">Total trades</th>
+            <th scope="col" className="is-numeric">Total buy</th>
+            <th scope="col" className="is-numeric">Total sell</th>
+            <th scope="col" className="is-numeric">Avg buy price</th>
+            <th scope="col" className="is-numeric">Current price</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {performance.map((token) => (
-            <React.Fragment key={token.token_address}>
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
+        <tbody>
+          {performance.map((token) => {
+            const expanded = expandedRows.has(token.token_address);
+            return (
+              <React.Fragment key={token.token_address}>
+                <tr>
+                  <td className="whitespace-nowrap">
                     <a
                       href={getEtherscanUrl(token.token_address)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-primary-600 hover:text-primary-900"
+                      className="qn-mono underline decoration-border underline-offset-4 hover:decoration-foreground"
                     >
                       {token.token_symbol}
-                    </a>
-                    <div className="text-sm text-gray-500 ml-2">
-                      ({token.token_name})
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div
-                    className={`text-sm ${
-                      token.pnl >= 0 ? "text-green-600" : "text-red-600"
-                    }`}
-                  >
-                    {new Intl.NumberFormat(undefined, {
-                      style: "currency",
-                      currency: "USD",
-                      maximumFractionDigits: 2,
-                    }).format(token.pnl)}
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {token.total_trades}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {token.total_buy_amount.toFixed(4)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {token.total_sell_amount.toFixed(4)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {new Intl.NumberFormat(undefined, {
-                    style: "currency",
-                    currency: "USD",
-                    maximumFractionDigits: 4,
-                  }).format(token.avg_buy_price)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {new Intl.NumberFormat(undefined, {
-                    style: "currency",
-                    currency: "USD",
-                    maximumFractionDigits: 4,
-                  }).format(token.current_price)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <button
-                    onClick={() => toggleRow(token.token_address)}
-                    className="text-primary-600 hover:text-primary-900"
-                  >
-                    {expandedRows.has(token.token_address) ? "Hide" : "Show"}{" "}
-                    Details
-                  </button>
-                </td>
-              </tr>
-              {expandedRows.has(token.token_address) && (
-                <tr>
-                  <td colSpan={8} className="px-6 py-4">
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p>
-                          <strong>First Trade:</strong>{" "}
-                          {formatDate(token.first_trade_timestamp)}
-                        </p>
-                        <p>
-                          <strong>Last Trade:</strong>{" "}
-                          {formatDate(token.last_trade_timestamp)}
-                        </p>
-                        <p>
-                          <strong>Total Buy Volume:</strong>
-                          {new Intl.NumberFormat(undefined, {
-                            style: "currency",
-                            currency: "USD",
-                            maximumFractionDigits: 2,
-                          }).format(token.total_buy_volume)}
-                        </p>
-                        <p>
-                          <strong>Total Sell Volume:</strong>
-                          {new Intl.NumberFormat(undefined, {
-                            style: "currency",
-                            currency: "USD",
-                            maximumFractionDigits: 2,
-                          }).format(token.total_sell_volume)}
-                        </p>
-                      </div>
-                      <div>
-                        <p>
-                          <strong>Realized Profit:</strong>
-                          {new Intl.NumberFormat(undefined, {
-                            style: "currency",
-                            currency: "USD",
-                            maximumFractionDigits: 2,
-                          }).format(token.realized_profit)}
-                        </p>
-                        <p>
-                          <strong>Unrealized Profit:</strong>
-                          {new Intl.NumberFormat(undefined, {
-                            style: "currency",
-                            currency: "USD",
-                            maximumFractionDigits: 2,
-                          }).format(token.unrealized_profit)}
-                        </p>
-                      </div>
-                    </div>
+                    </a>{" "}
+                    <span className="qn-muted">{token.token_name}</span>
+                  </td>
+                  <td className={`is-numeric qn-mono whitespace-nowrap ${tone(token.pnl)}`}>{usd(token.pnl)}</td>
+                  <td className="is-numeric qn-mono">{token.total_trades}</td>
+                  <td className="is-numeric qn-mono">{token.total_buy_amount.toFixed(4)}</td>
+                  <td className="is-numeric qn-mono">{token.total_sell_amount.toFixed(4)}</td>
+                  <td className="is-numeric qn-mono whitespace-nowrap">{usd(token.avg_buy_price, 4)}</td>
+                  <td className="is-numeric qn-mono whitespace-nowrap">{usd(token.current_price, 4)}</td>
+                  <td className="whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => toggleRow(token.token_address)}
+                      className="qn-btn qn-btn--ghost qn-btn--size-xs"
+                      aria-expanded={expanded}
+                    >
+                      {expanded ? "Hide" : "Show"} details
+                    </button>
                   </td>
                 </tr>
-              )}
-            </React.Fragment>
-          ))}
+                {expanded && (
+                  <tr>
+                    <td colSpan={8}>
+                      <dl className="grid gap-x-8 gap-y-1 py-2 sm:grid-cols-2" style={{ fontSize: 13 }}>
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">First trade</dt><dd className="qn-mono">{formatDate(token.first_trade_timestamp)}</dd></div>
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">Realized profit</dt><dd className={`qn-mono ${tone(token.realized_profit)}`}>{usd(token.realized_profit)}</dd></div>
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">Last trade</dt><dd className="qn-mono">{formatDate(token.last_trade_timestamp)}</dd></div>
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">Unrealized profit</dt><dd className={`qn-mono ${tone(token.unrealized_profit)}`}>{usd(token.unrealized_profit)}</dd></div>
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">Total buy volume</dt><dd className="qn-mono">{usd(token.total_buy_volume)}</dd></div>
+                        <div />
+                        <div className="flex justify-between gap-4"><dt className="qn-muted">Total sell volume</dt><dd className="qn-mono">{usd(token.total_sell_volume)}</dd></div>
+                      </dl>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            );
+          })}
         </tbody>
       </table>
     </div>

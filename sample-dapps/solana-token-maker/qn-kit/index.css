@@ -1,0 +1,3 @@
+/* Quicknode sample app kit: import this once, before the app's own styles. */
+@import "./qn-app-kit.css";
+@import "./qn-app-shell.css";

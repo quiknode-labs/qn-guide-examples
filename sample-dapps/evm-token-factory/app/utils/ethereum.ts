@@ -16,10 +16,6 @@ export const CHAINS: Record<number, ChainConfig> = {
         factoryAddress: "0x", // Needs to be deployed
         explorerUrl: "https://etherscan.io", 
     },
-    17000: { // Holesky
-        factoryAddress: "0x5fCCa8dCeD28B13f2924CB78B934Ab0AF445542A",
-        explorerUrl: "https://holesky.etherscan.io", 
-    },
     11155111: { // Sepolia
         factoryAddress: "0x28D99a0A1B430B3669B8A2799dCDd7d332ceDb1C",
         explorerUrl: "https://sepolia.etherscan.io", 

@@ -9,6 +9,8 @@ import {
   SolflareWalletAdapter,
 } from "@solana/wallet-adapter-wallets";
 import "@solana/wallet-adapter-react-ui/styles.css";
+// The kit's theme for the wallet modal. Must load after the library's styles.
+import "../../qn-kit/adapters/solana-wallet-adapter.css";
 
 const network = WalletAdapterNetwork.Mainnet;
 

@@ -2,14 +2,14 @@
 
 import { ResponsivePie } from "@nivo/pie";
 import type { QueryResult } from "@/lib/types";
-import { CHART_COLORS } from "@/lib/constants";
-import { formatTooltipValue, nivoTheme, tt } from "./chart-utils";
+import { formatTooltipValue, useChartColors, tt } from "./chart-utils";
 
 interface PieChartProps {
   result: QueryResult;
 }
 
 export default function PieChart({ result }: PieChartProps) {
+  const { theme, nivoTheme, color } = useChartColors();
   const { columns, rows } = result;
   if (columns.length < 2 || !rows.length) return null;
 
@@ -19,7 +19,7 @@ export default function PieChart({ result }: PieChartProps) {
       id: String(row[0]),
       label: String(row[0]),
       value: Math.abs(Number(row[1])),
-      color: CHART_COLORS[i % CHART_COLORS.length],
+      color: color(i),
     }))
     .filter((d) => d.value > 0);
 
@@ -36,12 +36,12 @@ export default function PieChart({ result }: PieChartProps) {
           margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
           innerRadius={0.55}
           padAngle={1.5}
-          cornerRadius={3}
+          cornerRadius={2}
           activeOuterRadiusOffset={4}
           borderWidth={0}
           enableArcLinkLabels={false}
           arcLabelsSkipAngle={25}
-          arcLabelsTextColor="#fff"
+          arcLabelsTextColor={theme.background}
           arcLabel={(d) => `${((d.value / total) * 100).toFixed(0)}%`}
           tooltip={({ datum }) => (
             <div style={tt.wrap}>
@@ -64,10 +64,10 @@ export default function PieChart({ result }: PieChartProps) {
               className="w-2.5 h-2.5 rounded-full shrink-0"
               style={{ background: d.color }}
             />
-            <span className="text-[10px] text-foreground-medium truncate leading-tight">
+            <span className="text-[11px] text-muted-foreground truncate leading-tight">
               {d.label}
             </span>
-            <span className="text-[9px] text-foreground-light font-mono ml-auto shrink-0">
+            <span className="text-[11px] text-muted-foreground font-mono tabular-nums ml-auto shrink-0">
               {total > 0 ? `${((d.value / total) * 100).toFixed(0)}%` : ""}
             </span>
           </div>

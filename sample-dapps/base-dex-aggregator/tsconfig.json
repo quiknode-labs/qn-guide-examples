@@ -2,7 +2,8 @@
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
-    "target": "ES6",
+    "target": "ES2020",
+    "types": ["vite/client"],
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,

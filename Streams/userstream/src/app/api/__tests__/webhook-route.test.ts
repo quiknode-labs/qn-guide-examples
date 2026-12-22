@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 import zlib from 'zlib'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 const mocks = vi.hoisted(() => ({
@@ -15,6 +15,10 @@ import { POST as streamsPost } from '../webhook/streams/route'
 import { POST as testPost } from '../webhook/test/route'
 
 describe('webhook routes', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   beforeEach(() => {
     mocks.processStreamPayload.mockReset()
   })
@@ -43,7 +47,7 @@ describe('webhook routes', () => {
       .update(Buffer.from(nonce + timestamp + payloadString))
       .digest('hex')
 
-    process.env.QN_STREAM_SECURITY_TOKEN_EVM = secret
+    vi.stubEnv('QN_STREAM_SECURITY_TOKEN_EVM', secret)
     mocks.processStreamPayload.mockResolvedValue({ processed: 2, skipped: 0 })
 
     const request = new NextRequest('http://localhost', {
@@ -66,8 +70,7 @@ describe('webhook routes', () => {
   })
 
   it('passes payload through test route with defaults', async () => {
-    const originalEnv = process.env.NODE_ENV
-    process.env.NODE_ENV = 'test'
+    vi.stubEnv('NODE_ENV', 'test')
 
     const payload = { events: [] }
     mocks.processStreamPayload.mockResolvedValue({ processed: 0, skipped: 0 })
@@ -87,7 +90,5 @@ describe('webhook routes', () => {
       defaultNetwork: 'ethereum-mainnet',
       allowTestDefaults: true,
     })
-
-    process.env.NODE_ENV = originalEnv
   })
 })

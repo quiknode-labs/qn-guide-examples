@@ -48,7 +48,7 @@ To get a WalletConnect Project ID, sign up at [Reown, formerly WalletConnect](ht
 
 #### IPFS Pinata JWT
 
-To upload NFT metadata to IPFS, you can use Pinata. Sign up at [Pinata](https://pinata.cloud/) and create a JWT (JSON Web Token) for authentication. You will use this JWT in the frontend environment variables to enable IPFS uploads.
+To upload NFT metadata to IPFS, you can use Pinata. Sign up at [Pinata](https://pinata.cloud/) and create a JWT (JSON Web Token) for authentication. The browser can read `NEXT_PUBLIC_PINATA_JWT`. Use a restricted test credential locally. Move upload authorization to a server before a public deployment.
 
 #### Quicknode Endpoints (Optional)
 
@@ -226,7 +226,7 @@ cast call 0xYourBaseSepoliaRWAAddress "peers(uint32)(bytes32)" 40161 \
   --rpc-url base_sepolia
 ```
 
-Both should return non-zero bytes32 values (padded addresses). If they return `0x0000...`, the wiring failed.
+Each result must match the other chain’s contract address, left-padded to 32 bytes. A nonzero address can still point to a different deployment.
 
 #### Step 6: Update Frontend Environment Variables
 
@@ -289,7 +289,7 @@ npm run dev
 
 ### Base Sepolia
 
-- **RWA721ONFTV2**: `0xd85db7a6E816Ef8898e5790767718cA0e6438D7B` ✅ **LayerZero V2 + TokenURI Transfer**
+- **RWA721ONFTV2**: `0x9773D00FdE6Cf785CbFc8777514D69e7F84FF6c1` ✅ **LayerZero V2 + TokenURI Transfer**
 
 ### Ethereum Sepolia
 

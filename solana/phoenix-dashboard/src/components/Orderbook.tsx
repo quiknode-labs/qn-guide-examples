@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { usePhoenix } from "../ws/PhoenixWebSocket";
 import { fmtPrice, fmtSize } from "../utils/format";
 import type { OrderbookLevel } from "../types";
+import { QnSkeletonRows } from "../qn-kit/react";
 
 const LEVELS = 12;
 const WALL_MULTIPLIER = 3;
@@ -77,35 +78,40 @@ export function Orderbook() {
   }));
 
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="qn-eyebrow">Order Book</span>
-        <span className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost">
-          {orderbook.bids.length + orderbook.asks.length} lvls
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="book-title">
+      <div className="qn-card__bar">
+        <h2 id="book-title" className="qn-card__title">Order book</h2>
+        <span className="qn-card__bar-meta">
+          {orderbook.bids.length + orderbook.asks.length} levels
         </span>
       </div>
 
       <DepthStrip rows={depthRows} hasMid={mid != null} />
 
-      <div className="grid grid-cols-3 gap-2 px-3 py-1.5 font-mono uppercase text-[10px] tracking-wide text-fg-ghost border-b border-border">
+      <div className="qn-thead grid grid-cols-3 gap-2 px-4 items-center">
         <span>Price</span>
         <span className="text-right">Size</span>
         <span className="text-right">Total</span>
       </div>
 
-      <div className="text-xs">
+      {orderbook.bids.length + orderbook.asks.length === 0 ? (
+        <div className="p-4" aria-busy="true" aria-label="Waiting for the order book">
+          <QnSkeletonRows rows={12} height={18} />
+        </div>
+      ) : (
+      <div>
         {askRowsTopDown.map((r) => (
           <BookRow key={`a-${r.price}`} row={r} side="ask" />
         ))}
 
         <ImbalanceBar bidPct={bidPct} askPct={askPct} />
 
-        <div className="border-y border-border bg-bg-elev px-3 py-1.5 flex items-baseline justify-between">
-          <span className="font-mono text-fg tabular-nums text-sm">
+        <div className="border-y border-border bg-muted px-4 py-1.5 flex items-baseline justify-between">
+          <span className="qn-mono text-[14px] text-foreground">
             {mid != null ? fmtPrice(mid, 3) : "—"}
           </span>
-          <span className="font-mono uppercase text-[10px] text-fg-ghost tabular-nums tracking-wide">
-            spread {spread != null ? `${fmtPrice(spread, 3)} · ${spreadBps?.toFixed(1)} bps` : "—"}
+          <span className="px-caption">
+            Spread {spread != null ? `${fmtPrice(spread, 3)} · ${spreadBps?.toFixed(1)} bps` : "—"}
           </span>
         </div>
 
@@ -113,7 +119,8 @@ export function Orderbook() {
           <BookRow key={`b-${r.price}`} row={r} side="bid" />
         ))}
       </div>
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -125,12 +132,12 @@ function DepthStrip({
   hasMid: boolean;
 }) {
   return (
-    <div className="border-b border-border px-3 py-2 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 gap-y-1 items-center">
-      <span className="qn-eyebrow row-start-1 row-end-4 self-start pt-0.5">Depth</span>
+    <div className="border-b border-border px-4 py-2 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 gap-y-1 items-center">
+      <span className="qn-stat__label row-start-1 row-end-4 self-start pt-0.5">Depth</span>
       {rows.map((r) => (
         <span
           key={`hdr-${r.bps}`}
-          className="font-mono uppercase text-[10px] tracking-wider text-fg-ghost text-right tabular-nums"
+          className="qn-stat__label text-right"
         >
           ±{r.bps} bps
         </span>
@@ -138,7 +145,7 @@ function DepthStrip({
       {rows.map((r) => (
         <span
           key={`ask-${r.bps}`}
-          className="font-mono tabular-nums text-[11px] text-bear text-right"
+          className="px-row qn-down text-right"
         >
           {hasMid ? fmtSize(r.ask, 1) : "—"}
         </span>
@@ -146,7 +153,7 @@ function DepthStrip({
       {rows.map((r) => (
         <span
           key={`bid-${r.bps}`}
-          className="font-mono tabular-nums text-[11px] text-bull text-right"
+          className="px-row qn-up text-right"
         >
           {hasMid ? fmtSize(r.bid, 1) : "—"}
         </span>
@@ -159,25 +166,13 @@ function ImbalanceBar({ bidPct, askPct }: { bidPct: number; askPct: number }) {
   const dominant = bidPct >= askPct ? "BID" : "ASK";
   const dominantPct = Math.max(bidPct, askPct);
   return (
-    <div className="px-3 py-1.5 border-t border-border-subtle flex items-center gap-3">
-      <span className="font-mono uppercase text-[10px] tracking-wider text-fg-ghost shrink-0">
-        Imbalance
-      </span>
-      <div className="flex-1 h-2 flex bg-bg-elev border border-border overflow-hidden">
-        <div
-          className="h-full"
-          style={{ width: `${bidPct}%`, background: "rgba(110, 198, 146, 0.85)" }}
-        />
-        <div
-          className="h-full"
-          style={{ width: `${askPct}%`, background: "rgba(233, 120, 126, 0.85)" }}
-        />
+    <div className="px-4 py-1.5 border-t border-border flex items-center gap-3">
+      <span className="qn-stat__label shrink-0">Imbalance</span>
+      <div className="flex-1 h-2 flex bg-muted rounded-sm overflow-hidden">
+        <div className="h-full bg-up" style={{ width: `${bidPct}%` }} />
+        <div className="h-full bg-down" style={{ width: `${askPct}%` }} />
       </div>
-      <span
-        className={`font-mono tabular-nums text-[11px] shrink-0 ${
-          dominant === "BID" ? "text-bull" : "text-bear"
-        }`}
-      >
+      <span className={`px-row shrink-0 ${dominant === "BID" ? "qn-up" : "qn-down"}`}>
         {dominantPct.toFixed(0)}% {dominant}
       </span>
     </div>
@@ -185,31 +180,30 @@ function ImbalanceBar({ bidPct, askPct }: { bidPct: number; askPct: number }) {
 }
 
 function BookRow({ row, side }: { row: Row; side: "ask" | "bid" }) {
-  const priceCls = side === "ask" ? "text-bear" : "text-bull";
-  const fillRgba =
-    side === "ask" ? "rgba(233, 120, 126, 0.10)" : "rgba(110, 198, 146, 0.10)";
+  const priceCls = side === "ask" ? "qn-down" : "qn-up";
+  const fill = side === "ask" ? "var(--qn-down-subtle)" : "var(--qn-up-subtle)";
   return (
     <div
-      className="relative grid grid-cols-3 gap-2 px-3 py-0.5 font-mono tabular-nums"
+      className="relative grid grid-cols-3 gap-2 px-4 px-row"
       title={row.isWall ? "Wall — >3× the median resting size on this side" : undefined}
     >
       <span
         className="absolute inset-y-0 right-0"
-        style={{ width: `${row.depthPct}%`, background: fillRgba }}
+        style={{ width: `${row.depthPct}%`, background: fill }}
       />
       {row.isWall && (
         <span
           className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-2/3"
-          style={{ background: "var(--accent)" }}
+          style={{ background: "var(--qn-brand)" }}
         />
       )}
-      <span className={`relative ${priceCls} ${row.isWall ? "font-semibold" : ""}`}>
+      <span className={`relative ${priceCls}`}>
         {fmtPrice(row.price, 3)}
       </span>
-      <span className={`relative text-right ${row.isWall ? "text-fg font-semibold" : "text-fg"}`}>
+      <span className={`relative text-right ${row.isWall ? "text-foreground underline decoration-dotted underline-offset-4" : "text-foreground"}`}>
         {fmtSize(row.size, 2)}
       </span>
-      <span className="relative text-right text-fg-dim">{fmtSize(row.cumSize, 2)}</span>
+      <span className="relative text-right text-muted-foreground">{fmtSize(row.cumSize, 2)}</span>
     </div>
   );
 }

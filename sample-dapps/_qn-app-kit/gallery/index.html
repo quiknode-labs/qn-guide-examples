@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quicknode sample app standard · gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../index.css">
+<script>(function(){try{var t=localStorage.getItem("qn-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var d=document.documentElement;d.setAttribute("data-theme",t);d.classList.toggle("dark",t==="dark");d.style.colorScheme=t}catch(e){}})()</script>
+<style>
+  .g-spec { display:grid; gap:12px; }
+  .g-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .g-sw { border:1px solid var(--qn-border); border-radius:var(--qn-radius-button); overflow:hidden; font-size:13px; background:var(--qn-card); }
+  .g-sw i { display:block; height:44px; border-bottom:1px solid var(--qn-border); }
+  .g-sw span { display:block; padding:8px 10px; }
+  .g-sw code { color:var(--qn-muted-foreground); }
+  .g-type p, .g-type > * { margin:0; }
+  .g-note { font-size:13px; color:var(--qn-muted-foreground); max-width:72ch; }
+  hr.g { border:0; border-top:1px solid var(--qn-border); margin:24px 0 0; }
+</style>
+</head>
+<body>
+<div class="qn-app">
+  <header class="qn-app__bar"><div class="qn-app__container qn-app__bar-in">
+    <a class="qn-app__brand" href="https://www.quicknode.com/" aria-label="Quicknode home"><svg viewBox="0 0 158 26" fill="currentColor" aria-hidden="true" class="qn-app__wordmark"><path d="M40.8743 22.6113C40.8466 22.6251 40.8258 22.6412 40.8073 22.6666C39.5561 24.2329 37.9169 25 35.8276 25C31.9769 25 29.5297 22.3786 29.5297 18.177V7.47726H33.055V17.6749C33.055 20.2594 34.5671 21.9479 36.8688 21.9479C39.4245 21.9479 41.1144 20.1166 41.1144 17.2096V7.47956H44.6397V24.643H41.4722C41.4722 24.643 41.2367 23.2194 41.1398 22.7495C41.1352 22.7218 41.1305 22.6942 41.0775 22.6435C41.0267 22.5974 40.9597 22.5951 40.9597 22.5951C40.9597 22.5951 40.9112 22.5951 40.872 22.6136L40.8743 22.6113Z"/><path d="M50.7507 7.47726H47.2231V24.6407H50.7507V7.47726Z"/><path d="M61.4231 10.1701C63.7617 10.1701 65.2369 11.391 65.8857 13.7613H69.1962C68.5129 9.52513 65.8487 7.11797 61.3515 7.11797C56.3857 7.11797 52.932 10.7091 52.932 16.0579C52.932 21.4066 56.3141 24.9978 61.2799 24.9978C65.5971 24.9978 68.4759 22.6643 69.1962 18.3545H65.8857C65.2369 20.7248 63.7617 21.9456 61.3515 21.9456C58.4357 21.9456 56.4572 19.8633 56.4572 16.0579C56.4572 12.2525 58.4011 10.1701 61.4231 10.1701Z"/><path d="M75.1273 14.2704L82.1478 7.47736H85.9986V7.83671C85.9986 7.83671 81.0581 12.5612 79.4675 14.1736C79.4305 14.2128 79.3544 14.2888 79.3567 14.3625C79.3567 14.457 79.4421 14.5698 79.4421 14.5698L86.4303 24.2814V24.6408H82.5079L76.9234 16.8112L76.898 16.7743C76.898 16.7743 76.8518 16.696 76.7548 16.6891C76.6579 16.6822 76.6025 16.7467 76.6025 16.7467L76.5425 16.8042L75.2381 18.0827C74.9634 18.3522 74.8087 18.7208 74.8087 19.1054V24.6431H71.2834V0.189078H74.8087V14.1598C74.8087 14.2957 75.0072 14.3925 75.1296 14.2704"/><path d="M112.659 7.11797C107.584 7.11797 103.987 10.852 103.987 16.0579C103.987 21.2638 107.587 24.9978 112.659 24.9978C117.731 24.9978 121.33 21.2638 121.33 16.0579C121.33 10.852 117.731 7.11797 112.659 7.11797ZM112.659 21.9479C109.563 21.9479 107.584 19.649 107.584 16.0602C107.584 12.4713 109.563 10.1724 112.659 10.1724C115.755 10.1724 117.733 12.4713 117.733 16.0602C117.733 19.649 115.755 21.9479 112.659 21.9479Z"/><path d="M135.964 22.6759L135.98 22.6598C136.07 22.563 136.202 22.5031 136.331 22.5238C136.507 22.5515 136.627 22.6713 136.668 22.8463L136.968 24.6408H139.882V0.189079H136.356V9.11055C136.356 9.11055 136.359 9.24415 136.229 9.29252C136.093 9.3409 136.012 9.23263 136.012 9.23263C136.024 9.24876 136.001 9.21651 136.012 9.23263C134.8 7.76761 133.21 7.11802 131.174 7.11802C126.316 7.11802 123.077 10.8151 123.077 16.0579C123.077 21.3007 126.316 24.9978 130.85 24.9978C133.062 24.9978 134.81 24.2031 135.966 22.6759M131.46 21.948C128.472 21.948 126.674 19.7573 126.674 16.0602C126.674 12.3631 128.472 10.1725 131.46 10.1725C134.447 10.1725 136.354 12.3631 136.354 16.0602C136.354 19.7573 134.556 21.948 131.46 21.948Z"/><path d="M157.998 15.5557C157.998 10.4581 154.83 7.11797 150.01 7.11797C144.915 7.11797 141.5 10.9556 141.63 16.355C141.745 21.1463 145.67 25.06 150.472 24.9978C154.572 24.9448 157.356 22.556 157.891 19.2897H154.652C154.112 20.9044 152.746 22.0193 150.442 22.0193C147.604 22.0193 145.741 20.3032 145.254 17.5137C145.213 17.2787 145.393 17.0645 145.633 17.0645H157.928C157.965 16.5255 158 15.9519 158 15.5557H157.998ZM145.769 14.4086C145.522 14.4086 145.339 14.1759 145.402 13.9363C146.009 11.5568 147.646 10.101 150.012 10.101C152.378 10.101 154.218 11.6236 154.567 13.9502C154.604 14.192 154.412 14.4086 154.168 14.4086H145.769Z"/><path d="M5.07897 4.23411C3.18128 6.38558 2.07776 9.27878 2.07776 12.6073C2.07776 19.5846 6.91433 24.6501 13.7802 24.9771L14.4889 24.9956C14.4889 24.9956 14.4889 24.9956 14.4912 24.9956C14.4935 24.9956 14.4912 24.9956 14.4935 24.9956H28.934V24.6408L24.0605 21.6163C24.0605 21.6163 23.8158 21.5403 23.8042 21.257C23.7996 21.1441 23.8342 21.0658 23.9081 20.9806C25.8035 18.8291 26.907 15.9382 26.907 12.6119C26.907 5.63463 22.0704 0.569233 15.2046 0.242136L14.4889 0.223708H14.4959C14.4959 0.223708 14.4935 0.223708 14.4912 0.223708C14.4889 0.223708 14.4889 0.223708 14.4866 0.223708H0V0.578447L4.93353 3.60986C4.93353 3.60986 5.13438 3.67666 5.17594 3.90931C5.21057 4.0959 5.07897 4.23641 5.07897 4.23641M5.76002 12.6096C5.76002 7.15264 9.343 3.59834 14.5005 3.59834C19.6579 3.59834 23.2409 7.15264 23.2409 12.6096C23.2409 18.0666 19.6579 21.6209 14.5005 21.6209C9.343 21.6209 5.76002 18.0666 5.76002 12.6096Z"/><path d="M48.9865 4.11406C50.1251 4.11406 51.0481 3.19309 51.0481 2.05703C51.0481 0.920963 50.1251 0 48.9865 0C47.8479 0 46.9249 0.920963 46.9249 2.05703C46.9249 3.19309 47.8479 4.11406 48.9865 4.11406Z"/><path d="M100.744 8.88684C99.7442 7.69363 98.329 7.09702 96.5006 7.09702C95.0762 7.09702 93.8687 7.48862 92.8807 8.27411C92.4905 8.58508 92.1557 8.96056 91.8764 9.39592V9.38901L91.6755 9.69768C91.5763 9.84971 91.3408 9.78521 91.3339 9.60323L91.3223 9.35906L91.2692 7.48401H88.1757V24.6336H91.5578V14.641C91.5578 13.1575 91.918 12.0081 92.6429 11.1927C93.3655 10.3772 94.3443 9.96719 95.5771 9.96719C96.7476 9.96719 97.5879 10.3588 98.0982 11.1443C98.6084 11.9298 98.8646 13.0953 98.8646 14.641V24.6336H102.247V13.609C102.247 11.6534 101.746 10.0801 100.748 8.88684H100.744Z"/></svg></a>
+    <span class="qn-app__divider" aria-hidden="true"></span>
+    <p class="qn-app__name"><span>Wallet explorer</span><span class="qn-badge qn-badge--outline">Sample app</span></p>
+    <span class="qn-app__spacer"></span>
+    <span class="qn-network" style="--qn-chain:#627eea"><span class="qn-network__mark"></span>Ethereum<span class="qn-network__net">Mainnet</span></span>
+    <nav class="qn-app__nav" aria-label="About this app">
+      <a class="qn-app__navlink" href="#"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg> <span>Guide</span></a>
+      <a class="qn-app__navlink" href="#"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg> <span>Source</span></a>
+    </nav>
+    <div class="qn-app__actions">
+      <button type="button" class="qn-app__icon-btn" aria-label="Toggle theme" onclick="var d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;localStorage.setItem('qn-theme',t)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon qn-app__theme-light" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon qn-app__theme-dark" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="qn-btn qn-btn--default qn-btn--size-xs" href="#">Get a free endpoint</a>
+    </div>
+  </div></header>
+  <div class="qn-app__dots" aria-hidden="true"></div>
+
+  <section class="qn-app__container qn-app__intro">
+    <h1 class="qn-app__title">Wallet explorer</h1>
+    <p class="qn-app__lede">Look up any Ethereum address and see its tokens, NFTs and recent transactions, using the Token API and Blockbook add-ons.</p>
+    <div class="qn-app__built"><span class="qn-label qn-label--muted">Built with</span><span class="qn-badge qn-badge--outline">Core RPC</span><span class="qn-badge qn-badge--outline">Token API</span><span class="qn-badge qn-badge--outline">Blockbook</span></div>
+  </section>
+
+  <main class="qn-app__main"><div class="qn-app__container">
+
+    <form class="qn-row" onsubmit="return false" style="align-items:flex-end">
+      <label class="qn-field" style="flex:1 1 420px;max-width:560px"><span class="qn-field__label">Address or ENS name</span>
+        <input class="qn-input qn-input--sm" placeholder="0x… or vitalik.eth" value="vitalik.eth"></label>
+      <button class="qn-btn qn-btn--default qn-btn--size-sm">Look up</button>
+      <span class="qn-segmented" role="group" aria-label="Network"><button aria-pressed="true">Mainnet</button><button aria-pressed="false">Sepolia</button></span>
+    </form>
+
+    <div class="qn-metrics">
+      <div class="qn-metric qn-metric--flat"><div class="qn-metric__head"><span>Portfolio value</span><span class="qn-delta qn-delta--good">+1.9%</span></div><div class="qn-metric__value"><b>$15,089</b><span class="qn-metric__unit">USD</span></div><div class="qn-metric__meta">Across 4 tokens</div></div>
+      <div class="qn-metric qn-metric--flat"><div class="qn-metric__head"><span>ETH balance</span></div><div class="qn-metric__value"><b>1.2841</b><span class="qn-metric__unit">ETH</span></div><div class="qn-metric__meta">Block 21,394,022</div></div>
+      <div class="qn-metric qn-metric--flat"><div class="qn-metric__head"><span>NFTs</span></div><div class="qn-metric__value"><b>312</b></div><div class="qn-metric__meta">In 41 collections</div></div>
+      <div class="qn-metric qn-metric--flat"><div class="qn-metric__head"><span>Transactions</span><span class="qn-delta qn-delta--bad">−12%</span></div><div class="qn-metric__value"><b>1,204</b></div><div class="qn-metric__meta">Last 30 days</div></div>
+    </div>
+
+    <div class="qn-grid qn-grid--sidebar">
+      <section class="qn-section">
+        <div class="qn-section__head"><div><h2 class="qn-section__title">Tokens</h2><p class="qn-section__desc">ERC-20 balances from <code class="qn-mono">qn_getWalletTokenBalance</code>.</p></div>
+          <span class="qn-segmented"><button aria-pressed="true">Value</button><button aria-pressed="false">Name</button></span></div>
+        <div class="qn-table-wrap"><table class="qn-table"><thead><tr><th>Token</th><th>Contract</th><th class="is-numeric">Balance</th><th class="is-numeric">Value</th><th class="is-numeric">24h</th></tr></thead><tbody>
+        <tr><td><span class="qn-row" style="gap:10px"><span class="qn-avatar qn-avatar--sm">E</span>Ether <span class="qn-muted">ETH</span></span></td><td><span class="qn-addr" title="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"><span class="qn-addr__text">0xA0b869…06eB48</span><button class="qn-addr__copy" aria-label="Copy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button></span></td><td class="is-numeric qn-mono">1.2841</td><td class="is-numeric">$4,812.10</td><td class="is-numeric qn-up">+2.4%</td></tr><tr><td><span class="qn-row" style="gap:10px"><span class="qn-avatar qn-avatar--sm">U</span>USD Coin <span class="qn-muted">USDC</span></span></td><td><span class="qn-addr" title="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"><span class="qn-addr__text">0xA0b869…06eB48</span><button class="qn-addr__copy" aria-label="Copy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button></span></td><td class="is-numeric qn-mono">2,500.00</td><td class="is-numeric">$2,500.00</td><td class="is-numeric qn-up">0.0%</td></tr><tr><td><span class="qn-row" style="gap:10px"><span class="qn-avatar qn-avatar--sm">E</span>Ethereum Name Service <span class="qn-muted">ENS</span></span></td><td><span class="qn-addr" title="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"><span class="qn-addr__text">0xA0b869…06eB48</span><button class="qn-addr__copy" aria-label="Copy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button></span></td><td class="is-numeric qn-mono">312.50</td><td class="is-numeric">$6,906.25</td><td class="is-numeric qn-down">−3.1%</td></tr><tr><td><span class="qn-row" style="gap:10px"><span class="qn-avatar qn-avatar--sm">U</span>Uniswap <span class="qn-muted">UNI</span></span></td><td><span class="qn-addr" title="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"><span class="qn-addr__text">0xA0b869…06eB48</span><button class="qn-addr__copy" aria-label="Copy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button></span></td><td class="is-numeric qn-mono">88.00</td><td class="is-numeric">$871.20</td><td class="is-numeric qn-up">+0.8%</td></tr>
+        </tbody></table></div>
+      </section>
+      <aside class="qn-stack qn-stack--sm">
+        <div class="qn-card qn-card--app"><div class="qn-card__header"><h3 class="qn-card__title">Request</h3><p class="qn-card__description">The call behind the table. Copy it to try it on your endpoint.</p></div>
+          <div class="qn-card__content"><figure class="qn-code"><div class="qn-code__bar"><span class="qn-code__label">cURL</span><button class="qn-code__copy">Copy</button></div><pre><span class="tok-k">curl</span> $QUICKNODE_URL \
+  -d <span class="tok-s">'{"method":"qn_getWalletTokenBalance",
+  "params":[{"wallet":"vitalik.eth"}]}'</span></pre></figure></div></div>
+        <div class="qn-card qn-card--app"><div class="qn-card__header"><h3 class="qn-card__title">Status</h3></div>
+          <div class="qn-card__content qn-stack qn-stack--sm">
+            <span class="qn-row"><span class="qn-dot"></span>Connected to your endpoint</span>
+            <span class="qn-row"><span class="qn-badge qn-badge--success">200 OK</span><span class="qn-badge qn-badge--warning">Rate limited</span><span class="qn-badge qn-badge--destructive">-32603</span></span>
+            <div class="qn-progress"><div class="qn-progress__labels"><span>Credits used today</span><span class="qn-progress__value">42%</span></div><div class="qn-progress__track"><div class="qn-progress__fill" style="width:42%"></div></div></div>
+          </div></div>
+      </aside>
+    </div>
+
+    <hr class="g">
+    <section class="qn-section">
+      <div class="qn-section__head"><div><h2 class="qn-section__title">States every data view has</h2><p class="qn-section__desc">Missing config, loading, empty and error look the same in every app.</p></div></div>
+      <div class="qn-alert qn-alert--warning" role="status"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon qn-alert__icon" aria-hidden="true"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17v.5"/></svg><div class="qn-alert__body"><p class="qn-alert__title">Add your Quicknode endpoint to run this app</p><div class="qn-alert__text"><p>Set <code class="qn-mono">ETHEREUM_RPC_URL</code>, <code class="qn-mono">ETHEREUM_RPC_TOKEN</code> in <code class="qn-mono">.env.local</code>, then restart the dev server.</p></div></div><div class="qn-alert__action"><a class="qn-btn qn-btn--secondary qn-btn--size-xs" href="#">Setup steps</a></div></div>
+      <div class="qn-alert qn-alert--destructive" role="alert"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon qn-alert__icon" aria-hidden="true"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17v.5"/></svg><div class="qn-alert__body"><p class="qn-alert__title">The request failed</p><div class="qn-alert__text"><p class="qn-mono">[Blockbook Add-On] Internal error (-32603)</p></div></div><div class="qn-alert__action"><button class="qn-btn qn-btn--secondary qn-btn--size-xs">Try again</button></div></div>
+      <div class="qn-alert qn-alert--info" role="status"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon qn-alert__icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/></svg><div class="qn-alert__body"><p class="qn-alert__title">Results are cached for 30 seconds</p></div></div>
+      <div class="qn-grid">
+        <div class="qn-card qn-card--app"><div class="qn-stack qn-stack--sm" aria-busy="true"><span class="qn-skeleton" style="height:20px;width:92%"></span><span class="qn-skeleton" style="height:20px;width:79%"></span><span class="qn-skeleton" style="height:20px;width:88%"></span><span class="qn-skeleton" style="height:20px;width:66%"></span></div></div>
+        <div class="qn-empty qn-empty--bordered"><p class="qn-empty__title">No NFTs on this address</p><p class="qn-empty__description">Try another address, or switch to Sepolia to see test mints.</p><div class="qn-empty__actions"><button class="qn-btn qn-btn--secondary qn-btn--size-sm">Try vitalik.eth</button></div></div>
+      </div>
+    </section>
+
+    <hr class="g">
+    <section class="qn-section">
+      <div class="qn-section__head"><div><h2 class="qn-section__title">Controls</h2><p class="qn-section__desc">App density: 36px controls (sm), 32px in toolbars (xs). One primary action per view.</p></div></div>
+      <div class="qn-row"><button class="qn-btn qn-btn--default qn-btn--size-sm">Primary</button><button class="qn-btn qn-btn--secondary qn-btn--size-sm">Secondary</button><button class="qn-btn qn-btn--ghost qn-btn--size-sm">Ghost</button><button class="qn-btn qn-btn--destructive qn-btn--size-sm">Destructive</button><button class="qn-btn qn-btn--default qn-btn--size-sm" disabled>Disabled</button><a class="qn-link" href="#"><span>Read the guide</span><span class="qn-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" class="qn-icon" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></span></a></div>
+      <div class="qn-row"><span class="qn-badge">Default</span><span class="qn-badge qn-badge--outline">Outline</span><span class="qn-badge qn-badge--solid">Solid</span><span class="qn-badge qn-badge--brand">New</span><span class="qn-row" style="gap:8px"><span class="qn-dot"></span>Live</span><span class="qn-row" style="gap:8px"><span class="qn-dot qn-dot--idle"></span>Idle</span><span class="qn-row" style="gap:8px"><span class="qn-dot qn-dot--down"></span>Down</span></div>
+      <div class="qn-grid qn-grid--3">
+        <label class="qn-field"><span class="qn-field__label">Amount <em>ETH</em></span><input class="qn-input qn-input--sm" value="0.25"><span class="qn-field__hint">Gas is estimated before you sign.</span></label>
+        <label class="qn-field"><span class="qn-field__label">Slippage</span><span class="qn-select qn-select--sm"><select class="qn-input"><option>0.5%</option><option>1%</option></select><svg class="qn-select__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 9 6 6 6-6"/></svg></span></label>
+        <label class="qn-field"><span class="qn-field__label">Recipient</span><input class="qn-input qn-input--sm" aria-invalid="true" value="0x12"><span class="qn-field__error">Not a valid address.</span></label>
+      </div>
+      <div class="qn-tabs qn-tabs--line"><div class="qn-tabs__list" role="tablist"><button class="qn-tabs__trigger" role="tab" aria-selected="true">Tokens</button><button class="qn-tabs__trigger" role="tab" aria-selected="false">NFTs</button><button class="qn-tabs__trigger" role="tab" aria-selected="false">Transactions</button></div></div>
+    </section>
+
+    <hr class="g">
+    <section class="qn-section">
+      <div class="qn-section__head"><div><h2 class="qn-section__title">Dense screens</h2><p class="qn-section__desc">Order books and live feeds: a stat strip, an edge-to-edge card, 28px rows, and the up/down tints.</p></div></div>
+      <div class="qn-statbar">
+        <div class="qn-stat qn-stat--lg"><span class="qn-stat__label">Mid price</span><span class="qn-stat__value">$49,452.51</span></div>
+        <div class="qn-stat"><span class="qn-stat__label">Best bid</span><span class="qn-stat__value qn-up">$49,452.00</span></div>
+        <div class="qn-stat"><span class="qn-stat__label">Best ask</span><span class="qn-stat__value qn-down">$49,453.02</span></div>
+        <div class="qn-stat"><span class="qn-stat__label">Spread</span><span class="qn-stat__value">0.2 bps</span></div>
+        <div class="qn-stat"><span class="qn-stat__label">Block</span><span class="qn-stat__value">1,245,544,483</span></div>
+      </div>
+      <div class="qn-card qn-card--app qn-card--flush">
+        <div class="qn-card__bar"><h3 class="qn-card__title">Order book</h3><span class="qn-badge qn-badge--outline">L2</span><span class="qn-card__bar-meta">BTC · 30 levels</span></div>
+        <table class="qn-table qn-table--dense"><thead><tr><th>Price</th><th class="is-numeric">Size</th><th class="is-numeric">Orders</th></tr></thead><tbody>
+          <tr style="background:linear-gradient(to left, var(--qn-down-subtle) 62%, transparent 0)"><td class="qn-mono qn-down">$49,454.00</td><td class="is-numeric qn-mono">4.264</td><td class="is-numeric qn-mono">16</td></tr>
+          <tr style="background:linear-gradient(to left, var(--qn-down-subtle) 18%, transparent 0)"><td class="qn-mono qn-down">$49,453.02</td><td class="is-numeric qn-mono">0.1985</td><td class="is-numeric qn-mono">2</td></tr>
+          <tr style="background:linear-gradient(to left, var(--qn-up-subtle) 24%, transparent 0)"><td class="qn-mono qn-up">$49,452.00</td><td class="is-numeric qn-mono">0.1428</td><td class="is-numeric qn-mono">4</td></tr>
+          <tr style="background:linear-gradient(to left, var(--qn-up-subtle) 48%, transparent 0)"><td class="qn-mono qn-up">$49,449.00</td><td class="is-numeric qn-mono">0.3085</td><td class="is-numeric qn-mono">2</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+
+    <hr class="g">
+
+    <section class="qn-section">
+      <div class="qn-section__head"><div><h2 class="qn-section__title">Foundations</h2><p class="qn-section__desc">Tokens from design system v4 (Version G). Apps never add hex values; use these.</p></div></div>
+      <div class="g-swatches">
+        <div class="g-sw"><i style="background:var(--qn-background)"></i><span><code class="qn-mono">--qn-background</code></span></div><div class="g-sw"><i style="background:var(--qn-card)"></i><span><code class="qn-mono">--qn-card</code></span></div><div class="g-sw"><i style="background:var(--qn-foreground)"></i><span><code class="qn-mono">--qn-foreground</code></span></div><div class="g-sw"><i style="background:var(--qn-muted-foreground)"></i><span><code class="qn-mono">--qn-muted-foreground</code></span></div><div class="g-sw"><i style="background:var(--qn-border)"></i><span><code class="qn-mono">--qn-border</code></span></div><div class="g-sw"><i style="background:var(--qn-primary)"></i><span><code class="qn-mono">--qn-primary</code></span></div><div class="g-sw"><i style="background:var(--qn-brand)"></i><span><code class="qn-mono">--qn-brand</code></span></div><div class="g-sw"><i style="background:var(--qn-brand-ink)"></i><span><code class="qn-mono">--qn-brand-ink</code></span></div><div class="g-sw"><i style="background:var(--qn-brand-subtle)"></i><span><code class="qn-mono">--qn-brand-subtle</code></span></div><div class="g-sw"><i style="background:var(--qn-success)"></i><span><code class="qn-mono">--qn-success</code></span></div><div class="g-sw"><i style="background:var(--qn-warning)"></i><span><code class="qn-mono">--qn-warning</code></span></div><div class="g-sw"><i style="background:var(--qn-destructive)"></i><span><code class="qn-mono">--qn-destructive</code></span></div><div class="g-sw"><i style="background:var(--qn-info)"></i><span><code class="qn-mono">--qn-info</code></span></div><div class="g-sw"><i style="background:var(--qn-chart-1)"></i><span><code class="qn-mono">--qn-chart-1</code></span></div><div class="g-sw"><i style="background:var(--qn-chart-2)"></i><span><code class="qn-mono">--qn-chart-2</code></span></div><div class="g-sw"><i style="background:var(--qn-chart-3)"></i><span><code class="qn-mono">--qn-chart-3</code></span></div><div class="g-sw"><i style="background:var(--qn-code-background)"></i><span><code class="qn-mono">--qn-code-background</code></span></div>
+      </div>
+      <div class="qn-grid g-type">
+        <div class="qn-card qn-card--app qn-stack qn-stack--sm"><span class="qn-label qn-label--muted">Type</span>
+          <p class="qn-app__title">App title 28</p><p class="qn-section__title">Section 22</p><p style="font-size:16px">Card title and lede 16</p><p>Body and controls 14</p><p class="qn-muted" style="font-size:13px">Meta 13</p><span class="qn-label">Label 11 mono</span><span class="qn-mono">0x71C7656E…3a1E2f · 21,394,022</span></div>
+        <div class="qn-card qn-card--app qn-stack qn-stack--sm"><span class="qn-label qn-label--muted">Rules</span>
+          <ul class="g-note" style="margin:0;padding-left:18px;display:grid;gap:6px">
+            <li>One weight. Nothing is bold, including headings and buttons.</li>
+            <li>Mono only for labels, badges, table heads and onchain values.</li>
+            <li>Hairline borders; radius 2 or 4. No gradients, glows or neon fills.</li>
+            <li>Chain colours are 8px marks, never fills behind text.</li>
+            <li>Gains and losses use <code class="qn-mono">--qn-up</code> / <code class="qn-mono">--qn-down</code>.</li>
+            <li>Every view handles missing config, loading, empty and error.</li>
+          </ul></div>
+      </div>
+    </section>
+  </div></main>
+
+  <footer class="qn-app__foot"><div class="qn-app__container qn-app__foot-in">
+    <p class="qn-app__foot-note"><svg viewBox="0 0 29 25" fill="currentColor" aria-hidden="true" class="qn-app__qmark"><path d="M5.07897 4.23411C3.18128 6.38558 2.07776 9.27878 2.07776 12.6073C2.07776 19.5846 6.91433 24.6501 13.7802 24.9771L14.4889 24.9956C14.4889 24.9956 14.4889 24.9956 14.4912 24.9956C14.4935 24.9956 14.4912 24.9956 14.4935 24.9956H28.934V24.6408L24.0605 21.6163C24.0605 21.6163 23.8158 21.5403 23.8042 21.257C23.7996 21.1441 23.8342 21.0658 23.9081 20.9806C25.8035 18.8291 26.907 15.9382 26.907 12.6119C26.907 5.63463 22.0704 0.569233 15.2046 0.242136L14.4889 0.223708H14.4959C14.4959 0.223708 14.4935 0.223708 14.4912 0.223708C14.4889 0.223708 14.4889 0.223708 14.4866 0.223708H0V0.578447L4.93353 3.60986C4.93353 3.60986 5.13438 3.67666 5.17594 3.90931C5.21057 4.0959 5.07897 4.23641 5.07897 4.23641M5.76002 12.6096C5.76002 7.15264 9.343 3.59834 14.5005 3.59834C19.6579 3.59834 23.2409 7.15264 23.2409 12.6096C23.2409 18.0666 19.6579 21.6209 14.5005 21.6209C9.343 21.6209 5.76002 18.0666 5.76002 12.6096Z"/></svg><span>A Quicknode sample app, for learning. Not audited; don't use it with funds you can't lose.</span></p>
+    <ul class="qn-app__foot-links"><li><a href="#">Guide</a></li><li><a href="#">Source</a></li><li><a href="#">Docs</a></li><li><a href="#">More sample apps</a></li></ul>
+  </div></footer>
+</div>
+</body></html>

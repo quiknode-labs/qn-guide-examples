@@ -14,43 +14,42 @@ export function SimulationToggle({ simulate, onChange, disabled }: SimulationTog
 
   return (
     <div className="flex items-center gap-2">
-      <span className="stat-label">Routing</span>
+      <span className="qn-label qn-label--muted">Routing</span>
 
-      <div className="flex border border-border">
+      <span className="qn-segmented" role="group" aria-label="Routing mode">
         {options.map((opt) => (
           <button
             key={opt.label}
             type="button"
             disabled={disabled}
+            aria-pressed={simulate === opt.value}
             onClick={() => onChange(opt.value)}
-            className={`px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide transition-colors disabled:opacity-50 ${
-              simulate === opt.value
-                ? "bg-accent text-accent-fg"
-                : "text-fg-dim hover:bg-bg-hover hover:text-fg"
-            }`}
           >
             {opt.label}
           </button>
         ))}
-      </div>
+      </span>
 
-      {/* Help tooltip — rendered after the toggle, above all siblings via z-50 */}
-      <div className="relative group">
-        <svg
-          className="w-3.5 h-3.5 text-fg-ghost hover:text-fg-dim cursor-default transition-colors"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
+      {/* Help tooltip: shows on hover and keyboard focus */}
+      <span className="qn-tooltip group">
+        <button
+          type="button"
+          className="inline-grid place-items-center w-7 h-7 rounded border-0 bg-transparent text-muted-foreground hover:text-foreground cursor-default"
+          aria-label="What Accurate and Fast mean"
         >
-          <circle cx="12" cy="12" r="10" strokeWidth={2} />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v.01M12 11v5" />
-        </svg>
-        <div className="absolute top-full right-0 mt-2 w-56 bg-bg border border-border p-2.5 font-mono text-[10px] text-fg-medium leading-relaxed invisible group-hover:visible z-50 pointer-events-none shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
-          <p><span className="text-fg uppercase tracking-wide">Accurate</span> — Titan simulates each route against live on-chain state before returning it. Fewer failed transactions, slightly slower.</p>
-          <p className="mt-1.5"><span className="text-fg uppercase tracking-wide">Fast</span> — skips simulation. Lower latency but the route is unverified; execution may fail if liquidity shifted.</p>
-        </div>
-      </div>
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" strokeWidth={2} />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v.01M12 11v5" />
+          </svg>
+        </button>
+        <span
+          role="tooltip"
+          className="absolute top-full right-0 mt-2 w-64 z-50 rounded-sm border border-border bg-popover p-3 text-[13px] leading-relaxed text-popover-foreground invisible group-hover:visible group-focus-within:visible pointer-events-none"
+        >
+          <span className="block"><span className="text-foreground">Accurate:</span> Titan simulates each route against live onchain state before returning it. Fewer failed transactions, slightly slower.</span>
+          <span className="block mt-1.5"><span className="text-foreground">Fast:</span> skips simulation. Lower latency, but the route is unverified; execution may fail if liquidity shifted.</span>
+        </span>
+      </span>
     </div>
   );
 }

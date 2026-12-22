@@ -5,7 +5,6 @@ import {
   useSendTransaction,
   useWaitForTransactionReceipt,
 } from "wagmi";
-import { ConnectKitButton } from "connectkit";
 
 import TokenSelector from "./TokenSelector";
 
@@ -18,6 +17,7 @@ import { useTokenContext } from "../context/TokenContext";
 import { executeSwap } from "../lib/api";
 import { formatUnits } from "viem";
 import { toast } from "react-hot-toast";
+import { QnErrorState } from "../qn-kit/react";
 
 export default function SwapCard() {
   const { address, isConnected } = useAccount();
@@ -43,7 +43,7 @@ export default function SwapCard() {
     };
   const selectedGasPrice = gasEstimates?.[0]?.price || 0;
 
-  const { quote, isLoadingQuote } = useSwapQuote({
+  const { quote, isLoadingQuote, error: quoteError } = useSwapQuote({
     fromToken,
     toToken,
     amount,
@@ -187,19 +187,19 @@ export default function SwapCard() {
     }
   }
 
-  let buttonLabel = "Confirm Swap";
+  let buttonLabel = "Confirm swap";
   if (notEnoughBalance) {
     buttonLabel = "Not enough balance";
   } else if (isSwapping || isApprovalLoading || isTxPending || isTxConfirming) {
     buttonLabel = "Processing...";
   } else if (!isConnected) {
-    buttonLabel = "Connect Wallet";
+    buttonLabel = "Connect wallet";
   } else if (!fromToken || !toToken) {
-    buttonLabel = "Select Tokens";
+    buttonLabel = "Select tokens";
   } else if (!amount) {
-    buttonLabel = "Enter Amount";
+    buttonLabel = "Enter amount";
   } else if (!isApproved) {
-    buttonLabel = "Approve & Swap";
+    buttonLabel = "Approve & swap";
   }
 
   const isButtonDisabled =
@@ -241,28 +241,28 @@ export default function SwapCard() {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
-      <div className="gradient-border shadow-lg mb-6">
-        <div className="p-6">
+    <div className="w-full max-w-3xl">
+      <div className="qn-card qn-card--app">
+        <div>
           <div className="flex justify-between items-center mb-6">
-            <h1 className="text-2xl font-bold">Base DEX Aggregator</h1>
-            <ConnectKitButton showBalance={false} theme="soft" />
+            <h2 className="text-[22px] leading-tight">Swap</h2>
+            <span className="qn-label qn-label--muted">OpenOcean v4 on Base</span>
           </div>
 
           {/* FROM TOKEN + AMOUNT */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="qn-label qn-label--muted mb-2">
               From
             </label>
             <div className="flex items-start space-x-2">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <TokenSelector
                   selectedToken={fromToken}
                   onSelectToken={setFromToken}
                   otherToken={toToken}
                 />
                 {fromToken && (
-                  <div className="mt-1 text-sm text-gray-500">
+                  <div className="mt-1 text-[13px] text-muted-foreground">
                     Balance: {formattedFromBalance} {fromToken.symbol}{" "}
                     {fromToken.usd && (
                       <span>
@@ -277,7 +277,7 @@ export default function SwapCard() {
                   </div>
                 )}
               </div>
-              <div className="flex-1 relative">
+              <div className="flex-1 min-w-0 relative">
                 <input
                   type="text"
                   value={amount}
@@ -291,7 +291,9 @@ export default function SwapCard() {
                     }
                   }}
                   placeholder="0.0"
-                  className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  inputMode="decimal"
+                  aria-label="Amount to swap"
+                  className="qn-input qn-input--sm font-mono tabular-nums"
                 />
               </div>
             </div>
@@ -301,26 +303,27 @@ export default function SwapCard() {
           <div className="flex justify-center my-4">
             <button
               onClick={handleReverseTokens}
-              className="bg-gray-100 p-2 rounded-full hover:bg-gray-200 transition-colors"
+              className="qn-btn qn-btn--secondary qn-btn--size-icon"
+              aria-label="Reverse tokens"
             >
-              <ArrowDown size={20} />
+              <ArrowDown size={16} />
             </button>
           </div>
 
           {/* TO TOKEN + OUTPUT */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="qn-label qn-label--muted mb-2">
               To
             </label>
             <div className="flex items-start space-x-2">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <TokenSelector
                   selectedToken={toToken}
                   onSelectToken={setToToken}
                   otherToken={fromToken}
                 />
                 {toToken && (
-                  <div className="mt-1 text-sm text-gray-500">
+                  <div className="mt-1 text-[13px] text-muted-foreground">
                     Balance: {formattedToBalance} {toToken.symbol}{" "}
                     {toToken.usd && (
                       <span>
@@ -335,12 +338,13 @@ export default function SwapCard() {
                   </div>
                 )}
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={formattedOutputAmount}
                   readOnly
-                  className="w-full p-2 bg-gray-50 border border-gray-300 rounded-md"
+                  aria-label="Estimated output"
+                  className="qn-input qn-input--sm font-mono tabular-nums bg-muted"
                 />
               </div>
             </div>
@@ -348,46 +352,49 @@ export default function SwapCard() {
 
           {/* Swap Details (Quote info) */}
           <div className="mb-6">
-            <div className="bg-gray-50 p-3 rounded-md">
+            <div className="rounded-sm border border-border p-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-gray-700">
-                  Swap Details
+                <span className="qn-label qn-label--muted">
+                  Swap details
+                </span>
+                <span className="text-[13px] text-muted-foreground">
+                  From the OpenOcean <code className="font-mono">/quote</code> endpoint
                 </span>
               </div>
               {amount && fromToken && toToken && !isLoadingQuote && quote ? (
                 <div className="mt-2 text-sm">
                   <div className="flex justify-between mb-1">
-                    <span className="text-gray-600">Price Impact</span>
+                    <span className="text-muted-foreground">Price impact</span>
                     <span
                       className={
                         parseFloat(
                           quote.price_impact?.replace("%", "") || "0"
                         ) < 0
-                          ? "text-red-500"
-                          : "text-green-500"
+                          ? "font-mono text-down"
+                          : "font-mono text-up"
                       }
                     >
                       {quote.price_impact || "0%"}
                     </span>
                   </div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-gray-600">Estimated Gas (units)</span>
-                    <span>{quote.estimatedGas}</span>
+                    <span className="text-muted-foreground">Estimated gas (units)</span>
+                    <span className="font-mono">{quote.estimatedGas}</span>
                   </div>
                   {typeof quote.save !== "undefined" && (
                     <div className="flex justify-between items-center">
                       <div className="flex items-center">
-                        <span className="text-gray-600 mr-1">Savings</span>
+                        <span className="text-muted-foreground mr-1">Savings</span>
                         <div className="relative group">
-                          <Info size={14} className="text-gray-400" />
-                          <div className="absolute z-10 -top-2 left-full ml-2 w-48 p-2 bg-white rounded shadow-lg text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity">
+                          <Info size={14} className="text-muted-foreground" />
+                          <div className="absolute z-10 -top-2 left-full ml-2 w-48 p-2 bg-popover text-popover-foreground border border-border rounded-md shadow-[var(--qn-shadow-popover)] text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity">
                             Estimated savings compared to a standard swap.
                           </div>
                         </div>
                       </div>
                       <span
                         className={
-                          quote.save > 0 ? "text-green-500" : "text-gray-500"
+                          quote.save > 0 ? "font-mono text-up" : "font-mono text-muted-foreground"
                         }
                       >
                         ${quote.save.toFixed(4)}
@@ -395,14 +402,14 @@ export default function SwapCard() {
                     </div>
                   )}
                   {quote.dexes && quote.dexes.length > 0 && (
-                    <div className="mt-2 pt-2 border-t border-gray-200">
+                    <div className="mt-2 pt-2 border-t border-border">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-gray-600">Top DEXes</span>
+                        <span className="text-muted-foreground">Top DEXes</span>
                         <button
                           onClick={() => setShowDexList(!showDexList)}
-                          className="text-blue-600 text-xs"
+                          className="qn-btn qn-btn--link text-xs"
                         >
-                          {showDexList ? "Hide All" : "View All"}
+                          {showDexList ? "Hide all" : "View all"}
                         </button>
                       </div>
                       <div className="text-xs">
@@ -419,7 +426,7 @@ export default function SwapCard() {
                               className="flex justify-between mb-0.5"
                             >
                               <span>{dex.dexCode}</span>
-                              <span>
+                              <span className="font-mono">
                                 {shortAmount} {toToken?.symbol}
                               </span>
                             </div>
@@ -430,16 +437,16 @@ export default function SwapCard() {
                   )}
                   {quote.path && (
                     <div className="mt-4">
-                      <div className="bg-gray-50 p-3 rounded-lg text-sm">
-                        <div className="mb-3 text-gray-700 font-medium">
-                          Swap Route
+                      <div className="border-t border-border pt-3 text-sm">
+                        <div className="qn-label qn-label--muted mb-3">
+                          Swap route
                         </div>
                         <div className="flex items-center mb-3">
-                          <div className="inline-flex items-center justify-center px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+                          <div className="qn-badge font-mono">
                             {quote.path.parts} parts
                           </div>
-                          <div className="mx-2 text-gray-400">|</div>
-                          <div className="text-gray-600 text-xs">
+                          <div className="mx-2 text-muted-foreground">|</div>
+                          <div className="font-mono text-muted-foreground text-xs">
                             {quote.path.from.slice(0, 6)}...
                             {quote.path.from.slice(-4)} →{" "}
                             {quote.path.to.slice(0, 6)}...
@@ -449,27 +456,27 @@ export default function SwapCard() {
                         {quote.path.routes?.map((route, routeIndex) => (
                           <div key={routeIndex} className="mb-4">
                             <div className="flex items-center mb-2">
-                              <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-purple-800 text-xs font-medium">
+                              <div className="w-6 h-6 rounded-sm bg-secondary flex items-center justify-center text-secondary-foreground font-mono text-xs">
                                 {routeIndex + 1}
                               </div>
-                              <div className="ml-2 text-sm font-medium">
+                              <div className="ml-2 text-sm">
                                 Route {routeIndex + 1} ({route.percentage}%)
                               </div>
                             </div>
                             {route.subRoutes?.map((subRoute, subIndex) => (
                               <div
                                 key={subIndex}
-                                className="ml-6 mb-4 p-2 bg-gray-100 rounded"
+                                className="ml-6 mb-4 p-2 border border-border rounded-sm"
                               >
-                                <div className="flex items-center mb-2 space-x-2">
-                                  <span className="text-xs font-medium text-gray-600">
+                                <div className="flex flex-wrap items-center mb-2 gap-x-2">
+                                  <span className="text-xs text-muted-foreground">
                                     From→To:
                                   </span>
                                   <span className="font-mono text-xs">
                                     {subRoute.from.slice(0, 6)}...
                                     {subRoute.from.slice(-4)}
                                   </span>
-                                  <span className="text-gray-400">→</span>
+                                  <span className="text-muted-foreground">→</span>
                                   <span className="font-mono text-xs">
                                     {subRoute.to.slice(0, 6)}...
                                     {subRoute.to.slice(-4)}
@@ -478,23 +485,23 @@ export default function SwapCard() {
                                 {subRoute.dexes?.map((dex, dexIndex) => (
                                   <div
                                     key={dexIndex}
-                                    className="mb-2 pl-3 border-l border-gray-300"
+                                    className="mb-2 pl-3 border-l border-border"
                                   >
                                     <div className="flex items-center text-xs mb-1">
-                                      <span className="mr-2 font-medium w-40">
+                                      <span className="mr-2 w-28 sm:w-40 truncate">
                                         {dex.dex}
                                       </span>
-                                      <div className="flex-1 relative h-2 bg-gray-200 rounded mr-2">
+                                      <div className="flex-1 relative h-2 bg-muted rounded-sm mr-2">
                                         <div
-                                          className="absolute top-0 left-0 h-2 bg-blue-500 rounded"
+                                          className="absolute top-0 left-0 h-2 bg-chart-1 rounded-sm"
                                           style={{
                                             width: `${dex.percentage}%`,
                                           }}
                                         />
                                       </div>
-                                      <span>{dex.percentage}%</span>
+                                      <span className="font-mono">{dex.percentage}%</span>
                                     </div>
-                                    <div className="text-gray-500 text-xs ml-2">
+                                    <div className="text-muted-foreground text-xs ml-2">
                                       Fee: {(dex.fee * 100).toFixed(2)}%
                                     </div>
                                   </div>
@@ -508,11 +515,20 @@ export default function SwapCard() {
                   )}
                 </div>
               ) : (
-                <div className="mt-2 text-sm text-gray-500 italic">
-                  {isLoadingQuote
-                    ? "Loading quote..."
-                    : "Enter an amount to see swap details"}
-                </div>
+                isLoadingQuote ? (
+                  <div className="mt-3 space-y-2" aria-busy="true" aria-label="Loading quote...">
+                    <div className="qn-skeleton h-4 w-full" />
+                    <div className="qn-skeleton h-4 w-2/3" />
+                  </div>
+                ) : quoteError && amount ? (
+                  <div className="mt-3">
+                    <QnErrorState title="The quote request failed" error={quoteError} />
+                  </div>
+                ) : (
+                  <div className="mt-2 text-sm text-muted-foreground">
+                    Enter an amount to see swap details. Try 0.01 ETH to USDC.
+                  </div>
+                )
               )}
             </div>
           </div>
@@ -522,11 +538,7 @@ export default function SwapCard() {
             <button
               onClick={onMainButtonClick}
               disabled={isButtonDisabled}
-              className={`flex-1 py-3 px-4 rounded-md font-medium text-white transition-colors ${
-                isButtonDisabled
-                  ? "bg-gray-400"
-                  : "bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
-              }`}
+              className="qn-btn qn-btn--default flex-1"
             >
               {buttonLabel}
             </button>

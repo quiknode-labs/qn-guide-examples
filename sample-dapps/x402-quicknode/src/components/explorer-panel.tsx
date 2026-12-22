@@ -13,14 +13,6 @@ type ExplorerPanelProps = {
   onExecute: (method: Method) => void;
 };
 
-const networkColors: Record<string, string> = {
-  "Base Sepolia": "bg-blue-100 text-blue-800",
-  Ethereum: "bg-indigo-100 text-indigo-800",
-  Arbitrum: "bg-sky-100 text-sky-800",
-  Polygon: "bg-purple-100 text-purple-800",
-  Aptos: "bg-teal-100 text-teal-800",
-};
-
 export function ExplorerPanel({
   isExecuting,
   executingMethodId,
@@ -33,9 +25,7 @@ export function ExplorerPanel({
     <Card variant="white">
       <Card.Content>
         <div className="flex flex-col gap-3">
-          <span className="text-sm font-medium text-(--foreground-light) uppercase">
-            Explorer
-          </span>
+          <span className="qn-label qn-label--muted">Explorer</span>
 
           <MethodGroup
             label="JSON-RPC"
@@ -75,42 +65,38 @@ function MethodGroup({
 
   return (
     <div className="flex flex-col gap-2">
-      <Badge>{label}</Badge>
+      <Badge className="w-fit">{label}</Badge>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {methods.map((method) => {
           const executing = isExecuting && executingMethodId === method.id;
           return (
             <button
               key={method.id}
+              type="button"
               onClick={() => onExecute(method)}
               disabled={isExecuting}
+              aria-busy={executing}
               className={cn(
-                "group flex cursor-pointer flex-col gap-1.5 rounded-lg border border-(--border) p-3 text-left transition-colors",
-                "hover:border-(--foreground) hover:bg-(--background) focus-visible:border-(--foreground) focus-visible:outline-none",
-                executing && "border-(--accent)",
-                isExecuting && !executing && "opacity-50",
+                "group flex cursor-pointer flex-col gap-1.5 rounded-sm border border-border bg-card p-3 text-left transition-colors",
+                "hover:border-input hover:bg-accent focus-visible:border-ring focus-visible:outline-none",
+                executing && "border-ring",
+                isExecuting && !executing && "cursor-not-allowed opacity-50",
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-base font-semibold text-(--foreground)">
+                <span className="font-mono text-sm text-foreground">
                   {method.name}
                 </span>
                 {executing ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-(--accent)" />
+                  <Loader2 className="h-4 w-4 animate-spin text-foreground" strokeWidth={1.6} aria-label="Running" />
                 ) : (
-                  <Play className="h-3.5 w-3.5 text-(--foreground-light) opacity-0 transition-opacity group-hover:opacity-100" />
+                  <Play className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.6} aria-hidden="true" />
                 )}
               </div>
-              <p className="text-sm text-(--foreground-light)">
+              <p className="text-[13px] text-muted-foreground">
                 {method.description}
               </p>
-              <span
-                className={cn(
-                  "mt-auto w-fit rounded-full px-2 py-0.5 text-xs font-medium",
-                  networkColors[method.networkDisplay] ??
-                    "bg-gray-100 text-gray-800",
-                )}
-              >
+              <span className="qn-badge qn-badge--outline mt-auto">
                 {method.networkDisplay}
               </span>
             </button>

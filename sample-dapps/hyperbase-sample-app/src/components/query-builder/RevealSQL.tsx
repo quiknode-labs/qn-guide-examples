@@ -13,12 +13,12 @@ export default function RevealSQL({ sql }: RevealSQLProps) {
     <div className="step-card">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-xs text-accent hover:underline font-mono"
+        className="flex items-center gap-2 text-xs hover:underline"
       >
         {open ? "- Hide SQL" : "+ Show SQL"}
       </button>
       {open && (
-        <pre className="mt-3 p-3 rounded-lg bg-grid text-xs font-mono overflow-x-auto whitespace-pre-wrap">
+        <pre className="qn-code mt-3 overflow-x-auto whitespace-pre-wrap">
           {sql}
         </pre>
       )}

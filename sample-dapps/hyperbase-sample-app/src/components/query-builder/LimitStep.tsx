@@ -10,7 +10,7 @@ interface LimitStepProps {
 export default function LimitStep({ limit, onChange }: LimitStepProps) {
   return (
     <div className="step-card">
-      <div className="label-mono mb-3">// Limit</div>
+      <div className="qn-label qn-label--muted mb-3">Limit</div>
       <div className="flex items-center gap-2">
         <input
           type="number"
@@ -23,7 +23,7 @@ export default function LimitStep({ limit, onChange }: LimitStepProps) {
           max={MAX_LIMIT}
           className="input-ring text-xs font-mono w-28"
         />
-        <span className="text-xs text-foreground-light">rows (max {MAX_LIMIT.toLocaleString()})</span>
+        <span className="text-xs text-muted-foreground">rows (max {MAX_LIMIT.toLocaleString()})</span>
       </div>
     </div>
   );

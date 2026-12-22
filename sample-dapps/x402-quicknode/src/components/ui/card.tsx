@@ -7,16 +7,7 @@ type CardProps = {
 };
 
 function CardRoot({ children, className }: CardProps) {
-  return (
-    <div
-      className={cn(
-        "rounded-xl border border-(--border) bg-white",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn("qn-card qn-card--app", className)}>{children}</div>;
 }
 
 type CardContentProps = {
@@ -25,9 +16,7 @@ type CardContentProps = {
 };
 
 function CardContent({ children, className }: CardContentProps) {
-  return (
-    <div className={cn("p-4 flex flex-col gap-4", className)}>{children}</div>
-  );
+  return <div className={cn("flex flex-col gap-4", className)}>{children}</div>;
 }
 
 export const Card = Object.assign(CardRoot, { Content: CardContent });

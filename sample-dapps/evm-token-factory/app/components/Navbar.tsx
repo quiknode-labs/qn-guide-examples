@@ -1,15 +1,9 @@
 import React from 'react';
 import ConnectButton from './Connect'
 
+// The header itself is QnAppShell's (app/layout.tsx); this is the control it shows on the right.
 function Navbar() {
-
-  return (
-    <nav className="bg-gray-800 text-white p-4">
-      <div className="container mx-auto flex justify-end items-center">
-        <ConnectButton />
-      </div>
-    </nav>
-  );
+  return <ConnectButton />;
 }
 
 export default Navbar;

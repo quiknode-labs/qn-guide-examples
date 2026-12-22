@@ -8,12 +8,11 @@ import { useWalletAccount } from "@/app/providers/WalletProvider";
 const formatAddress = (address: string) =>
   `${address.slice(0, 4)}…${address.slice(-4)}`;
 
-const triggerClass =
-  "flex items-center gap-2 px-3 py-2 border border-border text-fg-muted hover:bg-bg-hover hover:text-fg transition-colors font-mono text-[11px] uppercase tracking-wide";
-const dropdownPanelClass =
-  "absolute right-0 mt-1 z-10 min-w-[180px] border border-border bg-bg-elev";
-const dropdownItemClass =
-  "w-full px-3 py-2 text-left hover:bg-bg-hover text-fg-muted hover:text-fg font-mono text-[11px]";
+// Sits in QnAppShell's header (headerAction). Kit button + kit menu; Wallet Standard has no modal to theme.
+const triggerClass = "qn-btn qn-btn--default qn-btn--size-xs";
+const connectedTriggerClass = "qn-btn qn-btn--secondary qn-btn--size-xs";
+const dropdownPanelClass = "qn-menu qn-menu--end";
+const dropdownItemClass = "qn-menu__item";
 
 /** Dropdown open-state that closes when you click outside the returned ref. */
 function useClickOutside<T extends HTMLElement>() {
@@ -49,12 +48,13 @@ function WalletMenuItem({
         const accounts = await connect();
         if (accounts[0]) onConnected(accounts[0]);
       }}
-      className={`${dropdownItemClass} flex items-center gap-2 disabled:opacity-50`}
+      className={dropdownItemClass}
+      role="menuitem"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={wallet.icon} alt="" className="w-4 h-4" />
-      <span>{wallet.name}</span>
-      {isConnecting && <span className="ml-auto text-fg-ghost">…</span>}
+      <span className="qn-menu__text">{wallet.name}</span>
+      {isConnecting && <span className="text-muted-foreground">Connecting…</span>}
     </button>
   );
 }
@@ -74,16 +74,19 @@ function ConnectedButton({
   const [, disconnect] = useDisconnect(wallet);
 
   return (
-    <div className="relative" ref={ref}>
-      <button type="button" onClick={() => setOpen((v) => !v)} className={triggerClass}>
-        <span
-          className="inline-block w-1.5 h-1.5 rounded-full"
-          style={{ background: "var(--accent)" }}
-        />
-        {formatAddress(account.address)}
+    <div className="qn-dropdown" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={connectedTriggerClass}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <span className="qn-dot" aria-hidden="true" />
+        <span className="qn-mono">{formatAddress(account.address)}</span>
       </button>
       {open && (
-        <div className={dropdownPanelClass}>
+        <div className={dropdownPanelClass} role="menu">
           <button
             type="button"
             onClick={async () => {
@@ -94,7 +97,8 @@ function ConnectedButton({
                 setOpen(false);
               }
             }}
-            className={`${dropdownItemClass} uppercase tracking-wide`}
+            className={dropdownItemClass}
+            role="menuitem"
           >
             Disconnect
           </button>
@@ -122,24 +126,31 @@ export function WalletButton() {
   // Connected but the wallet vanished (e.g. extension removed): just clear it.
   if (account) {
     return (
-      <button type="button" onClick={() => setAccount(undefined)} className={triggerClass}>
-        {formatAddress(account.address)}
+      <button type="button" onClick={() => setAccount(undefined)} className={connectedTriggerClass}>
+        <span className="qn-mono">{formatAddress(account.address)}</span>
       </button>
     );
   }
 
   // Disconnected: dropdown of discovered Solana wallets.
   return (
-    <div className="relative" ref={ref}>
-      <button type="button" onClick={() => setOpen((v) => !v)} className={triggerClass}>
-        Connect Wallet
+    <div className="qn-dropdown" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={triggerClass}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        Connect wallet
       </button>
       {open && (
-        <div className={dropdownPanelClass}>
+        <div className={dropdownPanelClass} role="menu">
+          <div className="qn-menu__label">Solana wallets</div>
           {wallets.length === 0 ? (
-            <div className="px-3 py-2 font-mono text-[11px] text-fg-ghost">
-              No Solana wallets found
-            </div>
+            <p className="m-0 px-2.5 pb-2 text-[13px] text-muted-foreground">
+              No Solana wallets found. Install a Wallet Standard wallet such as Phantom or Solflare, then reload.
+            </p>
           ) : (
             wallets.map((w) => (
               <WalletMenuItem

@@ -1,10 +1,8 @@
-import { Table, Text, Flex, Button } from "@radix-ui/themes";
 import { shortenAddress } from "@/utils/solana/address";
 import { getValidatorAddress } from "@/utils/config";
-import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { GetStakeAccountResponse } from "@/utils/solana/stake/get-stake-accounts";
-import Image from "next/image";
+import { IconChevron, QnEmptyState } from "../../qn-kit/react";
 
 interface StakeAccountsTableProps {
   stakeAccounts: GetStakeAccountResponse[];
@@ -18,13 +16,10 @@ export function StakeAccountsTable({ stakeAccounts }: StakeAccountsTableProps) {
 
   if (!stakeAccounts.length) {
     return (
-      <Text
-        size="2"
-        color="gray"
-        style={{ textAlign: "center", padding: "1rem" }}
-      >
-        No stake accounts found
-      </Text>
+      <QnEmptyState
+        title="No stake accounts found"
+        description="Stake an amount above to create your first stake account."
+      />
     );
   }
 
@@ -35,93 +30,60 @@ export function StakeAccountsTable({ stakeAccounts }: StakeAccountsTableProps) {
     .slice(startIndex, endIndex);
 
   return (
-    <Flex direction="column" gap="2">
-      <Table.Root variant="surface">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeaderCell
-              style={{ textAlign: "center", verticalAlign: "middle" }}
-            >
-              Address
-            </Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell
-              style={{ textAlign: "center", verticalAlign: "middle" }}
-            >
-              Stake
-              <br />
-              (SOL)
-            </Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell
-              style={{ textAlign: "center", verticalAlign: "middle" }}
-            >
-              Activation
-              <br />
-              Epoch
-            </Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell
-              style={{ textAlign: "center", verticalAlign: "middle" }}
-            >
-              Validator
-            </Table.ColumnHeaderCell>
-          </Table.Row>
-        </Table.Header>
-
-        <Table.Body>
-          {currentAccounts.map((account) => (
-            <Table.Row key={account.address}>
-              <Table.Cell style={{ textAlign: "center" }}>
-                {shortenAddress(account.address)}
-              </Table.Cell>
-              <Table.Cell style={{ textAlign: "center" }}>
-                {account.solBalance.toFixed(2)}
-              </Table.Cell>
-              <Table.Cell style={{ textAlign: "center" }}>
-                {account.activationEpoch}
-              </Table.Cell>
-              <Table.Cell style={{ textAlign: "center" }}>
-                {account.voter === getValidatorAddress() ? (
-                  <Image
-                    src="/quicknode.svg"
-                    alt="Quicknode Validator"
-                    width={20}
-                    height={20}
-                    style={{ margin: "0 auto" }}
-                  />
-                ) : (
-                  shortenAddress(account.voter)
-                )}
-              </Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table.Root>
+    <div className="grid gap-2">
+      <div className="qn-table-wrap">
+        <table className="qn-table qn-table--dense">
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th className="is-numeric">Stake (SOL)</th>
+              <th className="is-numeric">Activation epoch</th>
+              <th>Validator</th>
+            </tr>
+          </thead>
+          <tbody>
+            {currentAccounts.map((account) => (
+              <tr key={account.address}>
+                <td className="qn-mono">{shortenAddress(account.address)}</td>
+                <td className="is-numeric qn-mono">{account.solBalance.toFixed(2)}</td>
+                <td className="is-numeric qn-mono">{account.activationEpoch}</td>
+                <td className="qn-mono">
+                  {account.voter === getValidatorAddress()
+                    ? "Quicknode"
+                    : shortenAddress(account.voter)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Pagination Controls */}
-      <Flex gap="2" justify="between" align="center">
-        <Text size="1" color="gray">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] text-muted-foreground">
           Page {currentPage} of {totalPages}
-        </Text>
-        <Flex gap="1">
-          <Button
-            variant="soft"
+        </span>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            className="qn-btn qn-btn--secondary qn-btn--size-icon"
+            aria-label="Previous page"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
-            style={{ cursor: currentPage === 1 ? "not-allowed" : "pointer" }}
           >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant="soft"
+            <IconChevron size={16} style={{ transform: "rotate(180deg)" }} />
+          </button>
+          <button
+            type="button"
+            className="qn-btn qn-btn--secondary qn-btn--size-icon"
+            aria-label="Next page"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
-            style={{
-              cursor: currentPage === totalPages ? "not-allowed" : "pointer"
-            }}
           >
-            <ChevronRightIcon />
-          </Button>
-        </Flex>
-      </Flex>
-    </Flex>
+            <IconChevron size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

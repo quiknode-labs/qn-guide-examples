@@ -46,23 +46,23 @@ export function VenueSplit({ venues, route }: VenueSplitProps) {
   const hops = useMemo(() => groupByHop(steps), [steps]);
 
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="qn-eyebrow">Route Split</span>
-        <span className="font-mono text-[10px] text-fg-dim uppercase tabular-nums">
+    <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="split-title">
+      <div className="qn-card__bar">
+        <h2 id="split-title" className="qn-card__title">Route split</h2>
+        <span className="qn-card__bar-meta">
           {hops.length
             ? `${hops.length} ${hops.length === 1 ? "hop" : "hops"}`
             : `${venues.labels.length} venues`}
         </span>
       </div>
 
-      <div className="p-3">
+      <div className="p-4">
         {steps.length === 0 ? (
-          <div className="font-mono text-xs text-fg-ghost py-1">
+          <p className="m-0 text-[13px] text-muted-foreground">
             {route
               ? "No venue breakdown for this route."
               : "Enter an amount to see the route Titan builds."}
-          </div>
+          </p>
         ) : (
           <>
             <div className="space-y-3">
@@ -71,32 +71,32 @@ export function VenueSplit({ venues, route }: VenueSplitProps) {
                 return (
                   <div key={hop} className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="stat-label">
+                      <span className="qn-label qn-label--muted">
                         Hop {hop}
                         {isSplit ? ` · split ${hopSteps.length} ways` : ""}
                       </span>
-                      <span className="font-mono text-[9px] text-fg-ghost uppercase tracking-wider">
+                      <span className="qn-label qn-label--muted">
                         {isSplit ? "parallel" : "sequential"}
                       </span>
                     </div>
                     {hopSteps.map((s, i) => (
                       <div key={`${s.ammKey}-${i}`} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs font-mono">
-                          <span className="text-fg uppercase tracking-wide">{s.label}</span>
+                        <div className="flex items-center justify-between text-[13px] font-mono">
+                          <span className="text-foreground">{s.label}</span>
                           {/* % only matters when a hop is split across venues */}
                           {isSplit && (
-                            <span className="text-fg-dim tabular-nums">
+                            <span className="text-muted-foreground tabular-nums">
                               {s.allocPct.toFixed(1)}%
                             </span>
                           )}
                         </div>
                         {isSplit && (
-                          <div className="h-1.5 bg-bg-hover overflow-hidden">
+                          <div className="h-1.5 rounded-sm bg-muted overflow-hidden">
                             <div
-                              className="h-full"
+                              className="h-full rounded-sm"
                               style={{
                                 width: `${Math.max(Math.min(s.allocPct, 100), 2)}%`,
-                                background: "var(--accent)",
+                                background: "var(--qn-chart-1)",
                               }}
                             />
                           </div>
@@ -110,6 +110,6 @@ export function VenueSplit({ venues, route }: VenueSplitProps) {
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }

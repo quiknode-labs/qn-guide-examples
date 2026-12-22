@@ -15,7 +15,7 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
         onChange={(e) => onChange(e.target.value, to)}
         className="input-ring text-xs"
       />
-      <span className="text-xs text-foreground-light">to</span>
+      <span className="text-xs text-muted-foreground">to</span>
       <input
         type="date"
         value={to}

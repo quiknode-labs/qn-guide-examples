@@ -1,4 +1,4 @@
-# Base DEX Aggregator App
+# Base DEX Aggregator App (Deprecated)
 
 > **⚠️ Deprecated — reference only.**
 > The **Base DeFi Power Bundle** (Gas Estimation API + OpenOcean v4 Swap API) is no longer offered by Quicknode, so this sample app can no longer be run end to end.

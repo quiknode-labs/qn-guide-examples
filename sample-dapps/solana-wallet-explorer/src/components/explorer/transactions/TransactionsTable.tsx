@@ -5,6 +5,7 @@ import { TransactionsResponse } from './types';
 import { ConfirmedSignatureInfo } from '@solana/web3.js';
 import { Button } from '@/components/ui/button';
 import TableSkeleton from '../helpers/TableSkeleton';
+import { QnAddress, QnEmptyState, QnErrorState } from '@/qn-kit/react';
 
 interface TransactionProps {
     walletAddress: string;
@@ -22,7 +23,11 @@ const TransactionsTable = ({ walletAddress }: TransactionProps) => {
             setLoading(true);
             try {
                 const response = await fetch(`/api/wallet/tx?walletAddress=${walletAddress}`);
-                if (!response.ok) throw new Error('Failed to fetch transactions');
+                if (!response.ok) {
+                    // Show the RPC error the API route returned, so readers can search it.
+                    const body = await response.json().catch(() => null);
+                    throw new Error(body?.error ? `Failed to fetch transactions: ${body.error}` : 'Failed to fetch transactions');
+                }
                 const data: TransactionsResponse = await response.json();
                 setTransactions(data.txIds);
             } catch (err) {
@@ -41,36 +46,45 @@ const TransactionsTable = ({ walletAddress }: TransactionProps) => {
     const nextPage = () => setCurrentPage((prev) => prev + 1);
     const prevPage = () => setCurrentPage((prev) => prev - 1);
 
-    if (error) return <div>Error: {error}</div>;
-    if (!loading && !transactions.length) return <div>No transaction history found</div>;
+    if (error) return <QnErrorState title="Couldn't load transactions" error={error} />;
+    if (!loading && !transactions.length) return <QnEmptyState title="No transaction history found" description="This wallet has no confirmed signatures. Try another address." />;
+
+    const pageCount = Math.max(1, Math.ceil(transactions.length / transactionsPerPage));
 
     return (<>
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>ID</TableHead>
+                    <TableHead className="is-numeric" style={{ width: 56 }}>ID</TableHead>
                     <TableHead>Signature</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Date</TableHead>
-                    <TableHead>Slot</TableHead>
+                    <TableHead className="is-numeric">Slot</TableHead>
                 </TableRow>
             </TableHeader>
-            <TableBody className="divide-y">
-                {loading ? <TableSkeleton numRows={transactionsPerPage} /> :
+            <TableBody>
+                {loading ? <TableSkeleton numRows={transactionsPerPage} numCols={5} /> :
                     transactionsToShow.map((transaction, index) => (
-                        <TableRow className="divide-x" key={transaction.signature}>
-                            <TableCell className="font-medium">{index + 1 + currentPage * transactionsPerPage}</TableCell>
-                            <TableCell>{transaction.signature}</TableCell>
-                            <TableCell>{transaction.confirmationStatus}</TableCell>
-                            <TableCell>{transaction.blockTime ? new Date(transaction.blockTime * 1000).toLocaleString() : ''}</TableCell>
-                            <TableCell>{transaction.slot}</TableCell>
+                        <TableRow key={transaction.signature}>
+                            <TableCell className="is-numeric qn-mono qn-muted">{index + 1 + currentPage * transactionsPerPage}</TableCell>
+                            <TableCell><QnAddress value={transaction.signature} chars={10} href={`https://explorer.solana.com/tx/${transaction.signature}`} /></TableCell>
+                            <TableCell>
+                                {transaction.err
+                                    ? <span className="qn-badge qn-badge--destructive">{transaction.confirmationStatus ?? 'failed'}</span>
+                                    : <span className="qn-badge qn-badge--success">{transaction.confirmationStatus}</span>}
+                            </TableCell>
+                            <TableCell className="qn-muted">{transaction.blockTime ? new Date(transaction.blockTime * 1000).toLocaleString() : ''}</TableCell>
+                            <TableCell className="is-numeric qn-mono">{transaction.slot}</TableCell>
                         </TableRow>
                     ))}
             </TableBody>
         </Table>
-        <div className="flex justify-between mt-4">
-            <Button variant="outline" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
-            <Button variant="outline" onClick={nextPage} disabled={(currentPage + 1) * transactionsPerPage >= transactions.length}>Next</Button>
+        <div className="qn-row qn-row--between" style={{ marginTop: 16 }}>
+            <span className="qn-toolbar__count">{transactions.length} transactions · page {currentPage + 1} of {pageCount}</span>
+            <div className="qn-row" style={{ gap: 8 }}>
+                <Button variant="outline" size="sm" onClick={prevPage} disabled={currentPage === 0}>Previous</Button>
+                <Button variant="outline" size="sm" onClick={nextPage} disabled={(currentPage + 1) * transactionsPerPage >= transactions.length}>Next</Button>
+            </div>
         </div>
     </>
     );

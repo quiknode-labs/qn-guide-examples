@@ -1,25 +1,14 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Wallet } from "lucide-react"
-import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { QnEmptyState } from "@/qn-kit/react"
+import WalletButton from "@/components/wallet-button"
 
 export default function WalletConnection() {
   return (
-    <Card className="max-w-md mx-auto">
-      <CardHeader className="text-center">
-        <CardTitle className="flex items-center justify-center gap-2">
-          <Wallet className="w-5 h-5" />
-          Connect Your Wallet
-        </CardTitle>
-        <CardDescription>Connect your wallet to start cleaning up your token dust</CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-center">
-        <ConnectButton
-          label="Connect Wallet"
-          accountStatus="address"
-        />
-      </CardContent>
-    </Card>
+    <QnEmptyState
+      title="Connect your wallet to start"
+      description="Token sweeper reads your token balances on Base or Optimism, then swaps the ones you pick into a single token. Nothing is signed until you review the swap."
+      action={<WalletButton size="sm" variant="secondary" />}
+    />
   )
 }

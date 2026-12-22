@@ -1,26 +1,17 @@
 'use client'
 import React from "react";
 import dynamic from "next/dynamic";
-import Link from 'next/link';
 
 const WalletMultiButtonDynamic = dynamic(
   async () => (await import('@solana/wallet-adapter-react-ui')).WalletMultiButton,
   { ssr: false }
 );
 
+// The header bar itself now comes from QnAppShell (app/layout.tsx). Navbar keeps the wallet
+// button, which the shell places in its header (headerAction), themed by
+// qn-kit/adapters/solana-wallet-adapter.css.
 const Navbar = () => {
-  return (
-    <div className="w-full h-20 text-white bg-gray-300 sticky top-0 z-20">
-      <div className="container mx-auto px-12 h-full">
-        <div className="flex justify-between items-center h-full ">
-          <Link href="/" className="font-bold text-2xl text-black">
-            <div>Quick-Token</div>            
-          </Link>
-          <WalletMultiButtonDynamic />
-        </div>
-      </div>
-    </div>
-  );
+  return <WalletMultiButtonDynamic />;
 };
 
 export default Navbar;

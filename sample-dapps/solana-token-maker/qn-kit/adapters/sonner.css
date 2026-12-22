@@ -1,0 +1,17 @@
+/*
+ * Quicknode sample app kit: sonner toasts. Edit sample-dapps/_qn-app-kit/ and run:
+ * node scripts/sync-qn-app-kit.mjs --all. Copied only into apps that depend on sonner.
+ * Import after the kit; toasts then use the popover tokens and follow the theme.
+ */
+[data-sonner-toaster] {
+  --normal-bg: var(--qn-popover);
+  --normal-text: var(--qn-popover-foreground);
+  --normal-border: var(--qn-border);
+  --border-radius: var(--qn-radius-button);
+  font-family: var(--qn-font-sans);
+}
+[data-sonner-toast] { box-shadow: var(--qn-shadow-popover); font-weight: 400; }
+[data-sonner-toast] [data-title] { font-weight: 400; }
+[data-sonner-toast] a { text-decoration: underline; text-decoration-color: var(--qn-link-rule); text-underline-offset: 4px; }
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--qn-success); }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--qn-destructive); }
