@@ -1,0 +1,20 @@
+{
+  "name": "hyperliquid-copy-trade-alerts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Receive Quicknode Stream alerts for Hyperliquid wallets on a watch list, verify each signature, and forward the trades to Telegram.",
+  "scripts": {
+    "start": "tsx --env-file=.env receiver.ts",
+    "send-test": "tsx --env-file=.env send-test.ts",
+    "check": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}
