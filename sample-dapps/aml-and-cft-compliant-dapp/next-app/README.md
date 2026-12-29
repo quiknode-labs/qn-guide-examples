@@ -1,3 +1,5 @@
+> **Historical sample.** The [staking app](../README.md) depended on Chainlink Functions, which has shut down. Running this component locally cannot complete a risk check.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

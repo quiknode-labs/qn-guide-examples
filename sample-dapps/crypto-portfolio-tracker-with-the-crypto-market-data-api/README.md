@@ -1,6 +1,6 @@
-# Crypto Portfolio Tracker
+# Crypto Portfolio Tracker (Retired)
 
-> **⚠️ Deprecated — reference only.**
+> **Retired. The setup instructions below are archived.**
 > The **Crypto Market Data API** add-on is no longer offered by Quicknode, so this sample app can no longer be run end to end.
 > The code is kept here as a reference implementation and is no longer maintained.
 > Browse the [Quicknode add-ons catalog](https://www.quicknode.com/add-ons) for currently available alternatives.
@@ -21,7 +21,7 @@ The Crypto Portfolio Tracker is a web application that allows users to input the
 - **Pie Chart**: Visual representation of the portfolio distribution in percentage and USD value.
 - **Export Data**: Users can export the historical portfolio value data as a CSV file.
 
-## Getting Started
+## Archived setup
 
 ### Prerequisites
 

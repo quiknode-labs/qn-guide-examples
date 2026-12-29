@@ -93,7 +93,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [Solana MCP Example](./AI/solana-mcp) - *MCP Server for Solana blockchain interactions*
 
 ### Base
-- [Base MEV-Protected Telegram Trading Bot](./base/telegram-trading-bot)
+- [Base MEV-Protected Telegram Trading Bot (Retired)](./base/telegram-trading-bot)
 
 ### Binance
 - [Create a BEP20 Token](./binance/bep20)
@@ -150,17 +150,17 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 
 ### Sample dApps
 - [AI-Powered DeFi Yield Optimizer for Aerodrome Finance](./sample-dapps/ai-powered-defi-yield-optimizer)
-- [AML and CFT Compliant dApp](./sample-dapps/aml-and-cft-compliant-dapp)
-- [Base DEX Aggregator App](./sample-dapps/base-dex-aggregator)
+- [AML and CFT Compliant dApp (Historical)](./sample-dapps/aml-and-cft-compliant-dapp)
+- [Base DEX Aggregator App (Retired)](./sample-dapps/base-dex-aggregator)
 - [Bitcoin Transaction Report Application](./sample-dapps/bitcoin-transaction-report-generator)
 - [x402 Video Paywall Demo](./sample-dapps/coinbase-x402) - *A demo application showing how to implement a video paywall using the x402 payment protocol*
-- [Crypto Portfolio Tracker](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
+- [Crypto Portfolio Tracker (Retired)](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
 - [Aave V3 Liquidation Tracker](./sample-dapps/ethereum-aave-liquidation-tracker)
-- [DEX Trade Performance Analyzer](./sample-dapps/ethereum-dex-trade-performance-analyzer)
+- [DEX Trade Performance Analyzer (Retired)](./sample-dapps/ethereum-dex-trade-performance-analyzer)
 - [Ethereum Transaction Report Application](./sample-dapps/ethereum-transaction-report-generator)
 - [Quicknode Ethereum Explorer Demo](./sample-dapps/ethereum-wallet-explorer)
 - [Quicknode EVM Token Factory Demo](./sample-dapps/evm-token-factory)
-- [Flashblocks Base App](./sample-dapps/flashblocks-base)
+- [Flashblocks Base App (Historical)](./sample-dapps/flashblocks-base)
 - [Hyperbase](./sample-dapps/hyperbase-sample-app)
 - [Hyperbook](./sample-dapps/hyperbook-l2-l4-visualizer)
 - [Quicknode Hyperliquid Portfolio Tracker](./sample-dapps/hyperliquid-portfolio-tracker)
@@ -188,7 +188,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [fungible-SPL-token](./solana/fungible-SPL-token)
 - [Jupiter Trading Bot Example](./solana/jupiter-bot)
 - [Jito Jupiter Swap](./solana/jupiter-jito)
-- [Jupiter Ultra Swap Demo](./solana/jupiter-ultra-swap)
+- [Jupiter Ultra Swap Demo (Legacy API)](./solana/jupiter-ultra-swap)
 - [How to Trade Kalshi Prediction Markets on Solana Using DFlow](./solana/kalshi-dflow)
 - [mint-nft](./solana/mint-nft)
 - [new-wallet-airdrop](./solana/new-wallet-airdrop)
