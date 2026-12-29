@@ -11,7 +11,7 @@ The [historical staking guide](https://www.quicknode.com/guides/ethereum-develop
 The primary goal of AML and CFT Compliant dApp is to provide a secure staking experience by incorporating an on-chain compliance check. The application:
 
 - **Accepts ETH deposits** only from wallets that pass a risk evaluation.
-- **Facilitates withdrawals** after verifying wallet compliance via an oracle-provided risk score.
+- **Allows existing stakers to withdraw** up to their recorded balance without a fresh risk score.
 - **Integrates off-chain risk data** from a dedicated Risk Assessment API using Chainlink Functions.
 
 ### Technical Architecture
@@ -28,19 +28,19 @@ The primary goal of AML and CFT Compliant dApp is to provide a secure staking ex
 1. User initiates a risk check if they don’t have a risk score yet.
 2. The Next.js API (`/api/check-risk`) triggers a Chainlink Functions request with the wallet address.
 3. Chainlink Functions calls the Risk Assessment API, processes the response, and returns the risk score.
-4. The smart contract updates the user’s risk profile and enforces compliance.
-5. The frontend reflects changes via post-action refetching and displays the user’s risk score and progress bar and allows them to stake or withdraw based on their risk score.
+4. The contract stores the wallet’s risk score.
+5. The frontend refreshes the displayed score. The contract checks that score when the user stakes ETH. For withdrawals, it checks the user’s staked balance without reading the score.
 
 ### Key Components
 
 #### 1. Smart Contract: `RiskBasedStaking.sol`
 
-This Solidity contract handles staking and withdrawal operations with an integrated risk assessment:
+The contract checks wallet risk when accepting deposits.
 
-- **Deposit Function:** Accepts ETH deposits if the wallet’s risk score is below a set threshold.
-- **Withdraw Function:** Allows users to withdraw their staked ETH, subject to compliance checks.
+- **Deposit Function:** Accepts ETH only if the wallet’s score is nonzero and meets or exceeds the threshold.
+- **Withdraw Function:** Checks the caller’s staked balance and transfers the requested ETH without consulting the oracle.
 - **Risk Score Storage:** Records the latest risk score for each wallet (updated via a Chainlink Functions callback).
-- **Configurable Threshold:** Only wallets with a risk score below a predetermined threshold (e.g., 50 out of 100) are allowed to stake.
+- **Configurable Threshold:** The minimum score defaults to 30. The contract owner can change it.
 
 **Technical Details:**
 
@@ -48,7 +48,7 @@ This Solidity contract handles staking and withdrawal operations with an integra
 - **State Variables:**
   - `mapping(address => uint256) public stakedBalances` – User ETH deposits.
   - `mapping(address => uint256) public riskScores` – Latest wallet risk scores.
-  - `uint256 public riskThreshold` – Maximum acceptable risk score.
+  - `uint256 public riskThreshold` – Minimum score required to stake.
   - `mapping(address => bool) public pendingRequests` – Tracks ongoing risk check requests.
 - **Core Functions:**
   - `stake()`: Deposits ETH if the risk score is acceptable.
@@ -156,7 +156,7 @@ The smart contract is developed and deployed using [Foundry](https://getfoundry.
 - **`lib/`:** Contains dependencies for testing and Chainlink integration.
 - **`remappings.txt`:** Remappings for Foundry dependencies.
 - **`script/RiskBasedStaking.s.sol`:** Foundry deployment script.
-- **`src/RiskBasedStaking.sol`:** The smart contract that handles staking and withdrawal operations with an integrated risk assessment.
+- **`src/RiskBasedStaking.sol`:** The staking contract checks risk scores for deposits and balances for withdrawals.
 
 ### Next.js Directory
 
