@@ -2,78 +2,7 @@
 
 This app recorded how preconfirmed and canonical transaction inclusion differed on Base Sepolia before Denim. Flashblocks were retired on Base Sepolia and Mainnet. For current integrations, use the standard Base or Base Sepolia Viem chain and read canonical state. See the [Denim migration guide](https://www.quicknode.com/docs/base/flashblocks/overview).
 
-## Features
-
-- **Side-by-Side Comparison**: Live comparison of Flashblocks vs Traditional transaction confirmations
-- **Transaction Tracking**: Send test transactions and monitor confirmation times by fetching block transactions with `getBlock` and checking for transaction inclusion
-- **Live Metrics Dashboard**: Balances, and transaction status
-- **Wallet Integration**: RainbowKit wallet connection with Wagmi
-
-## Archived Setup
-
-### Prerequisites
-
-You will need the following:
-
-- A pre-Denim Base Sepolia RPC that served Flashblocks preconfirmations
-- Project ID from [Reown, formerly WalletConnect](https://cloud.reown.com/) - required for wallet connection
-
-#### Base Sepolia RPC Configuration
-
-The original comparison used public endpoints for preconfirmation and canonical state. Base Sepolia no longer serves preconfirmations for `pending`.
-
-#### Setting Up Reown (formerly, WalletConnect)
-
-1. **Create a Reown (formerly, WalletConnect) Project**: Head to the [Reown Cloud](https://cloud.reown.com/) and create a new project. You can name it whatever you want.
-
-2. **Get Project ID**: After creating the project, you will be redirected to the project dashboard. Here, you can find your Project ID, which you'll need to use in your application.
-
-### Project Setup
-
-1. **Clone and Install**
-   
-```bash
-git clone https://github.com/quiknode-labs/qn-guide-examples.git
-cd qn-guide-examples/sample-dapps/flashblocks-base
-```
-
-2. **Install Dependencies**
-
-```bash
-npm install
-# or
-yarn install
-# or
-pnpm install
-```
-
-3. **Configure Environment**
-
-Copy the `.env.example` file to `.env.local`.
-
-```bash
-cp .env.example .env.local
-```
-
-The original browser configuration used these variables:
-
-- `NEXT_PUBLIC_FLASHBLOCKS_RPC_URL` held the former public Base Sepolia preconfirmation URL.
-- `NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL` holds the operator-configured URL for canonical Base Sepolia reads.
-- `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` holds the WalletConnect project ID.
-
-4. **Run Development Server**
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
-
-5. **Open Application**
-
-Navigate to `http://localhost:3000`
+The [historical comparison](https://www.quicknode.com/guides/base/flashblocks-in-your-app) shows what the two timers measured. You cannot reproduce the timing difference on current Base networks.
 
 ## Technology Stack
 
