@@ -23,10 +23,10 @@
     "@solana-mobile/mobile-wallet-adapter-protocol-web3js": "^2.2.4",
     "@solana/kit": "^4.0.0",
     "@solana/web3.js": "^1.98.4",
-    "expo": "~54.0.12",
+    "expo": "~58.1.5",
     "expo-clipboard": "~8.0.7",
     "expo-font": "~14.0.8",
-    "expo-router": "~6.0.10",
+    "expo-router": "~58.1.2",
     "expo-web-browser": "~15.0.8",
     "react": "19.1.2",
     "react-dom": "19.1.2",
@@ -37,7 +37,7 @@
   "devDependencies": {
     "@babel/core": "^7.28.3",
     "@types/react": "~19.1.17",
-    "expo-dev-client": "^6.0.15",
+    "expo-dev-client": "^58.0.23",
     "prettier": "^3.6.2"
   },
   "private": true
