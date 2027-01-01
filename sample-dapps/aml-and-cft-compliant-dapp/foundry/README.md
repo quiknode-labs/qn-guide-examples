@@ -1,3 +1,5 @@
+> **Historical sample.** The [staking app](../README.md) depended on Chainlink Functions, which has shut down. Running this component locally cannot complete a risk check.
+
 ## Foundry
 
 **Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**

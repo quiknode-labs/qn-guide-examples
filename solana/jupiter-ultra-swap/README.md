@@ -1,6 +1,6 @@
 # Jupiter Ultra Swap Demo (Legacy API)
 
-> Jupiter [no longer actively maintains Ultra Swap](https://developers.jup.ag/docs/ultra). This example uses the original Ultra endpoints. For new integrations, see [Swap API V2](https://developers.jup.ag/docs/swap).
+> [Jupiter no longer actively maintains Ultra](https://developers.jup.ag/docs/ultra). This demo calls the legacy Ultra endpoints. For new integrations, see [Swap V2](https://developers.jup.ag/docs/swap).
 
 A single-page Solana swap UI demonstrating token swaps using Jupiter Ultra API, Quicknode RPC, Solana Wallet Adapter, and Solana Kit.
 
@@ -48,7 +48,7 @@ Copy **Base URL** and **Auth token** from the same Solana mainnet endpoint. The 
 
 - **QUICKNODE_RPC_URL** (required) is the Base URL of your Quicknode Solana endpoint. You can also supply a public RPC URL.
 - **QUICKNODE_RPC_TOKEN** is the Auth token from that endpoint. Leave it unset for a public or already authenticated URL.
-- **JUPITER_API_KEY** (required for full functionality): Get your Jupiter API key from [Jupiter API Portal](https://portal.jup.ag/).
+- **JUPITER_API_KEY** (required for full functionality): Get your Jupiter API key from [Jupiter API Portal](https://developers.jup.ag/).
 
 3. Run the development server:
 

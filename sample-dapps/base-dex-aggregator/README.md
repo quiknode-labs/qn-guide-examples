@@ -1,6 +1,6 @@
-# Base DEX Aggregator App (Deprecated)
+# Base DEX Aggregator App (Retired)
 
-> **⚠️ Deprecated — reference only.**
+> **Retired. The setup instructions below are archived.**
 > The **Base DeFi Power Bundle** (Gas Estimation API + OpenOcean v4 Swap API) is no longer offered by Quicknode, so this sample app can no longer be run end to end.
 > The code is kept here as a reference implementation and is no longer maintained.
 > Browse the [Quicknode add-ons catalog](https://www.quicknode.com/add-ons) for currently available alternatives. Token swaps on Base are now available through Quicknode's [Swap API](https://www.quicknode.com/swap-api).
@@ -35,7 +35,7 @@ Before running the app, ensure you have:
 - A [Quicknode](https://www.quicknode.com/signup?utm_source=internal&utm_campaign=sample-apps&utm_content=base-dex-aggregator) Base endpoint with the **Base DeFi Power Bundle** enabled (_no longer available_)
 - A [WalletConnect Project ID](https://cloud.walletconnect.com)
  
-## ⚙️ Getting Started
+## Archived setup
 
 ### 1. Clone the Repository
 

@@ -1,6 +1,6 @@
-# DEX Trade Performance Analyzer (Deprecated)
+# DEX Trade Performance Analyzer (Retired)
 
-> **⚠️ Deprecated — reference only.**
+> **Retired. The setup instructions below are archived.**
 > Syve's **DEX Price Data & Wallet Tracking APIs** add-on is no longer offered by Quicknode, so this sample app can no longer be run end to end.
 > The code is kept here as a reference implementation and is no longer maintained.
 > Browse the [Quicknode add-ons catalog](https://www.quicknode.com/add-ons) for currently available alternatives.
@@ -21,7 +21,7 @@ This application is designed to analyze the trading performance of a crypto wall
 - **Overall Wallet Performance**: Displays total profit and loss, win rate, and other key metrics using Syve's Wallet Tracking API.
 - **Token-Specific Performance**: Provides detailed trading metrics for each token held in the wallet.
 
-## Getting Started
+## Archived setup
 
 ### Prerequisites
 

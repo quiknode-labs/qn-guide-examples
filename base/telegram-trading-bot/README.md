@@ -1,6 +1,6 @@
-# Base MEV-Protected Telegram Trading Bot (Deprecated)
+# Base MEV-Protected Telegram Trading Bot (Retired)
 
-> **⚠️ Deprecated — reference only.**
+> **Retired. The setup instructions below are archived.**
 > The **Base DeFi Power Bundle** (OpenOcean v4 Swap API + MEV Protection & Gas Recovery) is no longer offered by Quicknode, so this sample app can no longer be run end to end.
 > The code is kept here as a reference implementation and is no longer maintained.
 > Browse the [Quicknode add-ons catalog](https://www.quicknode.com/add-ons) for currently available alternatives. Token swaps on Base are now available through Quicknode's [Swap API](https://www.quicknode.com/swap-api).
@@ -109,7 +109,7 @@ All wallet private keys are **encrypted using AES-256-CBC** and decrypted only i
 
 The database is initialized automatically on first run (`src/lib/database.ts`), so no setup is needed beyond ensuring you have a valid `WALLET_ENCRYPTION_KEY` in your `.env`.
 
-## Getting Started
+## Archived setup
 
 ### Prerequisites
 

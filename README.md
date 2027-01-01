@@ -30,7 +30,7 @@ This repository powers Quicknode’s technical guides and tutorials. It includes
 - **Sample App Library**: Full-stack apps built with Next.js, React, and other frameworks. The directory also keeps older examples for reference. Look for folders like `sample-dapps/` and other framework-specific directories.
 - **Guide Examples**: Smaller, focused examples, backend scripts, and snippets that pair with Quicknode Guides (e.g., `ethereum/`, `solana/`, `binance/`, `webhooks/`, and more).
 
-Each sub-folder has its own README with setup and run commands. Entries marked **Deprecated** or **Historical** depend on retired services. Use them for reference only.
+Each sub-folder has its own README with setup and run commands. Use entries marked **Retired** or **Historical** for reference only. Legacy examples may still run, but use the recommended replacement for new integrations.
 
 ## How to Use This Repo
 
@@ -93,7 +93,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [Solana MCP Example](./AI/solana-mcp) - *MCP Server for Solana blockchain interactions*
 
 ### Base
-- [Base MEV-Protected Telegram Trading Bot (Deprecated)](./base/telegram-trading-bot)
+- [Base MEV-Protected Telegram Trading Bot (Retired)](./base/telegram-trading-bot)
 
 ### Binance
 - [Create a BEP20 Token](./binance/bep20)
@@ -129,6 +129,7 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 - [The Web3 Developer Stack](./ethereum/web3-stack)
 
 ### Hyperliquid
+- [Onchain Alert Receiver for AI Agents, with a Hyperliquid Copy-Trading Example](./hyperliquid/copy-trade-alerts) - *Receive Quicknode Stream alerts for Hyperliquid wallets on a watch list, verify each signature, and forward the trades to Telegram.*
 - [Hyperliquid HIP-3 Market Monitor](./hyperliquid/hip3-market-monitor) - *Monitor HIP-3 market spreads, mark/oracle divergence, and input freshness with Quicknode.*
 - [How to Trade HIP-4 Prediction Markets on Hyperliquid](./hyperliquid/hip4-prediction-markets)
 
@@ -149,13 +150,13 @@ ln -s ../../scripts/pre-commit-tree.sh .git/hooks/pre-commit
 
 ### Sample dApps
 - [AI-Powered DeFi Yield Optimizer for Aerodrome Finance](./sample-dapps/ai-powered-defi-yield-optimizer)
-- [AML and CFT Compliant dApp (Deprecated)](./sample-dapps/aml-and-cft-compliant-dapp)
-- [Base DEX Aggregator App (Deprecated)](./sample-dapps/base-dex-aggregator)
+- [AML and CFT Compliant dApp (Historical)](./sample-dapps/aml-and-cft-compliant-dapp)
+- [Base DEX Aggregator App (Retired)](./sample-dapps/base-dex-aggregator)
 - [Bitcoin Transaction Report Application](./sample-dapps/bitcoin-transaction-report-generator)
 - [x402 Video Paywall Demo](./sample-dapps/coinbase-x402) - *A demo application showing how to implement a video paywall using the x402 payment protocol*
-- [Crypto Portfolio Tracker (Deprecated)](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
+- [Crypto Portfolio Tracker (Retired)](./sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api)
 - [Aave V3 Liquidation Tracker](./sample-dapps/ethereum-aave-liquidation-tracker)
-- [DEX Trade Performance Analyzer (Deprecated)](./sample-dapps/ethereum-dex-trade-performance-analyzer)
+- [DEX Trade Performance Analyzer (Retired)](./sample-dapps/ethereum-dex-trade-performance-analyzer)
 - [Ethereum Transaction Report Application](./sample-dapps/ethereum-transaction-report-generator)
 - [Quicknode Ethereum Explorer Demo](./sample-dapps/ethereum-wallet-explorer)
 - [Quicknode EVM Token Factory Demo](./sample-dapps/evm-token-factory)
