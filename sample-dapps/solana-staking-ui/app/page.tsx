@@ -1,21 +1,12 @@
 "use client";
-import { Flex } from "@radix-ui/themes";
 import { StakingForm } from "@/components/stake/StakingForm";
 import { Title } from "@/components/Title";
 
 export default function Home() {
   return (
-    <Flex
-      direction="column"
-      align="center"
-      justify="center"
-      style={{
-        padding: "20px",
-        width: "100%"
-      }}
-    >
+    <div className="mx-auto grid w-full max-w-[480px] gap-6">
       <Title />
       <StakingForm />
-    </Flex>
+    </div>
   );
 }

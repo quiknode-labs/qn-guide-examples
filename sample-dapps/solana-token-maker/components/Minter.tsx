@@ -59,9 +59,9 @@ const Minter = () => {
         };
         if (balance < MINIMUM_BALANCE) {
             toast.error(<div>
-                <span className="font-bold">Insufficient Balance!</span><br/>
+                <span>Insufficient balance</span><br/>
                 <a href={'https://faucet.quicknode.com/solana/devnet'} target='_blank' rel='noreferrer'>
-                    (Go To Faucet ↗️)
+                    Go to faucet ↗
                 </a>
             </div>);
             throw new Error('Insufficient balance');
@@ -89,7 +89,7 @@ const Minter = () => {
             toast.success(<div>
                 Success!&nbsp;
                 <a href={explorerUrl} target='_blank' rel='noreferrer'>
-                    (View Transaction ↗️)
+                    View transaction ↗
                 </a>
             </div>);
             return;
@@ -263,19 +263,32 @@ const Minter = () => {
 
     return (
         <Container>
-            <Uploader
-                uploadState={uploadState}
-                setUploadState={setUploadState}
-            />
-            <MetadataForm
-                formData={formData}
-                setFormData={setFormData}
-            />
-            <MintButton
-                onClick={handleMint}
-                isUploading={isUploading}
-                disableButton={disableButton}
-            />
+            <section className="qn-card qn-card--app min-w-0">
+                <Uploader
+                    uploadState={uploadState}
+                    setUploadState={setUploadState}
+                />
+            </section>
+            <section className="qn-card qn-card--app min-w-0">
+                <div className="qn-stack">
+                    <MetadataForm
+                        formData={formData}
+                        setFormData={setFormData}
+                    />
+                    <div className="qn-stack qn-stack--xs">
+                        <MintButton
+                            onClick={handleMint}
+                            isUploading={isUploading}
+                            disableButton={disableButton}
+                        />
+                        {!authority && (
+                            <p className="m-0 text-[13px] text-muted-foreground">
+                                Connect a wallet with Select Wallet to mint. You need about 0.04 SOL for the new accounts.
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </section>
         </Container>
     )
 };
@@ -285,9 +298,10 @@ export default Minter;
 
 
 
+// Upload on the left, metadata and mint on the right; one column on small screens.
 const Container = ({ children }: { children: React.ReactNode }) => {
     return (
-        <div className="bg-white/3 p-12 shadow-xl ring-1 ring-gray-900/5 rounded-lg backdrop-blur-lg max-w-xl mx-auto w-full space-y-12">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
             {children}
         </div>
     );

@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="inverted">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/brand/logo-mark-on-dark.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QuickNode · Phoenix — SOL-PERP</title>
+    <title>Phoenix SOL-PERP dashboard · Quicknode sample app</title>
+    <!-- Quicknode sample app kit: fonts and the theme, before first paint. Output of qnHeadHtml("dark") from src/qn-kit/react.
+         A trading screen, so dark is the default; the header toggle still switches to light. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" />
+    <script>(function(){try{var t=localStorage.getItem("qn-theme");if(t!=="light"&&t!=="dark"){t="dark"}var d=document.documentElement;d.setAttribute("data-theme",t);d.classList.toggle("dark",t==="dark");d.style.colorScheme=t}catch(e){}})()</script>
   </head>
   <body>
     <div id="root"></div>

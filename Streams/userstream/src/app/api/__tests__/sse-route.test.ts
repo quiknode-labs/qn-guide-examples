@@ -49,7 +49,11 @@ describe('SSE route', () => {
 
     await readChunk(reader!)
 
-    activityEmitter.emit('activity', { id: 'activity-1' })
+    // Simulate the webhook loading its own copy of the module.
+    vi.resetModules()
+    const webhook = await import('@/lib/sse')
+    expect(webhook.activityEmitter).toBe(activityEmitter)
+    webhook.activityEmitter.emit('activity', { id: 'activity-1' })
     const chunk = await readChunk(reader!)
 
     expect(chunk).toContain('"type":"activity"')

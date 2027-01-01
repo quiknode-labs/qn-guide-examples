@@ -3,6 +3,8 @@
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
+// Sits in QnAppShell's header (headerAction). Opens the wallet adapter modal, which
+// qn-kit/adapters/solana-wallet-adapter.css themes.
 export function WalletButton() {
   const { wallet, disconnect, publicKey } = useWallet();
   const { setVisible } = useWalletModal();
@@ -21,11 +23,12 @@ export function WalletButton() {
 
   return (
     <button
+      type="button"
       onClick={handleClick}
-      className="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-full font-medium transition-colors"
+      className={`qn-btn qn-btn--size-xs ${publicKey ? "qn-btn--secondary" : "qn-btn--default"}`}
+      title={publicKey ? "Disconnect wallet" : undefined}
     >
-      {publicKey ? formatAddress(publicKey.toBase58()) : "Connect Wallet"}
+      {publicKey ? <span className="font-mono text-[13px]">{formatAddress(publicKey.toBase58())}</span> : "Connect wallet"}
     </button>
   );
 }
-

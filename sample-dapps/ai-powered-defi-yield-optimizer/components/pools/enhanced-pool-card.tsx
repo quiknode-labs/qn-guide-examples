@@ -47,10 +47,10 @@ export function EnhancedPoolCard({
     return "Volatile";
   };
 
-  const getRiskColor = (apr: number) => {
-    if (!apr || apr < 10) return "bg-green-100 text-green-800";
-    if (apr < 25) return "bg-yellow-100 text-yellow-800";
-    return "bg-red-100 text-red-800";
+  const getRiskVariant = (apr: number) => {
+    if (!apr || apr < 10) return "success" as const;
+    if (apr < 25) return "warning" as const;
+    return "destructive" as const;
   };
 
   const hasCBToken =
@@ -68,7 +68,7 @@ export function EnhancedPoolCard({
       href={getTokenExplorerUrl(token.address)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1 hover:text-blue-600 transition-colors ${className}`}
+      className={`inline-flex items-center gap-1 hover:text-foreground hover:underline ${className}`}
       title={`View ${token.symbol} on BaseScan`}
     >
       <span className="truncate">{formatTokenSymbol(token.symbol)}</span>
@@ -77,17 +77,17 @@ export function EnhancedPoolCard({
   );
 
   return (
-    <Card className="hover:shadow-lg transition-all duration-200 hover:scale-[1.01] h-fit">
+    <Card className="h-fit">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <CardTitle
-              className="text-sm font-semibold truncate"
+              className="text-sm truncate"
               title={pool.symbol}
             >
               {pool.symbol}
             </CardTitle>
-            <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
+            <div className="flex items-center gap-1 text-[13px] text-muted-foreground mt-1">
               <TokenLink token={pool.tokens.token0} />
               <span>/</span>
               <TokenLink token={pool.tokens.token1} />
@@ -96,12 +96,12 @@ export function EnhancedPoolCard({
           <div className="flex flex-col items-end gap-1 flex-shrink-0">
             <div className="flex items-center gap-1">
               {getPoolTypeIcon(pool)}
-              <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+              <Badge variant="secondary">
                 {getPoolTypeLabel(pool)}
               </Badge>
             </div>
             <div className="flex items-center gap-1">
-              <Badge variant="outline" className="text-xs px-1 py-0">
+              <Badge variant="outline">
                 {pool.trading.pool_fee_percentage}% fee
               </Badge>
             </div>
@@ -114,11 +114,11 @@ export function EnhancedPoolCard({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1">
-              <DollarSign className="w-3 h-3 text-blue-600 flex-shrink-0" />
-              <p className="text-xs text-gray-600">TVL</p>
+              <DollarSign className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <p className="qn-label qn-label--muted">TVL</p>
             </div>
             <p
-              className="font-semibold text-sm truncate"
+              className="font-mono tabular-nums text-sm truncate"
               title={formatCurrency(pool.liquidity.tvl)}
             >
               {formatCurrency(pool.liquidity.tvl)}
@@ -126,17 +126,16 @@ export function EnhancedPoolCard({
           </div>
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1">
-              <TrendingUp className="w-3 h-3 text-green-600 flex-shrink-0" />
-              <p className="text-xs text-gray-600">APR</p>
+              <TrendingUp className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <p className="qn-label qn-label--muted">APR</p>
             </div>
             <div className="flex items-center gap-1">
-              <p className="font-semibold text-sm">
+              <p className="font-mono tabular-nums text-sm">
                 {formatPercentage(pool.trading.apr)}
               </p>
               <Badge
-                className={`text-xs px-1 py-0 flex-shrink-0 ${getRiskColor(
-                  pool.trading.apr
-                )}`}
+                variant={getRiskVariant(pool.trading.apr)}
+                className="flex-shrink-0"
               >
                 {!pool.trading.apr || pool.trading.apr < 10
                   ? "Low"
@@ -149,14 +148,14 @@ export function EnhancedPoolCard({
         </div>
 
         {/* Trading Metrics */}
-        <div className="grid grid-cols-2 gap-3 text-xs">
+        <div className="grid grid-cols-2 gap-3 text-[13px]">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1">
-              <BarChart3 className="w-3 h-3 text-purple-600 flex-shrink-0" />
-              <p className="text-gray-600">24h Volume</p>
+              <BarChart3 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <p className="qn-label qn-label--muted">24h volume</p>
             </div>
             <p
-              className="font-medium truncate"
+              className="font-mono tabular-nums truncate"
               title={formatCurrency(pool.trading.volume_24h)}
             >
               {formatCurrency(pool.trading.volume_24h)}
@@ -164,11 +163,11 @@ export function EnhancedPoolCard({
           </div>
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1">
-              <Coins className="w-3 h-3 text-orange-600 flex-shrink-0" />
-              <p className="text-gray-600">24h Fees</p>
+              <Coins className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <p className="qn-label qn-label--muted">24h fees</p>
             </div>
             <p
-              className="font-medium truncate"
+              className="font-mono tabular-nums truncate"
               title={formatCurrency(pool.trading.fees_24h)}
             >
               {formatCurrency(pool.trading.fees_24h)}
@@ -179,47 +178,47 @@ export function EnhancedPoolCard({
         {/* Reserves */}
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Users className="w-3 h-3 text-gray-600 flex-shrink-0" />
-            <p className="text-xs text-gray-600">Pool Reserves</p>
+            <Users className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+            <p className="qn-label qn-label--muted">Pool reserves</p>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="bg-gray-50 rounded p-2 min-w-0">
+          <div className="grid grid-cols-2 gap-2 text-[13px]">
+            <div className="bg-muted rounded-sm p-2 min-w-0">
               <div className="flex items-center gap-1">
                 <p
-                  className="text-gray-600 truncate"
+                  className="text-muted-foreground truncate"
                   title={pool.tokens.token0.symbol}
                 >
                   {formatTokenSymbol(pool.tokens.token0.symbol)}
                 </p>
                 {isCBToken(pool.tokens.token0.symbol) && (
-                  <Badge className="text-xs px-1 py-0 bg-blue-100 text-blue-800">
+                  <Badge variant="outline">
                     CB
                   </Badge>
                 )}
               </div>
               <p
-                className="font-medium truncate"
+                className="font-mono tabular-nums truncate"
                 title={formatNumber(pool.liquidity.reserves.token0_amount)}
               >
                 {formatNumber(pool.liquidity.reserves.token0_amount)}
               </p>
             </div>
-            <div className="bg-gray-50 rounded p-2 min-w-0">
+            <div className="bg-muted rounded-sm p-2 min-w-0">
               <div className="flex items-center gap-1">
                 <p
-                  className="text-gray-600 truncate"
+                  className="text-muted-foreground truncate"
                   title={pool.tokens.token1.symbol}
                 >
                   {formatTokenSymbol(pool.tokens.token1.symbol)}
                 </p>
                 {isCBToken(pool.tokens.token1.symbol) && (
-                  <Badge className="text-xs px-1 py-0 bg-blue-100 text-blue-800">
+                  <Badge variant="outline">
                     CB
                   </Badge>
                 )}
               </div>
               <p
-                className="font-medium truncate"
+                className="font-mono tabular-nums truncate"
                 title={formatNumber(pool.liquidity.reserves.token1_amount)}
               >
                 {formatNumber(pool.liquidity.reserves.token1_amount)}
@@ -230,22 +229,22 @@ export function EnhancedPoolCard({
 
         {/* Emissions & Voting */}
         <div className="pt-2 border-t space-y-2">
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-2 text-[13px]">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-1">
-                <Zap className="w-3 h-3 text-yellow-600 flex-shrink-0" />
-                <p className="text-gray-600">Weekly Emissions</p>
+                <Zap className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                <p className="qn-label qn-label--muted">Weekly emissions</p>
               </div>
-              <p className="font-medium truncate">
+              <p className="font-mono tabular-nums truncate">
                 {formatCurrency(pool.gauge?.weekly_emissions || 0)}
               </p>
             </div>
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-1">
-                <Vote className="w-3 h-3 text-indigo-600 flex-shrink-0" />
-                <p className="text-gray-600">Total Votes</p>
+                <Vote className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                <p className="qn-label qn-label--muted">Total votes</p>
               </div>
-              <p className="font-medium truncate">
+              <p className="font-mono tabular-nums truncate">
                 {pool.voting?.votes
                   ? formatNumber(Number.parseFloat(pool.voting.votes) / 1e18)
                   : "N/A"}
@@ -255,19 +254,19 @@ export function EnhancedPoolCard({
 
           {/* Voting Rewards Breakdown - Only show if voting data exists */}
           {pool.voting?.rewards && (
-            <div className="bg-blue-50 rounded p-2 space-y-1">
-              <p className="text-xs font-medium text-blue-900">
-                Voting Rewards
+            <div className="bg-muted rounded-sm p-2 space-y-1">
+              <p className="qn-label qn-label--muted">
+                Voting rewards
               </p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-2 gap-2 text-[13px]">
                 <div className="min-w-0">
-                  <p className="text-blue-700 truncate">
+                  <p className="text-foreground truncate">
                     Fees:{" "}
                     {formatCurrency(pool.voting.rewards.fees.total_usd || 0)}
                   </p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-blue-700 truncate">
+                  <p className="text-foreground truncate">
                     Incentives:{" "}
                     {formatCurrency(
                       pool.voting.rewards.incentives.total_usd || 0
@@ -282,7 +281,7 @@ export function EnhancedPoolCard({
         {showActions && (
           <div className="pt-2">
             <Button className="w-full" size="sm">
-              Add to Strategy
+              Add to strategy
             </Button>
           </div>
         )}

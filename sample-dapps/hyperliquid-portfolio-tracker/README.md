@@ -51,8 +51,9 @@ cp .env.example .env
 2. Click the **Connect** button
 3. In the App Frameworks section, select **React** and change `using` to **Vite**
 4. Copy `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to your `.env` file
-5. Navigate to **SQL Editor** in the Supabase dashboard
-6. Paste the contents of `supabase/schema.sql` and click **Run**
+5. Set `SUPABASE_SECRET_KEY` to a backend secret from the same project. Only the indexer uses this key. Never put it in a `VITE_` variable.
+6. Navigate to **SQL Editor** in the Supabase dashboard
+7. In a fresh test project, paste the contents of `supabase/schema.sql` and click **Run**
 
 ### Setup Quicknode Endpoint
 
@@ -69,7 +70,8 @@ Your `.env` should look like:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_ANON_KEY=your-publishable-key
+SUPABASE_SECRET_KEY=your-server-only-secret
 QUICKNODE_API_URL=https://your-endpoint.hype-mainnet.quiknode.pro/info
 QUICKNODE_API_TOKEN=your-auth-token
 ```
@@ -102,7 +104,7 @@ Open [http://localhost:5173](http://localhost:5173) with your browser and search
 4. View live position data, profit & loss, margin usage, and vault holdings
 5. Search for different wallet addresses to track multiple accounts
 
-The indexer will start fetching data (every 500ms) when you search for your first wallet address. Frontend updates data every 1 second. 
+The indexer starts fetching data after the first wallet request. Both the indexer and the visible dashboard wait one second after each refresh before polling again. The demo tracks one wallet at a time and replaces the previous wallet’s data on a switch. Use an isolated test project. The indexer upserts one current snapshot per wallet. Start with the new schema in a fresh project if your existing table allows multiple rows per wallet.
 
 ## Architecture
 
@@ -129,9 +131,9 @@ supabase/
 
 **Data Flow:**
 1. User enters wallet address → Frontend stores request in database
-2. Indexer detects request (polls every 500ms) → Switches to new wallet
+2. Indexer detects request (polls after each refresh) → Switches to new wallet
 3. Indexer fetches data from Quicknode endpoint → Stores in database
-4. Frontend polls database (every 1000ms) → UI updates with live data
+4. Visible frontend waits one second between refreshes → UI updates with live data
 
 **Components:**
 - **Indexer** - Node.js process that fetches data from 5 Hyperliquid endpoints (account state, positions, vaults, spot balances, delegations) and stores it in PostgreSQL

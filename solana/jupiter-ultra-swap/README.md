@@ -4,6 +4,8 @@
 
 A single-page Solana swap UI demonstrating token swaps using Jupiter Ultra API, Quicknode RPC, Solana Wallet Adapter, and Solana Kit.
 
+You can preview a quote without connecting a wallet. Connect a funded wallet to sign and execute a swap.
+
 ## Features
 
 - Connect Solana wallet (Phantom, Backpack, Solflare)

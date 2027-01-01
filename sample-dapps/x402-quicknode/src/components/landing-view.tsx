@@ -1,39 +1,44 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Heading } from "@/components/ui/heading";
-import { Highlight } from "@/components/ui/highlight";
 import { Section } from "@/components/ui/section";
-import { ConnectKitButton } from "connectkit";
+import { QnEmptyState } from "@/qn-kit/react";
+import { Header } from "./header";
+
+const STEPS = [
+  { title: "Connect a wallet", description: "Any browser wallet or a Coinbase smart wallet, on Base Sepolia." },
+  { title: "Authenticate with SIWE", description: "Sign a message to prove you own the wallet. No tokens are spent." },
+  { title: "Get testnet USDC", description: "Request testnet USDC from the faucet to pay for credits." },
+  { title: "Call a method", description: "Run JSON-RPC or REST methods on five networks. Credits are bought for you when you run out." },
+];
 
 export function LandingView() {
   return (
-    <Section
-      dotGrid
-      dotGridClassName="mask-t-from-40%"
-      className="min-h-[calc(100vh-57px)]"
-    >
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 text-center md:px-8">
-        <Badge>X402 ON QUICKNODE</Badge>
-        <Heading level={2}>
-          Pay-per-Request Access to <Highlight>130+ Chains</Highlight>
-        </Heading>
-        <p className="text-base text-(--foreground-medium)">
-          No account, API keys, or subscription needed. Connect a wallet,
-          authenticate with SIWE, and start making RPC calls — pay only for what
-          you use with USDC.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <ConnectKitButton.Custom>
-            {({ show }) => (
-              <Button size="lg" onClick={show}>
-                Connect Wallet to Try
-              </Button>
-            )}
-          </ConnectKitButton.Custom>
+    <Section className="grid gap-10">
+      <QnEmptyState
+        title="Pay-per-request access to 130+ chains"
+        description="No account, API keys, or subscription needed. Connect a wallet, authenticate with SIWE, and start making RPC calls. Pay only for what you use, with USDC."
+        action={<Header variant="secondary" size="sm" label="Connect wallet to try" />}
+      />
+
+      <section className="qn-section" aria-labelledby="how-it-works">
+        <div className="qn-section__head">
+          <div>
+            <h2 id="how-it-works" className="qn-section__title">How it works</h2>
+            <p className="qn-section__desc">Every request is paid for with an EVM signature, through <code className="qn-mono">@x402/fetch</code>. More in <a className="qn-inline-link" href="https://github.com/quiknode-labs/qn-x402-examples" target="_blank" rel="noopener noreferrer">qn-x402-examples</a>.</p>
+          </div>
+          <Badge>x402 on Quicknode</Badge>
         </div>
-      </div>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="qn-card qn-card--app">
+              <span className="qn-label qn-label--muted">Step {i + 1}</span>
+              <p className="mt-3 text-base">{step.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </Section>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import type { Address } from "viem"
 import { useVerifiedTokens } from "./use-verified-tokens"
-import { MOCK_TOKENS, getCovalentChainName } from "@/lib/config"
+import { getCovalentChainName } from "@/lib/config"
 import type { Token, ApiStatus, SupportedChainId } from "@/types"
 import { APP_CONFIG } from "@/types"
 import { logger } from "@/lib/logger"
@@ -32,27 +32,19 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
   const [error, setError] = useState<string | null>(null)
   const [apiStatus, setApiStatus] = useState<ApiStatus>('untested')
   
-  const { isTokenVerified, loading: verifiedLoading, apiStatus: verifiedApiStatus, isReady: verificationReady } = useVerifiedTokens(chainId)
-  const prevAddressRef = useRef<string | undefined>(address)
+  const { isTokenVerified, loading: verifiedLoading, error: verificationError,
+    isReady: verificationReady, refetch: retryCatalog } = useVerifiedTokens(chainId)
+  const requestId = useRef(0)
 
   const cacheKey = useMemo(() => `${address}-${chainId}`, [address, chainId])
 
-  // Clear tokens and reset state when address changes
-  useEffect(() => {
-    if (prevAddressRef.current !== address) {
-      setTokens([])
-      setError(null)
-      setApiStatus('untested')
-      prevAddressRef.current = address
-    }
-  }, [address])
-
   const fetchTokens = useCallback(async () => {
-    if (!address) return
-    
-    // Wait for verified tokens to be ready before filtering
-    if (!verificationReady) {
-      console.log('🔄 Waiting for token verification to be ready...')
+    const id = ++requestId.current
+    setError(null)
+    if (!address || !verificationReady) {
+      setTokens([])
+      setLoading(false)
+      setApiStatus('untested')
       return
     }
 
@@ -60,11 +52,13 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
     const cached = cache.get(cacheKey)
     if (cached && Date.now() - cached.timestamp < APP_CONFIG.CACHE_TTL && cached.version === tokenCacheVersion) {
       console.log(`📋 Loading tokens from cache for ${address}:`, cached.data.length, 'tokens')
-      setTokens(cached.data)
+      setTokens(cached.data.filter(token => isTokenVerified(token.contract_address)))
+      setLoading(false)
       setApiStatus('working')
       return
     }
 
+    setTokens([])
     setLoading(true)
     setError(null)
 
@@ -79,6 +73,7 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
       }
 
       const data = await response.json()
+      if (id !== requestId.current) return
 
       if (data && data.items) {
         setApiStatus('working')
@@ -110,7 +105,7 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
                 contract_address: String(tokenObj.contract_address) as Address,
                 contract_name: String(tokenObj.contract_name || "Unknown Token"),
                 contract_ticker_symbol: String(tokenObj.contract_ticker_symbol || "???"),
-                contract_decimals: Number(tokenObj.contract_decimals || 18),
+                contract_decimals: Number(tokenObj.contract_decimals ?? 18),
                 logo_urls: {
                   token_logo_url: String(
                     (tokenObj.logo_urls as { token_logo_url?: string })?.token_logo_url ||
@@ -128,11 +123,6 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
 
         console.log(`✅ Filtered ${data.items.length} raw tokens down to ${filteredTokens.length} verified tokens`)
         
-        if (filteredTokens.length === 0) {
-          console.log(`⚠️ No valid ERC-20 tokens found for ${address} on chain ${chainId}`)
-          setError("No valid ERC-20 tokens found in this wallet")
-        }
-        
         setTokens(filteredTokens)
         
         // Cache the result with version
@@ -147,34 +137,32 @@ export function useTokenBalances(address: string | undefined, chainId: Supported
         throw new Error("No token data received from API - response.data is null")
       }
     } catch (err: unknown) {
+      if (id !== requestId.current) return
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred'
       logger.apiError('GET', `/api/covalent?chain=${getCovalentChainName(chainId)}&address=${address}`, err)
       setError(`Failed to fetch tokens: ${errorMessage}`)
       setApiStatus('failed')
 
-      // Fallback to mock data on API error
-      logger.warn("Falling back to mock data due to API error")
-      const filteredTokens = MOCK_TOKENS.filter(
-        (token) => !token.native_token && token.supports_erc.includes("erc20") && token.quote > 0,
-      ).sort((a, b) => b.quote - a.quote)
-
-      setTokens(filteredTokens)
+      setTokens([])
     } finally {
-      setLoading(false)
+      if (id === requestId.current) setLoading(false)
     }
   }, [address, chainId, isTokenVerified, verificationReady, cacheKey])
 
   useEffect(() => {
-    fetchTokens()
+    void fetchTokens()
+    return () => { requestId.current++ }
   }, [fetchTokens])
 
   return {
-    tokens,
+    tokens: verificationReady ? tokens : [],
     loading: loading || verifiedLoading,
-    error,
+    error: verificationError ?? error,
     apiStatus,
-    verificationStatus: verifiedApiStatus,
-    refetch: fetchTokens,
-    verificationReady, // Export so components know when filtering is ready
+    refetch: () => {
+      cache.delete(cacheKey)
+      if (!verificationReady) retryCatalog()
+      else void fetchTokens()
+    },
   }
 }

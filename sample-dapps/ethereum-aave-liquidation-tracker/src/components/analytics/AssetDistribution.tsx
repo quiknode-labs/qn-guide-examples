@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TimeRangeSwitch } from "./TimeRangeSwitch";
 import {
   PieChart,
   Pie,
@@ -11,21 +11,22 @@ import {
 } from "recharts";
 import { useAssetDistribution } from "@/hooks/useAssetDistribution";
 import { formatNumber } from "@/lib/utils";
-
-const COLORS = [
-  "hsl(215, 70%, 50%)",
-  "hsl(25, 70%, 50%)",
-  "hsl(145, 70%, 50%)",
-  "hsl(195, 70%, 50%)",
-  "hsl(355, 70%, 50%)",
-];
+import { useQnChartTheme } from "@/qn-kit/adapters/chart";
+import { QnEmptyState, QnErrorState, QnSkeletonRows } from "@/qn-kit/react";
 
 export function AssetDistribution() {
   const [timeRange, setTimeRange] = useState<"24h" | "7d" | "30d" | "365d">(
     "365d"
   );
-  const { data: { topCollateralAssets, topDebtAssets } = {} } =
-    useAssetDistribution(timeRange);
+  const {
+    data: { topCollateralAssets, topDebtAssets } = {},
+    isLoading,
+    error,
+    refetch,
+  } = useAssetDistribution(timeRange);
+  // Series colours from the kit tokens (--qn-chart-1…5), re-read when the theme toggles.
+  const theme = useQnChartTheme();
+  const COLORS = theme.series;
 
   interface Asset {
     symbol: string;
@@ -49,7 +50,9 @@ export function AssetDistribution() {
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        {data && data.length > 0 ? (
+        {isLoading ? (
+          <QnSkeletonRows rows={6} height={28} />
+        ) : data && data.length > 0 ? (
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
@@ -63,26 +66,38 @@ export function AssetDistribution() {
                 label={({ symbol, percentage }) =>
                   `${symbol} (${percentage.toFixed(1)}%)`
                 }
+                labelLine={{ stroke: theme.axis }}
+                style={{ fontFamily: theme.fontMono, fontSize: 11 }}
               >
                 {data?.map((_: Asset, index: number) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={COLORS[index % COLORS.length]}
-                    stroke="none"
+                    stroke={theme.background}
                   />
                 ))}
               </Pie>
               <Tooltip
                 formatter={(value: number) => `$${formatNumber(value, 2)}`}
                 labelFormatter={(label) => `Asset: ${label}`}
+                contentStyle={{
+                  backgroundColor: theme.tooltipBackground,
+                  border: `1px solid ${theme.tooltipBorder}`,
+                  borderRadius: 2,
+                  fontSize: 13,
+                  fontFamily: theme.fontSans,
+                }}
+                itemStyle={{ color: theme.text }}
               />
-              <Legend />
+              <Legend wrapperStyle={{ fontSize: 13, fontFamily: theme.fontSans, color: theme.text }} />
             </PieChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-            No liquidations in this period
-          </div>
+          <QnEmptyState
+            bordered={false}
+            title="No liquidations in this period"
+            description="Pick a longer range, such as 1y."
+          />
         )}
       </CardContent>
     </Card>
@@ -90,26 +105,28 @@ export function AssetDistribution() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <Tabs
-          value={timeRange}
-          onValueChange={(v) => setTimeRange(v as typeof timeRange)}
-        >
-          <TabsList>
-            <TabsTrigger value="24h">24h</TabsTrigger>
-            <TabsTrigger value="7d">7d</TabsTrigger>
-            <TabsTrigger value="30d">30d</TabsTrigger>
-            <TabsTrigger value="365d">1y</TabsTrigger>
-          </TabsList>
-        </Tabs>
+      <div className="qn-section__head">
+        <div>
+          <h2 className="qn-section__title">Asset distribution</h2>
+          <p className="qn-section__desc">Share of liquidated value by collateral and debt asset</p>
+        </div>
+        <TimeRangeSwitch value={timeRange} onChange={setTimeRange} />
       </div>
+      {error ? (
+        <QnErrorState
+          title="Couldn't load the asset distribution"
+          error={error instanceof Error ? error : (error as { message?: string })?.message ?? error}
+          onRetry={() => refetch()}
+        />
+      ) : (
       <div className="grid gap-4 md:grid-cols-2">
         {renderDistributionChart(
-          "Collateral Asset Distribution",
+          "Collateral asset distribution",
           topCollateralAssets
         )}
-        {renderDistributionChart("Debt Asset Distribution", topDebtAssets)}
+        {renderDistributionChart("Debt asset distribution", topDebtAssets)}
       </div>
+      )}
     </div>
   );
 }

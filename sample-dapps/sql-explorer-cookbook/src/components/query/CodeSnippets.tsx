@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { Highlight, themes } from "prism-react-renderer";
+import { Highlight, type PrismTheme } from "prism-react-renderer";
 import CopyButton from "@/components/ui/CopyButton";
 import { generateCurl, generateTypeScript, generatePython } from "@/lib/snippets";
 
@@ -13,6 +13,22 @@ interface CodeSnippetsProps {
 type Tab = "SQL" | "curl" | "TypeScript" | "Python";
 
 const TABS: Tab[] = ["SQL", "curl", "TypeScript", "Python"];
+
+// Syntax colours from the kit's code tokens (the same console look as quicknode.com).
+const qnCodeTheme: PrismTheme = {
+  plain: { color: "var(--qn-code-default)", backgroundColor: "transparent" },
+  styles: [
+    { types: ["comment", "prolog", "doctype", "cdata"], style: { color: "var(--qn-code-comment)" } },
+    { types: ["keyword", "operator", "important", "atrule"], style: { color: "var(--qn-code-keyword)" } },
+    { types: ["string", "char", "attr-value", "regex", "url"], style: { color: "var(--qn-code-string)" } },
+    { types: ["number", "boolean", "constant", "symbol"], style: { color: "var(--qn-code-constant)" } },
+    { types: ["function", "builtin"], style: { color: "var(--qn-code-function)" } },
+    { types: ["class-name", "type", "namespace"], style: { color: "var(--qn-code-type)" } },
+    { types: ["variable", "property", "parameter"], style: { color: "var(--qn-code-variable)" } },
+    { types: ["tag", "selector", "attr-name"], style: { color: "var(--qn-code-markup)" } },
+    { types: ["punctuation"], style: { color: "var(--qn-code-default)" } },
+  ],
+};
 
 function getLanguage(tab: Tab): string {
   switch (tab) {
@@ -39,18 +55,19 @@ export default function CodeSnippets({ sql }: CodeSnippetsProps) {
   const language = getLanguage(activeTab);
 
   return (
-    <div className="rounded-lg border border-[var(--color-border)] overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2">
-        <div className="flex">
+    <figure className="qn-code">
+      <div className="qn-code__bar">
+        <div className="flex gap-4" role="tablist" aria-label="Snippet language">
           {TABS.map((tab) => (
             <button
               key={tab}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
               className={clsx(
-                "px-3 py-2 text-xs font-medium transition-colors",
-                activeTab === tab
-                  ? "border-b-2 border-[var(--color-brand)] text-[var(--color-brand)]"
-                  : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+                "qn-code__label border-0 bg-transparent p-0 cursor-pointer",
+                activeTab === tab ? "text-[color:var(--qn-code-default)]" : "hover:text-[color:var(--qn-code-default)]"
               )}
             >
               {tab}
@@ -59,10 +76,10 @@ export default function CodeSnippets({ sql }: CodeSnippetsProps) {
         </div>
         <CopyButton text={code} />
       </div>
-      <div className="max-h-80 overflow-auto bg-gray-950 p-4">
-        <Highlight theme={themes.oneDark} code={code} language={language}>
+      <div className="max-h-80 overflow-auto">
+        <Highlight theme={qnCodeTheme} code={code} language={language}>
           {({ tokens, getLineProps, getTokenProps }) => (
-            <pre className="text-xs font-mono leading-relaxed">
+            <pre>
               {tokens.map((line, i) => (
                 <div key={i} {...getLineProps({ line })}>
                   {line.map((token, key) => (
@@ -74,6 +91,6 @@ export default function CodeSnippets({ sql }: CodeSnippetsProps) {
           )}
         </Highlight>
       </div>
-    </div>
+    </figure>
   );
 }

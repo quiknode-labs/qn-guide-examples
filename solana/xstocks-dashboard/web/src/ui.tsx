@@ -1,50 +1,42 @@
-// Small UI kit for the dashboard. Styles come from the tokens in app.css.
+// Small UI layer for the dashboard. Every piece renders the Quicknode sample app kit (qn-* classes,
+// see qn-kit/QN-KIT.md), so the components below keep their names and props and only the look changes.
 import {
   createContext, useContext, useEffect, useState, useSyncExternalStore,
   type ReactNode, type KeyboardEvent, type ElementType,
 } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { QnAlert, QnSelect } from "../../qn-kit/react";
+import { IconAlert, IconInfo, IconX } from "../../qn-kit/react/icons";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 type Feedback = "info" | "success" | "warning" | "error";
-const FEEDBACK_BG: Record<Feedback, string> = {
-  info: "bg-(--info)",
-  success: "bg-(--success)",
-  warning: "bg-(--warning)",
-  error: "bg-(--error)",
-};
+const TONE = { info: "info", success: "success", warning: "warning", error: "destructive" } as const;
 
 // ---- layout and type ----------------------------------------------------------------------
 
-const PANEL_PADDING = { none: "", sm: "p-2", base: "p-4", lg: "p-8" } as const;
+const PANEL_PADDING = { none: "p-0", sm: "p-2", base: "", lg: "p-8" } as const;
 
-/** Square surface with a 1px border. `ink` draws the dark frame with a 4px bottom edge. */
-export function Panel({ size = "base", ink = false, className, children }: {
+/** A kit card: hairline border, radius 2, no shadow. `ink` is kept for older call sites and has no effect. */
+export function Panel({ size = "base", className, children }: {
   size?: keyof typeof PANEL_PADDING;
   ink?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "relative flex flex-col items-start border bg-(--background) text-left",
-        ink ? "border-(--foreground) border-b-4" : "border-(--border)",
-        PANEL_PADDING[size],
-        className,
-      )}
-    >
+    <div className={cn("qn-card qn-card--app relative flex flex-col items-start text-left", PANEL_PADDING[size], className)}>
       {children}
     </div>
   );
 }
 
-const HEADING_SIZES = { 1: "text-4xl lg:text-5xl", 2: "text-4xl lg:text-5xl", 3: "text-2xl lg:text-3xl", 4: "text-xl lg:text-2xl", 5: "text-lg lg:text-xl", 6: "text-base lg:text-lg" } as const;
-const FIXED_SIZES = { lg: "text-lg", xl: "text-xl", "2xl": "text-2xl", "3xl": "text-3xl" } as const;
+// Type ladder from the kit: app title 28, section 22, card title 16.
+const HEADING_SIZES = { 1: "text-[28px] leading-tight", 2: "text-[28px] leading-tight", 3: "text-[22px] leading-snug", 4: "text-base", 5: "text-base", 6: "text-sm" } as const;
+const FIXED_SIZES = { lg: "text-base", xl: "text-base", "2xl": "text-[22px] leading-snug", "3xl": "text-[22px] leading-snug" } as const;
 
 export function Heading({ level = 2, size, className, children }: {
   level?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -56,7 +48,7 @@ export function Heading({ level = 2, size, className, children }: {
   return <Tag className={cn("text-(--foreground)", size ? FIXED_SIZES[size] : HEADING_SIZES[level], className)}>{children}</Tag>;
 }
 
-/** Quicknode symbol. Inherits the text color. */
+/** Quicknode symbol. Inherits the text color. The app header now uses the kit's wordmark. */
 export function Logo({ className, ...rest }: { className?: string; "aria-label"?: string }) {
   return (
     <svg viewBox="0 0 372 348" className={className} role="img" {...rest}>
@@ -70,16 +62,12 @@ export function Logo({ className, ...rest }: { className?: string; "aria-label"?
 
 // ---- labels and status --------------------------------------------------------------------
 
-/** Mono uppercase marker. String children get the "// " prefix. */
+/** Mono uppercase marker (kit badge). */
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span className={cn("inline-flex w-fit items-center px-2 py-1 font-mono text-xs uppercase whitespace-nowrap text-(--foreground-light) ring-1 ring-(--border) ring-inset", className)}>
-      {typeof children === "string" ? <><span aria-hidden="true">//&nbsp;</span>{children}</> : children}
-    </span>
-  );
+  return <span className={cn("qn-badge qn-badge--outline w-fit whitespace-nowrap", className)}>{children}</span>;
 }
 
-/** Mono label for qualifiers and filter chips. `onDismiss` adds a remove button. */
+/** A qualifier badge, or a filter chip when it has a swatch or `onDismiss`. */
 export function Tag({ label, size = "xsm", leftAccessory, onDismiss, className }: {
   label: string;
   size?: "xsm" | "sm";
@@ -87,70 +75,63 @@ export function Tag({ label, size = "xsm", leftAccessory, onDismiss, className }
   onDismiss?: () => void;
   className?: string;
 }) {
+  if (!onDismiss && !leftAccessory && size === "xsm") {
+    return <span className={cn("qn-badge qn-badge--warning w-fit whitespace-nowrap", className)}>{label}</span>;
+  }
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit items-center bg-(--background-elevated) font-mono uppercase whitespace-nowrap text-(--foreground) ring-1 ring-(--border) ring-inset",
-        size === "sm" ? "gap-1.5 px-2 py-1 text-sm" : "gap-1 px-1 text-xs",
-        className,
-      )}
-    >
+    <span className={cn("qn-chip xs-num w-fit whitespace-nowrap", !onDismiss && "pr-2", className)}>
       {leftAccessory}
       {label}
       {onDismiss ? (
-        <button type="button" onClick={onDismiss} aria-label={`Remove ${label}`} className="cursor-pointer px-0.5 leading-none text-(--foreground-medium) hover:text-(--foreground)">
-          ×
+        <button type="button" onClick={onDismiss} aria-label={`Remove ${label}`}>
+          <IconX size={12} />
         </button>
       ) : null}
     </span>
   );
 }
 
-/** One state for one object, on a feedback fill. */
+const DOT = { info: "qn-dot qn-dot--idle", success: "qn-dot", warning: "qn-dot qn-dot--warning", error: "qn-dot qn-dot--down" } as const;
+
+/** One state for one object: a status dot and a label. */
 export function Status({ variant = "info", label, size = "xsm" }: { variant?: Feedback; label: string; size?: "xsm" | "sm" }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 border border-(--feedback-foreground) whitespace-nowrap text-(--feedback-foreground)",
-        FEEDBACK_BG[variant],
-        size === "sm" ? "h-6 px-2 text-sm" : "h-4 px-1 text-xs",
-      )}
-    >
-      <span aria-hidden="true" className="h-1.5 w-1.5 bg-(--feedback-foreground)" />
+    <span className={cn("inline-flex items-center gap-2 whitespace-nowrap text-(--foreground)", size === "sm" ? "text-sm" : "text-xs")}>
+      <span aria-hidden="true" className={DOT[variant]} />
       {label}
     </span>
   );
 }
 
-/** Inline feedback banner with a hatch strip along the bottom. */
+/** Inline feedback banner (kit alert). */
 export function Message({ variant = "info", title, description }: { variant?: Feedback; title?: string; description?: string }) {
   return (
-    <div role={variant === "error" ? "alert" : "status"} className={cn("flex flex-col text-(--feedback-foreground)", FEEDBACK_BG[variant])}>
-      <div className="border border-(--feedback-foreground) px-3 py-3 text-sm">
-        {title ? <span className="mr-1 font-semibold">{title}</span> : null}
-        {description}
-      </div>
-      <div aria-hidden="true" className="xs-hatch h-1 border-x border-b border-(--feedback-foreground)" />
-    </div>
+    <QnAlert tone={TONE[variant]} title={title ?? description}>
+      {title && description ? <p>{description}</p> : null}
+    </QnAlert>
   );
 }
 
+/** Small inline spinner for one step in progress. Whole views use skeletons instead. */
 export function Loader({ label = "Loading", size = "xsm" }: { label?: string; size?: "xsm" | "base" }) {
+  const px = size === "base" ? 20 : 14;
   return (
-    <span role="status" aria-label={label} className={cn("xs-loader inline-flex items-center gap-0.5", size === "base" && "border border-(--foreground) bg-(--background-elevated) p-2")}>
-      <span className="h-1.5 w-1.5 bg-(--foreground)" />
-      <span className="h-1.5 w-1.5 bg-(--foreground)" />
-      <span className="h-1.5 w-1.5 bg-(--foreground)" />
+    <span role="status" aria-label={label} className="qn-spinner text-(--foreground-medium)">
+      <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 1-9 9" />
+      </svg>
     </span>
   );
 }
 
-/** Determinate bar: hatched track, solid fill. */
+/** Determinate bar (kit progress). */
 export function Progress({ value, max = 100, ...rest }: { value: number; max?: number; "aria-label"?: string }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} {...rest} className="xs-hatch relative h-2 w-full border border-(--foreground) text-(--grid)">
-      {pct > 0 ? <div className="absolute inset-y-[-1px] left-[-1px] border border-(--foreground) bg-(--foreground)" style={{ width: `calc(${pct}% + 2px)` }} /> : null}
+    <div className="qn-progress w-full">
+      <div role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} {...rest} className="qn-progress__track">
+        <div className="qn-progress__fill" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }
@@ -166,6 +147,12 @@ export function RollingNumber({ children }: { children: string }) {
 
 // ---- controls -----------------------------------------------------------------------------
 
+const BUTTON = {
+  primary: "qn-btn qn-btn--default qn-btn--size-xs",
+  secondary: "qn-btn qn-btn--secondary qn-btn--size-xs",
+  link: "qn-link qn-link--inline cursor-pointer border-x-0 border-t-0 bg-transparent",
+} as const;
+
 export function Button({ variant = "primary", type = "button", onClick, children, className }: {
   variant?: "primary" | "secondary" | "link";
   type?: "button" | "submit";
@@ -174,19 +161,7 @@ export function Button({ variant = "primary", type = "button", onClick, children
   className?: string;
 }) {
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      className={cn(
-        "inline-flex cursor-pointer items-center justify-center whitespace-nowrap transition-colors",
-        variant === "link"
-          ? "text-sm text-(--foreground) underline decoration-(--foreground-light) underline-offset-4 hover:decoration-(--foreground)"
-          : "h-8 px-3 font-mono text-xs uppercase",
-        variant === "primary" && "bg-(--background-inverted) text-(--foreground-inverted)",
-        variant === "secondary" && "bg-(--background) text-(--foreground) ring-1 ring-(--foreground) ring-inset hover:bg-(--hover)",
-        className,
-      )}
-    >
+    <button type={type} onClick={onClick} className={cn(BUTTON[variant], "whitespace-nowrap", className)}>
       {children}
     </button>
   );
@@ -195,15 +170,12 @@ export function Button({ variant = "primary", type = "button", onClick, children
 /** Label above a control. The <label> wraps the control, so they are linked without ids. */
 export function Field({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <label className={cn("flex flex-col gap-1.5 text-sm text-(--foreground)", className)}>
-      <span>{label}</span>
+    <label className={cn("qn-field", className)}>
+      <span className="qn-field__label">{label}</span>
       {children}
     </label>
   );
 }
-
-const CONTROL =
-  "h-8 w-full border border-(--border) bg-(--background) px-3 text-sm text-(--foreground) shadow-[0_1px_0_0_var(--border)] outline-none transition-colors hover:border-(--foreground-light) focus:border-(--foreground) focus:shadow-[0_2px_0_0_var(--accent)]";
 
 export function TextInput({ value, onValueChange, ...rest }: {
   value: string;
@@ -215,12 +187,12 @@ export function TextInput({ value, onValueChange, ...rest }: {
   step?: number;
   spellCheck?: boolean;
 }) {
-  return <input {...rest} value={value} onChange={(event) => onValueChange(event.target.value)} className={cn(CONTROL, "placeholder:text-(--foreground-light)")} />;
+  return <input {...rest} value={value} onChange={(event) => onValueChange(event.target.value)} className="qn-input qn-input--sm w-full" />;
 }
 
 export interface SelectItem { value: string; label: string; secondaryLabel?: string }
 
-/** Native select, styled to match the text input. */
+/** Native select (kit select). */
 export function Select({ items, value, onValueChange, placeholder, ...rest }: {
   items: SelectItem[];
   value: string;
@@ -229,23 +201,18 @@ export function Select({ items, value, onValueChange, placeholder, ...rest }: {
   "aria-label"?: string;
 }) {
   return (
-    <span className="relative block w-full">
-      <select {...rest} value={value} onChange={(event) => onValueChange(event.target.value)} className={cn(CONTROL, "cursor-pointer appearance-none pr-8")}>
-        {placeholder ? <option value="" disabled>{placeholder}</option> : null}
-        {items.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.secondaryLabel ? `${item.label} · ${item.secondaryLabel}` : item.label}
-          </option>
-        ))}
-      </select>
-      <svg aria-hidden="true" viewBox="0 0 10 6" className="pointer-events-none absolute top-1/2 right-3 h-1.5 w-2.5 -translate-y-1/2 text-(--foreground)">
-        <path d="M0 0 L5 6 L10 0" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-    </span>
+    <QnSelect {...rest} value={value} onChange={(event) => onValueChange(event.target.value)}>
+      {placeholder ? <option value="" disabled>{placeholder}</option> : null}
+      {items.map((item) => (
+        <option key={item.value} value={item.value}>
+          {item.secondaryLabel ? `${item.label} · ${item.secondaryLabel}` : item.label}
+        </option>
+      ))}
+    </QnSelect>
   );
 }
 
-/** Tab strip for peer views. Controlled: the parent owns `active`. Arrow keys move between tabs. */
+/** Switch between peer views (kit segmented control). Controlled: the parent owns `active`. Arrow keys move between options. */
 export function TabController({ tabs, active, onChange, ...rest }: {
   tabs: string[];
   active: number;
@@ -258,24 +225,13 @@ export function TabController({ tabs, active, onChange, ...rest }: {
     onChange((active + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length);
   };
   return (
-    <div role="tablist" {...rest} onKeyDown={onKeyDown} className="flex border-b border-(--border)">
+    <span role="group" {...rest} onKeyDown={onKeyDown} className="qn-segmented max-w-full overflow-x-auto">
       {tabs.map((tab, index) => (
-        <button
-          key={tab}
-          type="button"
-          role="tab"
-          aria-selected={index === active}
-          tabIndex={index === active ? 0 : -1}
-          onClick={() => onChange(index)}
-          className={cn(
-            "h-8 cursor-pointer px-3 font-mono text-xs uppercase whitespace-nowrap text-(--foreground)",
-            index === active ? "xs-selected-fade" : "hover:bg-(--hover)",
-          )}
-        >
+        <button key={tab} type="button" aria-pressed={index === active} onClick={() => onChange(index)}>
           {tab}
         </button>
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -283,12 +239,12 @@ export function TabController({ tabs, active, onChange, ...rest }: {
 
 const RowPress = createContext<((value: string) => void) | undefined>(undefined);
 type Align = "left" | "right" | "center";
-const ALIGN = { left: "text-left", right: "text-right", center: "text-center" } as const;
+const ALIGN = { left: "", right: "is-numeric", center: "text-center" } as const;
 
 function TableRoot({ onRowPress, className, children }: { onRowPress?: (value: string) => void; hasBorder?: boolean; className?: string; children: ReactNode }) {
   return (
     <RowPress.Provider value={onRowPress}>
-      <table className={cn("w-full border-collapse text-(--foreground)", className)}>{children}</table>
+      <table className={cn("qn-table qn-table--dense w-full", className)}>{children}</table>
     </RowPress.Provider>
   );
 }
@@ -302,7 +258,7 @@ function Header({ children }: { children: ReactNode }) {
 }
 
 function Column({ align = "left", children }: { align?: Align; children: ReactNode }) {
-  return <th className={cn("h-10 bg-(--background-elevated) px-4 text-sm font-normal whitespace-nowrap", ALIGN[align])}>{children}</th>;
+  return <th className={ALIGN[align]}>{children}</th>;
 }
 
 function Body({ children }: { children: ReactNode }) {
@@ -318,7 +274,7 @@ function Row({ value, onPress, children }: { value?: string; onPress?: () => voi
       onClick={press}
       onKeyDown={press ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); press(); } } : undefined}
       tabIndex={press ? 0 : undefined}
-      className={cn("border-b border-(--border) last:border-b-0", press && "cursor-pointer hover:bg-(--hover)")}
+      className={cn(press && "cursor-pointer")}
     >
       {children}
     </tr>
@@ -326,7 +282,7 @@ function Row({ value, onPress, children }: { value?: string; onPress?: () => voi
 }
 
 function Cell({ align = "left", children }: { align?: Align; children?: ReactNode }) {
-  return <td className={cn("h-12 px-4 align-middle", ALIGN[align])}>{children}</td>;
+  return <td className={cn("h-10 whitespace-nowrap", ALIGN[align])}>{children}</td>;
 }
 
 export const Table = Object.assign(TableRoot, { Header, Column, Body, Row, Cell });
@@ -360,19 +316,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <div className="fixed right-6 bottom-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col gap-2">
-        {items.map((item) => (
-          <div key={item.id} role={item.variant === "warning" || item.variant === "error" ? "alert" : "status"} className={cn("xs-toast flex flex-col text-(--feedback-foreground)", FEEDBACK_BG[item.variant])}>
-            <div className="flex items-start gap-3 border border-(--feedback-foreground) px-3 py-3">
-              <div className="flex flex-1 flex-col gap-0.5 text-sm">
-                <span className="font-semibold">{item.title}</span>
-                {item.description ? <span className="opacity-70">{item.description}</span> : null}
+      <div className="qn-toaster qn-toaster--bottom-right">
+        {items.map((item) => {
+          const Icon = item.variant === "warning" || item.variant === "error" ? IconAlert : IconInfo;
+          return (
+            <div key={item.id} role={item.variant === "warning" || item.variant === "error" ? "alert" : "status"} className={cn("qn-toast", item.variant !== "info" && `qn-toast--${TONE[item.variant]}`)}>
+              <Icon size={16} className="qn-icon qn-toast__icon" />
+              <div className="qn-toast__body">
+                <p className="qn-toast__title">{item.title}</p>
+                {item.description ? <p className="qn-toast__description">{item.description}</p> : null}
               </div>
-              <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(item.id)} className="cursor-pointer leading-none">×</button>
+              <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(item.id)} className="qn-toast__close">
+                <IconX size={14} />
+              </button>
             </div>
-            <div aria-hidden="true" className="xs-hatch h-1 border-x border-b border-(--feedback-foreground)" />
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TimeRangeSwitch } from "./TimeRangeSwitch";
 import {
   LineChart,
   Line,
@@ -14,13 +14,24 @@ import {
 import { useLiquidationTrends } from "@/hooks/useLiquidationTrends";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/utils";
+import { useQnChartTheme } from "@/qn-kit/adapters/chart";
+import { QnEmptyState, QnErrorState, QnSkeletonRows } from "@/qn-kit/react";
 
 export function LiquidationTrends() {
   const [timeRange, setTimeRange] = useState<"24h" | "7d" | "30d" | "365d">(
     "365d"
   );
-  const { data: { liquidationsOverTime } = {} } =
-    useLiquidationTrends(timeRange);
+  const {
+    data: { liquidationsOverTime } = {},
+    isLoading,
+    error,
+    refetch,
+  } = useLiquidationTrends(timeRange);
+  // Chart colours from the kit tokens, re-read when the theme toggles. Profit is a gain: theme.up.
+  const theme = useQnChartTheme();
+  const valueColor = theme.series[0];
+  const profitColor = theme.up;
+  const axisTick = { fill: theme.mutedText, fontFamily: theme.fontMono, fontSize: 11 };
 
   const formatTimestamp = (timestamp: string) => {
     switch (timeRange) {
@@ -40,25 +51,21 @@ export function LiquidationTrends() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Liquidation Value Over Time</CardTitle>
+        <CardTitle>Liquidation value over time</CardTitle>
       </CardHeader>
       <CardContent>
-        <Tabs
-          value={timeRange}
-          onValueChange={(v) =>
-            setTimeRange(v as "24h" | "7d" | "30d" | "365d")
-          }
-          className="mb-4"
-        >
-          <TabsList>
-            <TabsTrigger value="24h">24h</TabsTrigger>
-            <TabsTrigger value="7d">7d</TabsTrigger>
-            <TabsTrigger value="30d">30d</TabsTrigger>
-            <TabsTrigger value="365d">1y</TabsTrigger>
-          </TabsList>
-          <TabsContent value={timeRange}>
-            <div className="rounded-lg border bg-card p-6">
-              {liquidationsOverTime && liquidationsOverTime.length > 0 ? (
+        <TimeRangeSwitch value={timeRange} onChange={setTimeRange} />
+          <div className="mt-4">
+            <div>
+              {isLoading ? (
+                <QnSkeletonRows rows={8} height={28} />
+              ) : error ? (
+                <QnErrorState
+                  title="Couldn't load liquidation trends"
+                  error={error instanceof Error ? error : (error as { message?: string })?.message ?? error}
+                  onRetry={() => refetch()}
+                />
+              ) : liquidationsOverTime && liquidationsOverTime.length > 0 ? (
                 <ResponsiveContainer width="100%" height={350}>
                   <LineChart
                     data={liquidationsOverTime}
@@ -66,32 +73,32 @@ export function LiquidationTrends() {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="hsl(var(--border))"
-                      opacity={0.2}
+                      stroke={theme.grid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="date"
                       tickFormatter={formatTimestamp}
-                      stroke="hsl(var(--muted-foreground))"
-                      fontSize={12}
+                      stroke={theme.axis}
+                      tick={axisTick}
                       tickMargin={10}
                     />
                     <YAxis
                       yAxisId="value"
                       tickFormatter={formatCurrency}
-                      stroke="hsl(215, 70%, 50%)"
-                      fontSize={12}
+                      stroke={theme.axis}
+                      tick={axisTick}
                       width={80}
                       tickCount={6}
                       label={{
-                        value: "Total Value (USD)",
+                        value: "Total value (USD)",
                         angle: -90,
                         position: "insideLeft",
                         offset: 10,
                         style: {
-                          fill: "hsl(215, 70%, 50%)",
+                          fill: valueColor,
                           fontSize: 12,
+                          fontFamily: theme.fontSans,
                         },
                       }}
                     />
@@ -99,47 +106,52 @@ export function LiquidationTrends() {
                       yAxisId="profit"
                       orientation="right"
                       tickFormatter={formatCurrency}
-                      stroke="hsl(142, 76%, 36%)"
-                      fontSize={12}
+                      stroke={theme.axis}
+                      tick={axisTick}
                       width={80}
                       tickCount={6}
                       label={{
-                        value: "Total Profit (USD)",
+                        value: "Total profit (USD)",
                         angle: 90,
                         position: "insideRight",
                         offset: 10,
                         style: {
-                          fill: "hsl(142, 76%, 36%)",
+                          fill: profitColor,
                           fontSize: 12,
+                          fontFamily: theme.fontSans,
                         },
                       }}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px",
+                        backgroundColor: theme.tooltipBackground,
+                        border: `1px solid ${theme.tooltipBorder}`,
+                        borderRadius: 2,
                         padding: "8px 12px",
-                        fontSize: "12px",
+                        fontSize: 13,
+                        fontFamily: theme.fontSans,
+                        color: theme.text,
                       }}
+                      labelStyle={{ color: theme.mutedText, fontFamily: theme.fontMono }}
                       labelFormatter={(label) =>
                         formatTimestamp(label as string)
                       }
                       formatter={(value: number, name: string) => {
                         const label =
                           name === "totalvalueusd"
-                            ? "Total Value"
-                            : "Total Profit";
+                            ? "Total value"
+                            : "Total profit";
                         return [formatCurrency(value), label];
                       }}
                     />
                     <Legend
                       verticalAlign="top"
                       height={36}
+                      wrapperStyle={{ fontSize: 13, fontFamily: theme.fontSans }}
                       formatter={(value) =>
                         value === "totalvalueusd"
-                          ? "Total Value"
-                          : "Total Profit"
+                          ? "Total value"
+                          : "Total profit"
                       }
                     />
                     <Line
@@ -147,17 +159,17 @@ export function LiquidationTrends() {
                       type="monotone"
                       name="totalvalueusd"
                       dataKey="totalvalueusd"
-                      stroke="hsl(215, 70%, 50%)"
+                      stroke={valueColor}
                       strokeWidth={2}
                       dot={{
-                        r: 4,
-                        fill: "hsl(215, 70%, 50%)",
+                        r: 3,
+                        fill: valueColor,
                         strokeWidth: 2,
-                        stroke: "hsl(var(--background))",
+                        stroke: theme.background,
                       }}
                       activeDot={{
-                        r: 6,
-                        stroke: "hsl(var(--background))",
+                        r: 5,
+                        stroke: theme.background,
                         strokeWidth: 2,
                       }}
                     />
@@ -166,30 +178,30 @@ export function LiquidationTrends() {
                       type="monotone"
                       name="totalprofitusd"
                       dataKey="totalprofitusd"
-                      stroke="hsl(142, 76%, 36%)"
+                      stroke={profitColor}
                       strokeWidth={2}
                       dot={{
-                        r: 4,
-                        fill: "hsl(142, 76%, 36%)",
+                        r: 3,
+                        fill: profitColor,
                         strokeWidth: 2,
-                        stroke: "hsl(var(--background))",
+                        stroke: theme.background,
                       }}
                       activeDot={{
-                        r: 6,
-                        stroke: "hsl(var(--background))",
+                        r: 5,
+                        stroke: theme.background,
                         strokeWidth: 2,
                       }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="text-center text-muted-foreground">
-                  No data available
-                </div>
+                <QnEmptyState
+                  title="No liquidations in this period"
+                  description="Pick a longer range, such as 1y, or check that your Stream is delivering events."
+                />
               )}
             </div>
-          </TabsContent>
-        </Tabs>
+          </div>
       </CardContent>
     </Card>
   );

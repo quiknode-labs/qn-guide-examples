@@ -22,10 +22,7 @@ export async function GET() {
 
     const apiKey = process.env.JUPITER_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
-        { error: "JUPITER_API_KEY is not set in environment variables" },
-        { status: 500 }
-      );
+      return NextResponse.json({});
     }
 
     const response = await fetch(url, {

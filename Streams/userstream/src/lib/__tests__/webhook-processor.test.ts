@@ -63,7 +63,7 @@ describe('processStreamPayload', () => {
     mocks.tokens.formatTokenAmount.mockReturnValue('12.34')
     mocks.prisma.activityLog.create.mockResolvedValue({ id: 1 })
 
-    const payload = {
+    const payload: Parameters<typeof processStreamPayload>[0] = {
       metadata: {
         'stream-network': 'base-mainnet',
       },
@@ -122,7 +122,7 @@ describe('processStreamPayload', () => {
     mocks.tokens.formatWei.mockReturnValue('1.5')
     mocks.prisma.activityLog.create.mockResolvedValue({ id: 2 })
 
-    const payload = {
+    const payload: Parameters<typeof processStreamPayload>[0] = {
       metadata: {
         'stream-network': 'ethereum-mainnet',
       },
@@ -153,14 +153,15 @@ describe('processStreamPayload', () => {
   })
 
   it('processes Solana transfers without lowercasing addresses', async () => {
+    const address = 'So11111111111111111111111111111111111111112'
     mocks.prisma.user.findUnique.mockResolvedValue({
       id: 'user-3',
-      walletAddress: 'SoL4naAddr',
+      walletAddress: address,
     })
     mocks.solanaTokens.formatLamports.mockReturnValue('0.5')
     mocks.prisma.activityLog.create.mockResolvedValue({ id: 3 })
 
-    const payload = {
+    const payload: Parameters<typeof processStreamPayload>[0] = {
       metadata: {
         'stream-network': 'solana-mainnet',
       },
@@ -168,7 +169,7 @@ describe('processStreamPayload', () => {
         {
           status: 1,
           eventType: 'solTransfer',
-          matchedAddress: 'SoL4naAddr',
+          matchedAddress: address,
           direction: 'in',
           txHash: 'txhash',
           blockTimestamp: 1710000002,
@@ -185,7 +186,7 @@ describe('processStreamPayload', () => {
 
     expect(result.processed).toBe(1)
     expect(mocks.prisma.user.findUnique).toHaveBeenCalledWith({
-      where: { walletAddress: 'SoL4naAddr' },
+      where: { walletAddress: address },
     })
 
     const details = JSON.parse(
@@ -193,11 +194,11 @@ describe('processStreamPayload', () => {
     )
     expect(details.amountFormatted).toBe('0.5')
     expect(details.from).toBe('Counterparty')
-    expect(details.to).toBe('SoL4naAddr')
+    expect(details.to).toBe(address)
   })
 
   it('skips invalid events', async () => {
-    const payload = {
+    const payload: Parameters<typeof processStreamPayload>[0] = {
       metadata: { 'stream-network': 'base-mainnet' },
       events: [
         { status: 0 },

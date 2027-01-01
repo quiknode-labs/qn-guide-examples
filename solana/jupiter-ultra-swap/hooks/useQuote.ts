@@ -59,7 +59,6 @@ export function useQuote(
       !fromToken ||
       !toToken ||
       !amount ||
-      !publicKey ||
       fromToken.address === toToken.address
     ) {
       return;
@@ -96,7 +95,7 @@ export function useQuote(
           toToken.address,
           amountInSmallestUnit,
           50, // 0.5% slippage tolerance
-          publicKey.toBase58(),
+          publicKey?.toBase58(),
           abortController.signal
         );
 

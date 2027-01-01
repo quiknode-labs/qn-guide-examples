@@ -68,8 +68,7 @@ An AI-powered DeFi yield farming optimizer that helps users build personalized p
 │   ├── theme-provider.tsx            # Theme context for dark/light mode
 │   └── ui                           # Reusable UI components (shadcn/ui)
 ├── hooks
-│   ├── use-mobile.tsx               # Responsive design hook
-│   └── use-toast.ts                 # Toast notification system
+│   └── use-mobile.tsx               # Responsive design hook
 ├── lib
 │   ├── ai-optimizer.ts              # Claude AI integration and prompt engineering
 │   ├── api.ts                       # Aerodrome API client and data fetching
@@ -84,8 +83,8 @@ An AI-powered DeFi yield farming optimizer that helps users build personalized p
 
 ## 📋 Prerequisites
 
-### Required Accounts & APIs
-1. **Anthropic Claude API**: 
+### Accounts and APIs
+1. **Anthropic Claude API** (only for AI strategies)
    - Sign up at [console.anthropic.com](https://console.anthropic.com/)
    - Get API key
 
@@ -110,6 +109,8 @@ npm install
 ```
 
 ### 3. Environment Configuration
+
+Without an Anthropic key you can still browse, sort and filter pools. If the live service returns no verified pools, the app labels the examples as simulated and disables strategy generation.
 ```bash
 cp .env.example .env
 
@@ -153,7 +154,7 @@ pnpm start
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `ANTHROPIC_API_KEY` | Yes | Claude AI API key for optimization |
+| `ANTHROPIC_API_KEY` | Only for AI strategies | Claude AI API key for optimization |
 | `QUICKNODE_ENDPOINT_URL` | Yes | Base URL of a Base mainnet endpoint with the Aerodrome Swap API add-on |
 | `QUICKNODE_ENDPOINT_TOKEN` | Yes with Base URL | Auth token from the same endpoint |
 

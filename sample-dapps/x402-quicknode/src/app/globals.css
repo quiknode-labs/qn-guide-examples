@@ -1,22 +1,5 @@
 @import "tailwindcss";
+/* qn-kit/index.css is imported in layout.tsx, before this file (the kit README's Next.js setup). */
+@import "../qn-kit/tailwind/theme.css";
 
-@theme inline {
-  --font-mono: "Geist Mono", monospace;
-  --color-background: #FFFFFF;
-  --color-foreground: #10151B;
-  --color-foreground-medium: #6B7280;
-  --color-foreground-light: #9CA3AF;
-  --color-border: #E5E7EB;
-  --color-accent: #00FF00;
-  --color-grid: #E5E7EB;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 2px;
-}
-
-.dot-grid {
-  background-image: radial-gradient(var(--color-grid) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
+/* Colours, type and radius come from src/qn-kit. */

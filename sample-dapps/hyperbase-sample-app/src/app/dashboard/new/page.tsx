@@ -32,41 +32,43 @@ export default function NewDashboardPage() {
   };
 
   return (
-    <div className="p-8 max-w-lg mx-auto">
-      <div className="label-mono mb-6">// New Dashboard</div>
+    <div className="max-w-lg">
+      <div className="qn-label qn-label--muted mb-6">New dashboard</div>
       <div className="space-y-4">
         <div>
-          <label className="text-xs text-foreground-light block mb-1">Name</label>
+          <label className="qn-field__label block mb-1" htmlFor="dashboard-name">Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="input-ring w-full"
-            placeholder="My Dashboard"
+            id="dashboard-name"
+            className="qn-input qn-input--sm"
+            placeholder="My dashboard"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
           />
         </div>
         <div>
-          <label className="text-xs text-foreground-light block mb-1">Description (optional)</label>
+          <label className="qn-field__label block mb-1" htmlFor="dashboard-description">Description (optional)</label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="input-ring w-full"
+            id="dashboard-description"
+            className="qn-input qn-input--sm"
             placeholder="What does this dashboard track?"
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
           />
         </div>
         {error && (
-          <div className="text-xs text-qn-red font-mono">{error}</div>
+          <p className="qn-field__error qn-mono">{error}</p>
         )}
         <button
           onClick={handleCreate}
           disabled={!name.trim() || creating}
-          className="btn-primary"
+          className="qn-btn qn-btn--default qn-btn--size-sm"
         >
-          {creating ? "Creating..." : "Create Dashboard"}
+          {creating ? "Creating..." : "Create dashboard"}
         </button>
       </div>
     </div>

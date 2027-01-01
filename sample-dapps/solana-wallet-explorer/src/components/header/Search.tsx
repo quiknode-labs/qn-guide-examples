@@ -1,7 +1,8 @@
 "use client"
 import React, { FormEventHandler, useState } from 'react';
-import { useRouter } from 'next/navigation'; 
+import { useRouter } from 'next/navigation';
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { PublicKey } from '@solana/web3.js';
 
 const Search = () => {
@@ -23,17 +24,19 @@ const Search = () => {
     };
 
     return (
-        <>
-            <form className="flex-1 flex justify-center" onSubmit={handleSearch}>
+        <form className="qn-row" style={{ alignItems: 'flex-start' }} onSubmit={handleSearch}>
+            <label className="qn-field" style={{ flex: '1 1 360px', maxWidth: 560 }}>
+                <span className="qn-sr">Solana wallet address</span>
                 <Input
                     name="search"
-                    className="w-[400px] sm:w-[300px] lg:w-[400px]"
-                    placeholder="Wallet search..."
+                    placeholder="Solana wallet address"
                     type="search"
+                    aria-invalid={error ? true : undefined}
                 />
-            </form>
-            {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
-        </>
+                {error && <span className="qn-field__error">{error}</span>}
+            </label>
+            <Button type="submit" size="sm">Look up</Button>
+        </form>
     );
 };
 

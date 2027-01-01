@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
 import { NFTLocation } from '@/lib/ipfs'
+import { QnAlert, QnErrorState } from '@/qn-kit/react'
 
 interface LocationPickerProps {
   onLocationSelect: (location: NFTLocation | null) => void
@@ -174,19 +175,17 @@ export function LocationPicker({ onLocationSelect, initialLocation }: LocationPi
 
   if (!apiKey) {
     return (
-      <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3 text-sm text-yellow-600">
-        <p className="font-medium">Google Maps API key not configured</p>
-        <p className="text-xs mt-1">
-          To use location features, add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your environment variables.
-        </p>
-      </div>
+      // Optional feature: a note, not a blocking config notice.
+      <QnAlert tone="info" title="Location is optional: Google Maps API key not configured">
+        To use location features, add <code className="font-mono">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> to your environment variables.
+      </QnAlert>
     )
   }
 
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="location-search">Location (Optional)</Label>
+        <Label htmlFor="location-search">Location (optional)</Label>
         <div className="flex gap-2">
           <div className="flex-1">
             <Input
@@ -212,16 +211,14 @@ export function LocationPicker({ onLocationSelect, initialLocation }: LocationPi
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-500">
-          {error}
-        </div>
+        <QnErrorState title="Location lookup failed" error={error} />
       )}
 
       {location && (
         <Card className="p-4">
           <div className="flex items-start justify-between">
             <div className="space-y-1 flex-1">
-              <p className="text-sm font-medium">Selected Location</p>
+              <p className="qn-label qn-label--muted">Selected location</p>
               <p className="text-sm text-muted-foreground">{location.formatted_address}</p>
               <p className="text-xs text-muted-foreground">
                 Coordinates: {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
@@ -238,7 +235,7 @@ export function LocationPicker({ onLocationSelect, initialLocation }: LocationPi
           </div>
 
           {/* Small preview map */}
-          <div className="mt-3 rounded-lg overflow-hidden border">
+          <div className="mt-3 rounded-sm overflow-hidden border border-border">
             <img
               src={`https://maps.googleapis.com/maps/api/staticmap?center=${location.lat},${location.lng}&zoom=14&size=400x200&markers=color:red%7C${location.lat},${location.lng}&key=${apiKey}`}
               alt="Location preview"

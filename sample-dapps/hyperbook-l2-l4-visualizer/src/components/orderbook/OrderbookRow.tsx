@@ -40,26 +40,23 @@ export const OrderbookRow = memo(function OrderbookRow({
   return (
     <div
       ref={rowRef}
-      className="relative h-[26px] hover:bg-[var(--bg-card-hover)] transition-colors duration-100"
+      className="relative h-[26px] hover:bg-accent transition-colors duration-100"
     >
       {/* Depth bar */}
       <div
-        className={`absolute top-0 bottom-0 depth-bar ${isBid ? "left-0" : "right-0"}`}
-        style={{
-          width: `${barPercent}%`,
-          background: isBid ? "var(--bid-bar)" : "var(--ask-bar)",
-        }}
+        className={`absolute top-0 bottom-0 depth-bar ${isBid ? "left-0 depth-bar--bid" : "right-0 depth-bar--ask"}`}
+        style={{ width: `${barPercent}%` }}
       />
 
       {/* Row data */}
-      <div className="relative ob-row h-full text-[11px] font-mono leading-none">
-        <span className={`tabular-nums ${isBid ? "text-[var(--bid)]" : "text-[var(--ask)]"}`}>
+      <div className="relative ob-row h-full qn-mono leading-none">
+        <span className={`tabular-nums ${isBid ? "text-up" : "text-down"}`}>
           {formatPrice(px, coin)}
         </span>
-        <span className="text-right tabular-nums text-[var(--text-primary)]">
+        <span className="text-right tabular-nums text-foreground">
           {formatSize(sz)}
         </span>
-        <span className="text-right tabular-nums text-[var(--text-muted)]">
+        <span className="text-right tabular-nums text-muted-foreground">
           {n}
         </span>
       </div>

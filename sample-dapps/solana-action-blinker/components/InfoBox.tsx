@@ -18,7 +18,7 @@ const InfoBox: React.FC = () => {
         },
         {
             url: "https://solana.com/docs/advanced/actions",
-            text: "Solana Actions Documentation"
+            text: "Solana Actions documentation"
         }
     ];
 
@@ -40,43 +40,48 @@ const InfoBox: React.FC = () => {
     };
 
     return (
-        <div className="bg-gray-100 p-4 rounded-md mt-4 mb-6">
-            <h2 className="text-lg font-semibold mb-2">Try one of these example URLs:</h2>
-            <ul className="space-y-2">
-                {examples.map((example, index) => (
-                    <li key={index} className="w-full overflow-hidden">
-                        <button
-                            onClick={() => copyToClipboard(example, index)}
-                            className="text-blue-500 hover:text-blue-700 text-sm flex items-center w-full"
-                        >
-                            <span className="truncate flex-grow text-left" title={example}>
-                                {getDisplayText(example)}
-                            </span>
-                            {copiedIndex === index && (
-                                <span className="ml-2 text-green-500 text-xs flex-shrink-0">Copied!</span>
-                            )}
-                        </button>
-                    </li>
-                ))}
-            </ul>
-            <div className="mt-4">
-                <h2 className="text-lg font-semibold mb-2">Learn more about Solana Actions:</h2>
-                <ul className="space-y-2">
-                    {docLinks.map((link, index) => (
-                        <li key={index}>
+        <aside className="qn-card qn-card--app min-w-0">
+            <div className="qn-stack">
+                <div className="qn-stack qn-stack--sm">
+                    <h2 className="qn-label qn-label--muted">Try one of these example URLs</h2>
+                    <ul className="grid gap-1">
+                        {examples.map((example, index) => (
+                            <li key={index} className="w-full min-w-0">
+                                <button
+                                    type="button"
+                                    onClick={() => copyToClipboard(example, index)}
+                                    className="flex w-full min-w-0 items-center gap-2 rounded px-2 py-1.5 -mx-2 text-left hover:bg-accent focus-visible:bg-accent"
+                                    aria-label={`Copy ${example}`}
+                                >
+                                    <span className="min-w-0 flex-grow truncate font-mono text-[13px]" title={example}>
+                                        {getDisplayText(example)}
+                                    </span>
+                                    <span className={`qn-badge flex-shrink-0 ${copiedIndex === index ? 'qn-badge--success' : 'qn-badge--outline'}`}>
+                                        {copiedIndex === index ? 'Copied' : 'Copy'}
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div className="qn-stack qn-stack--sm">
+                    <h2 className="qn-label qn-label--muted">Learn more about Solana Actions</h2>
+                    <div className="qn-linkstack">
+                        {docLinks.map((link, index) => (
                             <a
+                                key={index}
                                 href={link.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-blue-500 hover:text-blue-700"
+                                className="qn-link qn-link--sm"
                             >
                                 {link.text}
                             </a>
-                        </li>
-                    ))}
-                </ul>
+                        ))}
+                    </div>
+                </div>
             </div>
-        </div>
+        </aside>
     );
 };
 

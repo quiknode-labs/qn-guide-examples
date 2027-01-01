@@ -18,6 +18,11 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
+  "overrides": {
+    "@quicknode/sdk": {
+      "viem": "2.43.1"
+    }
+  },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/luxon": "^3.4.2",

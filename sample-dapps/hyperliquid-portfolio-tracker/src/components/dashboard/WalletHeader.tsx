@@ -1,11 +1,10 @@
 import React from 'react';
-import { Activity, Copy, Check, Search, Home, X, Info } from 'lucide-react';
+import { Copy, Check, Search, Home, X, Info } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Badge } from '../ui/badge';
-import { Alert, AlertDescription } from '../ui/alert';
-import { Card, CardContent } from '../ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { QnAlert, QnErrorState } from '../../qn-kit/react';
 
 interface WalletHeaderProps {
   currentWallet: string;
@@ -39,115 +38,105 @@ export const WalletHeader: React.FC<WalletHeaderProps> = ({
   isValidWalletAddress
 }) => {
   return (
-    <div className="mb-8">
-      {/* Top Navigation Bar */}
-      <div className="bg-slate-900/50 border border-slate-700/50 rounded-2xl p-4 backdrop-blur-sm mb-6">
+    <div className="space-y-4">
+      {/* Wallet bar */}
+      <div className="qn-card qn-card--app !p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Left: Wallet Address Display */}
-          <div className="flex items-end gap-2">
-            <div>
-              <div className="text-xs text-slate-300 font-medium tracking-wide mb-1">Connected Wallet</div>
-              <div className="flex items-center gap-2">
-                <code className="text-sm font-mono font-bold text-white tracking-wide bg-slate-800/60 px-3 py-1 rounded-lg">
-                  {currentWallet}
-                </code>
-                <button
-                  onClick={copyToClipboard}
-                  className={`p-1.5 rounded-lg transition-all duration-200 ${
-                    copied
-                      ? 'bg-emerald-500 text-white'
-                      : 'hover:bg-slate-700 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
+          <div className="min-w-0">
+            <div className="qn-label qn-label--muted mb-1">Tracked wallet</div>
+            <div className="flex items-center gap-2 min-w-0">
+              <code className="qn-mono text-sm truncate">
+                {currentWallet}
+              </code>
+              <button
+                type="button"
+                onClick={copyToClipboard}
+                aria-label={copied ? 'Copied' : 'Copy address'}
+                className="qn-btn qn-btn--ghost qn-btn--size-icon shrink-0"
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-success" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
             </div>
           </div>
 
           {/* Right: Search Controls & Status */}
-          <div className="flex flex-col lg:items-end gap-3">
+          <div className="flex flex-col lg:items-end gap-3 min-w-0">
             {/* Status */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {isSearching ? (
-                <Badge className="bg-blue-500/20 border-blue-500/50 text-blue-400 text-xs">
-                  <Activity className="w-3 h-3 animate-spin mr-1" />
+                <Badge variant="outline">
+                  <span className="qn-dot qn-dot--idle mr-1.5" aria-hidden="true" />
                   Switching
                 </Badge>
               ) : (
                 <Tooltip delayDuration={300}>
                   <TooltipTrigger asChild>
-                    <Badge className={`text-xs cursor-help hover:bg-opacity-80 transition-all duration-200 ${
-                      isDataStale
-                        ? 'bg-yellow-500/20 border-yellow-500/50 text-yellow-400'
-                        : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
-                    }`}>
-                      <div className={`w-1.5 h-1.5 rounded-full mr-1 animate-pulse ${
-                        isDataStale ? 'bg-yellow-400' : 'bg-emerald-400'
-                      }`} />
-                      {isDataStale ? 'Stale' : 'Live • Quicknode'}
-                      <Info className="w-3 h-3 ml-1 opacity-60" />
-                    </Badge>
+                    <button type="button" className="cursor-help">
+                      <Badge variant={isDataStale ? 'warning' : 'outline'}>
+                        <span className={`qn-dot mr-1.5 ${isDataStale ? 'qn-dot--warning' : ''}`} aria-hidden="true" />
+                        {isDataStale ? 'Stale' : 'Live · Quicknode'}
+                        <Info className="w-3 h-3 ml-1.5" aria-hidden="true" />
+                      </Badge>
+                    </button>
                   </TooltipTrigger>
-                  <TooltipContent className="bg-slate-800 border-slate-600 p-3 shadow-xl max-w-xs rounded-lg">
-                    <div className="text-xs text-white">
-                      <div className="font-semibold mb-1 text-emerald-400">Data Source</div>
-                      <p className="mb-2">Powered by Quicknode's Hyperliquid Info Endpoints</p>
+                  <TooltipContent className="max-w-xs p-3">
+                    <div>
+                      <div className="mb-1">Data source</div>
+                      <p className="mb-2 text-muted-foreground">Powered by Quicknode's Hyperliquid info endpoints</p>
                       <a
                         href="https://www.quicknode.com/docs/hyperliquid/info-endpoints"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-400 hover:text-blue-300 underline text-xs"
+                        className="underline underline-offset-4"
                       >
-                        View Docs →
+                        View docs →
                       </a>
                     </div>
                   </TooltipContent>
                 </Tooltip>
               )}
               {lastUpdate && (
-                <span className="text-xs text-slate-300 font-medium tracking-wide">
+                <span className="qn-mono text-[13px] text-muted-foreground">
                   Updated {lastUpdate.toLocaleTimeString()}
                 </span>
               )}
             </div>
 
             {/* Search Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Button
                 onClick={handleGoHome}
-                variant="outline"
-                size="sm"
-                className="h-8 w-8 p-0 rounded-lg border-slate-600 text-slate-300 hover:text-white hover:bg-slate-700"
+                variant="secondary"
+                size="icon"
+                aria-label="Back to start"
+                className="shrink-0"
               >
                 <Home className="w-4 h-4" />
               </Button>
-              <div className="relative">
-                <Search className="w-3 h-3 absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400" />
+              <div className="relative flex-1 lg:flex-none min-w-0">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
                 <Input
                   type="text"
                   value={walletInput}
                   onChange={(e) => setWalletInput(e.target.value)}
                   onKeyDown={handleKeyPress}
-                  placeholder="Switch wallet..."
-                  className={`pl-8 w-[365px] h-8 text-xs bg-slate-800/80 border-slate-600 focus:ring-1 rounded-lg transition-all duration-300 ${
-                    walletInput.length > 0
-                      ? isValidWalletAddress(walletInput)
-                        ? 'focus:border-emerald-500 focus:ring-emerald-500/20 border-emerald-500/50'
-                        : 'focus:border-red-500 focus:ring-red-500/20 border-red-500/50'
-                      : 'focus:border-blue-500 focus:ring-blue-500/20'
-                  }`}
+                  placeholder="Switch wallet…"
+                  aria-label="Switch wallet"
+                  spellCheck={false}
+                  variant={walletInput.length > 0 ? (isValidWalletAddress(walletInput) ? 'success' : 'error') : 'default'}
+                  className="!pl-8 !pr-8 w-full lg:w-[400px] font-mono text-[13px]"
                 />
                 {walletInput && (
-                  <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden="true">
                     {isValidWalletAddress(walletInput) ? (
-                      <Check className="w-3 h-3 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-success" />
                     ) : (
-                      <X className="w-3 h-3 text-red-400" />
+                      <X className="w-3.5 h-3.5 text-destructive" />
                     )}
                   </div>
                 )}
@@ -155,14 +144,9 @@ export const WalletHeader: React.FC<WalletHeaderProps> = ({
               <Button
                 onClick={handleWalletSearch}
                 disabled={isSearching || !walletInput.trim()}
-                size="sm"
-                className="h-8 px-3 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                className="shrink-0"
               >
-                {isSearching ? (
-                  <Activity className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Search className="w-3 h-3" />
-                )}
+                {isSearching ? 'Searching…' : 'Track'}
               </Button>
             </div>
           </div>
@@ -170,26 +154,16 @@ export const WalletHeader: React.FC<WalletHeaderProps> = ({
       </div>
 
       {error && (
-        <Alert className="mb-6 border-red-500/30 bg-red-900/20">
-          <AlertDescription className="text-red-300">
-            {error}
-          </AlertDescription>
-        </Alert>
+        <QnErrorState title="Couldn't load this wallet's data" error={error} />
       )}
 
       {/* Data staleness warning */}
       {isDataStale && (
-        <Alert className="mb-6 border-yellow-500/30 bg-yellow-900/20">
-          <Activity className="w-4 h-4 text-yellow-400" />
-          <AlertDescription className="text-yellow-300 ml-2">
-            <div>
-              <p className="font-medium">Data may not be up-to-date</p>
-              <p className="text-xs mt-1 text-yellow-400">
-                Last received: {new Date(lastUpdate?.getTime() || 0).toLocaleTimeString('en-US', {hour12: false})} (indexer may not be running)
-              </p>
-            </div>
-          </AlertDescription>
-        </Alert>
+        <QnAlert tone="warning" title="Data may not be up to date">
+          <p>
+            Last received: <span className="qn-mono">{new Date(lastUpdate?.getTime() || 0).toLocaleTimeString('en-US', {hour12: false})}</span>. The indexer may not be running: start it with <code className="qn-mono">npm run indexer</code>.
+          </p>
+        </QnAlert>
       )}
     </div>
   );

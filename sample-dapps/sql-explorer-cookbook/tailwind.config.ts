@@ -1,18 +1,12 @@
 import type { Config } from "tailwindcss";
 
+// Colours, radius, fonts and the dark variant come from the Quicknode sample app kit.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const qnPreset = require("./src/qn-kit/tailwind/preset.cjs");
+
 const config: Config = {
-  darkMode: "class",
+  presets: [qnPreset],
   content: ["./src/**/*.{ts,tsx}"],
-  theme: {
-    extend: {
-      colors: {
-        brand: {
-          DEFAULT: "var(--color-brand)",
-          light: "var(--color-brand-light)",
-        },
-      },
-    },
-  },
   plugins: [],
 };
 

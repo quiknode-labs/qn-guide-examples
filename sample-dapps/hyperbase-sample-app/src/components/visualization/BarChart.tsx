@@ -2,14 +2,14 @@
 
 import { ResponsiveBar } from "@nivo/bar";
 import type { QueryResult } from "@/lib/types";
-import { CHART_COLORS } from "@/lib/constants";
-import { formatAxisLabel, formatTooltipValue, nivoTheme, tt, getNumericYKeys } from "./chart-utils";
+import { formatAxisLabel, formatTooltipValue, useChartColors, tt, getNumericYKeys } from "./chart-utils";
 
 interface BarChartProps {
   result: QueryResult;
 }
 
 export default function BarChart({ result }: BarChartProps) {
+  const { theme, nivoTheme, color } = useChartColors();
   const { columns, rows } = result;
   if (!columns.length || !rows.length) return null;
 
@@ -23,7 +23,7 @@ export default function BarChart({ result }: BarChartProps) {
       obj[col] = i === 0 ? String(row[i]) : (Number(row[i]) || 0);
     });
     // Add a __color field for per-bar coloring
-    obj.__color = CHART_COLORS[rows.indexOf(row) % CHART_COLORS.length];
+    obj.__color = color(rows.indexOf(row));
     return obj;
   });
 
@@ -37,14 +37,12 @@ export default function BarChart({ result }: BarChartProps) {
       keys={displayKeys}
       indexBy={xKey}
       theme={nivoTheme}
-      colors={isSingleSeries
-        ? data.map((_, i) => CHART_COLORS[i % CHART_COLORS.length])
-        : displayKeys.map((_, i) => CHART_COLORS[i % CHART_COLORS.length])
-      }
-      colorBy={isSingleSeries ? "indexValue" : "id"}
+      // One series, one colour (--qn-chart-1); several series take --qn-chart-1…5 in order.
+      colors={displayKeys.map((_, i) => color(i))}
+      colorBy="id"
       margin={{ top: 12, right: 16, bottom: 38, left: 56 }}
       padding={0.3}
-      borderRadius={4}
+      borderRadius={2}
       enableGridX={false}
       enableGridY={true}
       enableLabel={false}
@@ -60,17 +58,6 @@ export default function BarChart({ result }: BarChartProps) {
         format: (v) => formatTooltipValue(v),
         tickValues: 5,
       }}
-      defs={[
-        {
-          id: "bar-gradient",
-          type: "linearGradient",
-          colors: [
-            { offset: 0, color: "inherit", opacity: 0.95 },
-            { offset: 100, color: "inherit", opacity: 0.55 },
-          ],
-        },
-      ]}
-      fill={[{ match: "*", id: "bar-gradient" }]}
       tooltip={({ id, value, indexValue, color }) => (
         <div style={tt.wrap}>
           <div style={tt.label}>{formatAxisLabel(indexValue)}</div>
@@ -93,7 +80,7 @@ export default function BarChart({ result }: BarChartProps) {
         itemHeight: 16,
         symbolSize: 8,
         symbolShape: "circle",
-        itemTextColor: "var(--foreground-light)",
+        itemTextColor: theme.mutedText,
       }] : []}
     />
   );

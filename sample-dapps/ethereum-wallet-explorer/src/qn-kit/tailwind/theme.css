@@ -1,0 +1,74 @@
+/* Quicknode sample app kit: Tailwind 4 theme.
+   Edit sample-dapps/_qn-app-kit/ and run: node scripts/sync-qn-app-kit.mjs --all
+
+     @import "tailwindcss";
+     @import "./qn-kit/index.css";
+     @import "./qn-kit/tailwind/theme.css";
+
+   Maps the shadcn/ui colour names to the kit tokens. Remove the app's own colour tokens. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-border: var(--qn-border);
+  --color-input: var(--qn-input);
+  --color-ring: var(--qn-ring);
+  --color-background: var(--qn-background);
+  --color-foreground: var(--qn-foreground);
+  --color-primary: var(--qn-primary);
+  --color-primary-foreground: var(--qn-primary-foreground);
+  --color-primary-hover: var(--qn-primary-hover);
+  --color-secondary: var(--qn-secondary);
+  --color-secondary-foreground: var(--qn-secondary-foreground);
+  --color-destructive: var(--qn-destructive);
+  --color-destructive-foreground: var(--qn-destructive-foreground);
+  --color-destructive-subtle: var(--qn-destructive-subtle);
+  --color-success: var(--qn-success);
+  --color-success-subtle: var(--qn-success-subtle);
+  --color-warning: var(--qn-warning);
+  --color-warning-subtle: var(--qn-warning-subtle);
+  --color-info: var(--qn-info);
+  --color-info-subtle: var(--qn-info-subtle);
+  --color-muted: var(--qn-muted);
+  --color-muted-foreground: var(--qn-muted-foreground);
+  --color-accent: var(--qn-accent);
+  --color-accent-foreground: var(--qn-accent-foreground);
+  --color-popover: var(--qn-popover);
+  --color-popover-foreground: var(--qn-popover-foreground);
+  --color-card: var(--qn-card);
+  --color-card-foreground: var(--qn-card-foreground);
+  --color-brand: var(--qn-brand);
+  --color-brand-ink: var(--qn-brand-ink);
+  --color-brand-subtle: var(--qn-brand-subtle);
+  --color-up: var(--qn-up);
+  --color-down: var(--qn-down);
+  --color-up-subtle: var(--qn-up-subtle);
+  --color-down-subtle: var(--qn-down-subtle);
+  --color-chart-1: var(--qn-chart-1);
+  --color-chart-2: var(--qn-chart-2);
+  --color-chart-3: var(--qn-chart-3);
+  --color-chart-4: var(--qn-chart-4);
+  --color-chart-5: var(--qn-chart-5);
+  --color-chart-6: var(--qn-chart-6);
+  --color-chart-7: var(--qn-chart-7);
+  --color-chart-8: var(--qn-chart-8);
+  --color-chart-9: var(--qn-chart-9);
+  --color-chart-10: var(--qn-chart-10);
+  --color-chart-11: var(--qn-chart-11);
+  --color-chart-12: var(--qn-chart-12);
+  --font-sans: var(--qn-font-sans);
+  --font-display: var(--qn-font-display);
+  --font-mono: var(--qn-font-mono);
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 400;
+  --font-weight-bold: 400;
+}
+
+/* Tailwind 4 draws a bare `border` in currentColor; the kit's hairline is --qn-border. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-border); }
+}

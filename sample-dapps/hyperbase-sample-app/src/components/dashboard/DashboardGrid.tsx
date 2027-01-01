@@ -50,7 +50,7 @@ export default function DashboardGrid({ cards, editing, onLayoutChange, onRemove
 
   if (cards.length === 0) {
     return (
-      <div className="grid grid-cols-3 gap-4 p-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {editing ? (
           <>
             {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -60,21 +60,21 @@ export default function DashboardGrid({ cards, editing, onLayoutChange, onRemove
                 className="placeholder-card h-48"
               >
                 <div className="placeholder-dot" style={{ animationDelay: `${i * 0.3}s` }} />
-                <span className="text-xs text-foreground-light font-mono">
+                <span className="text-[13px] text-muted-foreground">
                   {i === 0 ? "Add a query" : ""}
                 </span>
               </button>
             ))}
           </>
         ) : (
-          <div className="col-span-3 py-20 text-center">
+          <div className="md:col-span-3 py-20 text-center">
             <div className="flex justify-center gap-3 mb-4">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="placeholder-dot" style={{ animationDelay: `${i * 0.4}s` }} />
               ))}
             </div>
-            <p className="text-foreground-light text-sm">
-              This dashboard has no cards yet. Click <span className="font-mono text-accent">Edit</span> to get started.
+            <p className="text-muted-foreground text-sm">
+              This dashboard has no cards yet. Click <span className="font-mono text-foreground">Edit</span> to get started.
             </p>
           </div>
         )}
@@ -115,7 +115,7 @@ export default function DashboardGrid({ cards, editing, onLayoutChange, onRemove
 
       {/* Add card placeholder row when editing and cards exist */}
       {editing && (
-        <div className="mt-4 grid grid-cols-3 gap-4 px-2">
+        <div className="mt-4 grid grid-cols-3 gap-4">
           {[0, 1, 2].map((i) => (
             <button
               key={i}
@@ -124,8 +124,8 @@ export default function DashboardGrid({ cards, editing, onLayoutChange, onRemove
             >
               <div className="placeholder-dot" style={{ animationDelay: `${i * 0.3}s` }} />
               {i === 1 && (
-                <span className="text-[10px] text-foreground-light font-mono uppercase">
-                  + Add card
+                <span className="text-[13px] text-muted-foreground">
+                  Add card
                 </span>
               )}
             </button>

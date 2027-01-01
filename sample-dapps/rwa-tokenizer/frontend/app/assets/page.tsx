@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useAccount, useReadContract, usePublicClient, useSwitchChain } from 'wagmi'
 import { Navigation } from '@/components/navigation'
-import { OutrunBackground } from '@/components/outrun-background'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { QnAlert, QnEmptyState } from '@/qn-kit/react'
+import Link from 'next/link'
+import { Card, CardContent } from '@/components/ui/card'
 import { NFTCardSkeleton } from '@/components/nft-card-skeleton'
 import { NFTCardLoading } from '@/components/nft-card-loading'
 import { NFTDetailModal } from '@/components/nft-detail-modal'
@@ -16,7 +17,7 @@ import { getContractAddress } from '@/config/addresses'
 import { RWA721_ABI } from '@/lib/abi/rwa721'
 import { getIPFSGatewayUrl, fetchFromIPFS, NFTMetadata } from '@/lib/ipfs'
 import { TokenCache, initializeCache } from '@/lib/cache'
-import { staggerContainer, staggerItem, fadeInUp, hoverLift } from '@/lib/animations'
+import { fadeInUp } from '@/lib/animations'
 import { formatTokenId, extractChainShortName, getLocalTokenId } from '@/lib/tokenId'
 
 interface TokenData {
@@ -339,37 +340,32 @@ export default function AssetsPage() {
 
   return (
     <>
-      <OutrunBackground />
       <Navigation />
-      <div className="container mx-auto px-4 py-8">
+      <div className="space-y-6">
         <motion.div
-          className="mb-8"
+          className="space-y-1"
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
         >
-          <h1
-            className="text-3xl md:text-5xl font-bold mb-2 glow-text-cyan"
-            style={{ fontFamily: 'var(--font-space-grotesk)' }}
-          >
-            My RWA Assets
-          </h1>
-          <p className="text-muted-foreground text-lg">
+          <h2 className="text-[22px] leading-tight">
+            My RWA assets
+          </h2>
+          <p className="text-[16px] text-muted-foreground">
             {isConnected
               ? `Viewing assets on ${chainId === 84532 ? 'Base Sepolia' : 'Ethereum Sepolia'}`
               : 'Connect your wallet to view your assets'}
           </p>
           {balance !== undefined && (
             <motion.p
-              className="text-sm text-muted-foreground mt-2 flex items-center gap-2"
+              className="text-sm text-muted-foreground flex items-center gap-2"
               variants={fadeInUp}
             >
-              <span className="inline-block w-2 h-2 bg-secondary rounded-full animate-glow-pulse" />
-              Total balance: {balance.toString()} token{balance === BigInt(1) ? '' : 's'}
+              Total balance: <span className="font-mono text-foreground">{balance.toString()}</span> token{balance === BigInt(1) ? '' : 's'}
             </motion.p>
           )}
           {isConnected && (
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="text-[13px] text-muted-foreground">
               Showing assets from the last ~5,000 blocks. Switch chains to see assets on other networks.
             </p>
           )}
@@ -380,13 +376,10 @@ export default function AssetsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <Card className="bg-card/50 backdrop-blur-sm border-2 border-purple/40">
-              <CardContent className="pt-6">
-                <p className="text-center text-muted-foreground">
-                  Please connect your wallet to view your assets
-                </p>
-              </CardContent>
-            </Card>
+            <QnEmptyState
+              title="Please connect your wallet to view your assets"
+              description="Use Connect wallet in the header. The app reads your RWA tokens on Base Sepolia or Ethereum Sepolia."
+            />
           </motion.div>
         )}
 
@@ -395,35 +388,28 @@ export default function AssetsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <Card className="bg-card/50 backdrop-blur-sm border-2 border-yellow-500/40">
-              <CardContent className="pt-6 space-y-4">
-                <div className="text-center">
-                  <h3 className="font-semibold text-yellow-500 mb-2">Unsupported Network</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
+            <QnAlert tone="warning" title="Unsupported network">
+                  <p>
                     You are currently connected to {getChainName(chainId)}.
                     Please switch to Base Sepolia or Ethereum Sepolia to view your RWA tokens.
                   </p>
-                  <div className="flex gap-2 justify-center">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     <Button
                       onClick={() => switchChain?.({ chainId: 84532 })}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
-                      className="border-yellow-500 text-yellow-500 hover:bg-yellow-500/20"
                     >
                       Switch to Base Sepolia
                     </Button>
                     <Button
                       onClick={() => switchChain?.({ chainId: 11155111 })}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
-                      className="border-yellow-500 text-yellow-500 hover:bg-yellow-500/20"
                     >
                       Switch to Ethereum Sepolia
                     </Button>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+            </QnAlert>
           </motion.div>
         )}
 
@@ -443,13 +429,15 @@ export default function AssetsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <Card className="bg-card/50 backdrop-blur-sm border-2 border-primary/40">
-              <CardContent className="pt-6">
-                <p className="text-center text-muted-foreground">
-                  No assets found. Mint your first RWA token!
-                </p>
-              </CardContent>
-            </Card>
+            <QnEmptyState
+              title="No assets found. Mint your first RWA token!"
+              description="Only the last ~5,000 blocks are searched. Switch chains to check the other network."
+              action={
+                <Button asChild size="sm">
+                  <Link href="/mint">Mint RWA token</Link>
+                </Button>
+              }
+            />
           </motion.div>
         )}
 
@@ -465,13 +453,12 @@ export default function AssetsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              whileHover={token.isLoading ? undefined : hoverLift}
             >
               {token.isLoading ? (
                 <NFTCardLoading tokenId={token.tokenId} />
               ) : (
                 <Card
-                  className="bg-card/50 backdrop-blur-sm border-2 border-primary/30 h-full transition-all hover:border-primary/60 hover:glow-purple cursor-pointer group"
+                  className="h-full cursor-pointer overflow-hidden p-0 transition-colors hover:border-foreground/40 group"
                   onClick={() => setSelectedToken(token)}
                 >
                   <CardContent className="p-0">
@@ -488,29 +475,25 @@ export default function AssetsPage() {
                           <img
                             src={getIPFSGatewayUrl(token.metadata.image)}
                             alt={token.metadata.name}
-                            className="w-full h-64 object-cover transition-transform group-hover:scale-105 duration-300"
+                            className="w-full h-64 object-cover border-b border-border"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
-
-                          {/* Overlay info */}
-                          <div className="absolute bottom-0 left-0 right-0 p-4 space-y-1">
-                            <h3
-                              className="text-xl font-bold text-white glow-text-pink"
-                              style={{ fontFamily: 'var(--font-space-grotesk)' }}
-                            >
-                              {token.metadata.name || formatTokenId(token.tokenId)}
-                            </h3>
-                            <div className="flex items-center gap-2 text-xs">
-                              <span className="px-2 py-0.5 bg-primary/20 text-primary rounded-full font-mono">
-                                {extractChainShortName(token.tokenId)}
-                              </span>
-                              <span className="text-white/80 font-mono">
-                                #{getLocalTokenId(token.tokenId)}
-                              </span>
-                            </div>
-                          </div>
                         </motion.div>
                       )}
+
+                      {/* Name and token ID */}
+                      <div className="px-4 pt-4 space-y-2">
+                        <h3 className="text-[16px]">
+                          {token.metadata.name || formatTokenId(token.tokenId)}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <span className="qn-badge font-mono">
+                            {extractChainShortName(token.tokenId)}
+                          </span>
+                          <span className="font-mono text-[13px] text-muted-foreground">
+                            #{getLocalTokenId(token.tokenId)}
+                          </span>
+                        </div>
+                      </div>
 
                       {/* Quick info */}
                       <div className="p-4 space-y-3">
@@ -520,8 +503,7 @@ export default function AssetsPage() {
 
                         {/* Attributes count */}
                         {token.metadata.attributes && token.metadata.attributes.length > 0 && (
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <span className="w-1.5 h-1.5 bg-secondary rounded-full animate-glow-pulse" />
+                          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
                             {token.metadata.attributes.length} attribute{token.metadata.attributes.length !== 1 ? 's' : ''}
                           </div>
                         )}

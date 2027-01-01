@@ -45,13 +45,15 @@ export function TokenSelector({
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+        className="qn-btn qn-btn--secondary min-w-[112px]"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
       >
         {selectedToken ? (
           <>
-            <span className="text-lg">{selectedToken.symbol}</span>
+            <span className="font-mono">{selectedToken.symbol}</span>
             <svg
-              className="w-4 h-4"
+              className="h-4 w-4 text-muted-foreground"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -65,24 +67,26 @@ export function TokenSelector({
             </svg>
           </>
         ) : (
-          <span className="text-gray-500">Select token</span>
+          <span className="text-muted-foreground">Select token</span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute z-10 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-hidden flex flex-col">
-          <div className="p-2 border-b">
+        <div className="absolute right-0 z-10 mt-2 flex max-h-72 w-64 flex-col overflow-hidden rounded border border-border bg-popover text-popover-foreground shadow-[var(--qn-shadow-popover)]">
+          <div className="border-b border-border p-2">
             <input
               type="text"
               placeholder="Search tokens..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="qn-input qn-input--sm"
+              aria-label="Search tokens"
+              autoFocus
             />
           </div>
           <div className="overflow-y-auto">
             {filteredTokens.length === 0 ? (
-              <div className="p-4 text-center text-gray-500">
+              <div className="p-4 text-center text-sm text-muted-foreground">
                 No tokens found
               </div>
             ) : (
@@ -95,11 +99,11 @@ export function TokenSelector({
                     setIsOpen(false);
                     setSearchQuery("");
                   }}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center justify-between"
+                  className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent"
                 >
                   <div>
-                    <div className="font-medium">{token.symbol}</div>
-                    <div className="text-sm text-gray-500">{token.name}</div>
+                    <div className="font-mono text-sm">{token.symbol}</div>
+                    <div className="text-[13px] text-muted-foreground">{token.name}</div>
                   </div>
                 </button>
               ))

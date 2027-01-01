@@ -25,21 +25,21 @@ const stats: StatConfig[] = [
     extract: (d) => formatNumber(d.data.length),
   },
   {
-    label: "Total Reward",
+    label: "Total reward",
     extract: (d) => {
       const sum = d.data.reduce((acc, row) => acc + Number(row.reward ?? 0), 0);
       return formatUsd(sum);
     },
   },
   {
-    label: "Highest Reward",
+    label: "Highest reward",
     extract: (d) => {
       const max = Math.max(...d.data.map((row) => Number(row.reward ?? 0)));
       return formatUsd(max);
     },
   },
   {
-    label: "Avg Commission",
+    label: "Avg commission",
     extract: (d) => {
       const vals = d.data.map((row) => Number(row.commission_bps ?? 0));
       const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
@@ -56,15 +56,13 @@ export default function ValidatorRewardsPage() {
       <div>
         <Link
           href="/"
-          className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+          className="text-sm text-muted-foreground hover:text-foreground"
         >
-          &larr; Back to Home
+          &larr; Back to home
         </Link>
-        <h1 className="mt-3 text-3xl font-bold">{query.title}</h1>
-        <p className="mt-1 font-mono text-xs text-[var(--color-text-tertiary)]">
-          // Example implementation
-        </p>
-        <p className="mt-2 text-[var(--color-text-secondary)]">
+        <p className="qn-label qn-label--muted mt-4">Example implementation</p>
+        <h2 className="qn-section__title mt-2">{query.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           {query.description}
         </p>
       </div>
@@ -75,10 +73,10 @@ export default function ValidatorRewardsPage() {
 
       <QueryRunner query={query} defaultOpen onData={setResults} />
 
-      <div className="border-t border-[var(--color-border)] pt-6 text-center">
+      <div className="border-t border-border pt-6">
         <Link
           href="/explorer"
-          className="text-sm font-medium text-[var(--color-brand)] hover:underline"
+          className="text-sm text-foreground underline underline-offset-2"
         >
           Browse more example queries &rarr;
         </Link>

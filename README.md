@@ -27,10 +27,10 @@ If this repo helps you ship faster, please ⭐ it to support the community.
 
 This repository powers Quicknode’s technical guides and tutorials. It includes:
 
-- **Sample App Library**: Full-stack, deployable apps (Next.js, React, etc.) that mirror what you see in the Sample App Library. Look for folders like `sample-dapps/` and other framework-specific directories.
+- **Sample App Library**: Full-stack apps built with Next.js, React, and other frameworks. The directory also keeps older examples for reference. Look for folders like `sample-dapps/` and other framework-specific directories.
 - **Guide Examples**: Smaller, focused examples, backend scripts, and snippets that pair with Quicknode Guides (e.g., `ethereum/`, `solana/`, `binance/`, `webhooks/`, and more).
 
-Each sub-folder has its own README with framework/runtime details, env vars, and run commands tailored to that example.
+Each sub-folder has its own README with setup and run commands. Use entries marked **Retired** or **Historical** for reference only. Legacy examples may still run, but use the recommended replacement for new integrations.
 
 ## How to Use This Repo
 

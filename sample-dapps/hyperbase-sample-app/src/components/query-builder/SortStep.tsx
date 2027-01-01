@@ -28,13 +28,13 @@ export default function SortStep({ sort, columns, onChange }: SortStepProps) {
   return (
     <div className="step-card">
       <div className="flex items-center justify-between mb-3">
-        <div className="label-mono">// Sort</div>
-        <button onClick={addSort} className="text-xs text-accent hover:underline">
+        <div className="qn-label qn-label--muted">Sort</div>
+        <button onClick={addSort} className="qn-inline-link text-xs">
           + Add sort
         </button>
       </div>
       {sort.length === 0 ? (
-        <div className="text-xs text-foreground-light">Default order</div>
+        <div className="text-xs text-muted-foreground">Default order</div>
       ) : (
         <div className="space-y-2">
           {sort.map((s, i) => (
@@ -56,7 +56,7 @@ export default function SortStep({ sort, columns, onChange }: SortStepProps) {
                 <option value="asc">Ascending</option>
                 <option value="desc">Descending</option>
               </select>
-              <button onClick={() => remove(i)} className="text-foreground-light hover:text-qn-red text-sm ml-1">
+              <button onClick={() => remove(i)} className="text-muted-foreground hover:text-destructive text-sm ml-1">
                 x
               </button>
             </div>

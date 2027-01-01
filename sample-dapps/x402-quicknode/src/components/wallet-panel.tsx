@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Droplets, Info, Shield, Wallet } from "lucide-react";
+import { Droplets, Shield, Wallet } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { erc20Abi, formatUnits } from "viem";
 import { baseSepolia } from "viem/chains";
@@ -10,6 +10,7 @@ import { useAccount, useReadContract } from "wagmi";
 import { USDC_CONTRACT_ADDRESS, USDC_DECIMALS } from "@/lib/constants";
 import { requestDrip } from "@/lib/x402";
 import { StatusDot } from "./status-dot";
+import { QnAddress, QnAlert } from "@/qn-kit/react";
 
 type WalletPanelProps = {
   jwt: string | null;
@@ -76,12 +77,10 @@ export function WalletPanel({
 
   return (
     <Card variant="white">
-      <Card.Content className="p-4 gap-3 lg:p-5">
-        <div className="flex flex-col gap-3">
+      <Card.Content className="gap-3">
+        <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-(--foreground-light) uppercase">
-              Wallet
-            </span>
+            <span className="qn-label qn-label--muted">Wallet</span>
             {isAuthenticated ? (
               <StatusDot variant="active" label="Authenticated" />
             ) : (
@@ -90,15 +89,15 @@ export function WalletPanel({
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            <div className="flex items-center gap-2 rounded-md border border-(--border) px-3 py-2">
-              <Wallet className="h-3.5 w-3.5 shrink-0 text-(--foreground-light)" />
-              <span className="font-mono text-base text-(--foreground)">
+            <div className="flex items-center gap-2 rounded-sm border border-border px-3 py-2">
+              <Wallet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-label="Address" />
+              <span className="font-mono text-sm text-foreground">
                 {address ? truncateAddress(address) : "—"}
               </span>
             </div>
-            <div className="flex items-center gap-2 rounded-md border border-(--border) px-3 py-2">
-              <Droplets className="h-3.5 w-3.5 shrink-0 text-(--foreground-light)" />
-              <span className="font-mono text-base text-(--foreground)">
+            <div className="flex items-center gap-2 rounded-sm border border-border px-3 py-2">
+              <Droplets className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-label="Testnet USDC balance" />
+              <span className="font-mono text-sm text-foreground">
                 {formattedBalance} USDC
               </span>
             </div>
@@ -106,48 +105,48 @@ export function WalletPanel({
 
           {!isAuthenticated && (
             <div className="flex flex-col gap-3">
-              <div className="flex items-start gap-2 rounded-md bg-(--border) px-3 py-2">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--foreground-medium)" />
-                <p className="text-sm text-(--foreground-medium) leading-relaxed">
+              <QnAlert
+                tone="info"
+                title="Sign in to get a session token"
+                action={
+                  <Button
+                    onClick={onAuthenticate}
+                    disabled={isAuthenticating}
+                  >
+                    <Shield className="h-4 w-4" strokeWidth={1.6} />
+                    {isAuthenticating ? "Signing..." : "Authenticate with SIWE"}
+                  </Button>
+                }
+              >
+                <p>
                   Signing authenticates you via{" "}
                   <a
                     href="https://login.xyz"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline"
+                    className="qn-inline-link"
                   >
                     Sign-In with Ethereum (SIWE)
                   </a>
-                  . No tokens are spent — it only proves wallet ownership to get a
+                  . No tokens are spent: it only proves wallet ownership to get a
                   session token for API access.
                 </p>
-              </div>
-              <Button
-                onClick={onAuthenticate}
-                disabled={isAuthenticating}
-              >
-                <span className="flex items-center gap-2">
-                  <Shield className="h-4 w-4" />
-                  {isAuthenticating ? "Signing..." : "Authenticate with SIWE"}
-                </span>
-              </Button>
+              </QnAlert>
             </div>
           )}
 
           {isAuthenticated && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="secondary"
                 onClick={handleDrip}
                 disabled={isDripping}
               >
-                <span className="flex items-center gap-2">
-                  <Droplets className="h-4 w-4" />
-                  {isDripping ? "Requesting..." : "Get Testnet USDC"}
-                </span>
+                <Droplets className="h-4 w-4" strokeWidth={1.6} />
+                {isDripping ? "Requesting..." : "Get testnet USDC"}
               </Button>
               {accountId && (
-                <span className="text-sm text-(--foreground-light)">
+                <span className="font-mono text-[13px] text-muted-foreground">
                   {accountId}
                 </span>
               )}
@@ -155,49 +154,44 @@ export function WalletPanel({
           )}
 
           {authError && (
-            <p className="truncate text-sm text-red-600" title={authError}>
-              {authError.length > 120
-                ? `${authError.slice(0, 120)}...`
-                : authError}
-            </p>
+            <QnAlert tone="destructive" title="Authentication failed">
+              <p className="truncate" title={authError}>
+                {authError.length > 120
+                  ? `${authError.slice(0, 120)}...`
+                  : authError}
+              </p>
+            </QnAlert>
           )}
 
           {dripError && (
-            <p className="text-sm text-red-600">
-              {dripError}
+            <QnAlert tone="destructive" title="Faucet request failed">
+              <p>{dripError}</p>
               {dripError.includes("already") && (
-                <span className="block mt-1 text-sm text-(--foreground-light)">
+                <p className="mt-1">
                   Try{" "}
                   <a
                     href="https://faucet.circle.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline"
+                    className="qn-inline-link"
                   >
                     faucet.circle.com
                   </a>{" "}
                   for additional testnet USDC.
-                </span>
+                </p>
               )}
-            </p>
+            </QnAlert>
           )}
 
           {dripTxHash && (
-            <p className="text-sm text-(--foreground-light)">
-              Faucet tx:{" "}
-              <a
-                href={`https://sepolia.basescan.org/tx/${dripTxHash}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                {truncateAddress(dripTxHash)}
-              </a>
+            <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+              Faucet tx
+              <QnAddress value={dripTxHash} href={`https://sepolia.basescan.org/tx/${dripTxHash}`} />
             </p>
           )}
 
           {isAuthenticated && expiresAt && (
-            <p className="text-sm text-(--foreground-light)">
+            <p className="text-[13px] text-muted-foreground">
               Session expires: {expiresAt.toLocaleTimeString()}
             </p>
           )}

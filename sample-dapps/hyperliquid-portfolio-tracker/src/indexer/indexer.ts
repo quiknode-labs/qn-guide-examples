@@ -12,10 +12,11 @@ let CURRENT_WALLET_ADDRESS = '';
 const LOCK_FILE = path.join(process.cwd(), '.indexer.lock');
 
 // Initialize Supabase client
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL!,
-  process.env.VITE_SUPABASE_ANON_KEY!,
-);
+const secret = process.env.SUPABASE_SECRET_KEY;
+if (!secret) throw new Error('Set SUPABASE_SECRET_KEY for the server-side indexer.');
+const supabase = createClient(process.env.VITE_SUPABASE_URL!, secret, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 const hyperliquidAPI = new HyperliquidAPI();
 
@@ -54,67 +55,6 @@ function createLock(): boolean {
   }
 }
 
-async function removeLock(): Promise<void> {
-  try {
-    // Clear all trading data tables to ensure fresh start
-    console.log('🧹 Clearing all trading data on shutdown...');
-
-    // Clear wallet switch requests table
-    const { error: switchError } = await supabase
-      .from('wallet_switch_requests')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-
-    if (switchError) {
-      console.error('⚠️ Failed to clear wallet switch requests:', switchError.message);
-    } else {
-      console.log('✅ Cleared wallet switch requests table');
-    }
-
-    // Clear all trading data tables in correct order (children first due to foreign key constraints)
-    const { error: positionsError } = await supabase
-      .from('asset_positions')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-
-    const { error: vaultError } = await supabase
-      .from('user_vault_equities')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-
-    const { error: rateLimitError } = await supabase
-      .from('user_rate_limits')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-
-    const { error: statesError } = await supabase
-      .from('clearinghouse_states')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-
-    if (positionsError || vaultError || rateLimitError || statesError) {
-      console.error('⚠️ Some errors occurred clearing trading data:', {
-        positionsError: positionsError?.message,
-        vaultError: vaultError?.message,
-        rateLimitError: rateLimitError?.message,
-        statesError: statesError?.message
-      });
-    } else {
-      console.log('✅ Cleared all trading data tables');
-    }
-
-    // Remove lock file
-    if (fs.existsSync(LOCK_FILE)) {
-      fs.unlinkSync(LOCK_FILE);
-      console.log(`🔓 Removed lock file`);
-    }
-
-    console.log('🎯 Clean shutdown completed - ready for fresh start');
-  } catch (error) {
-    console.error('⚠️ Failed to cleanup on shutdown:', error);
-  }
-}
-
 function removeLockSync(): void {
   try {
     // Remove lock file (synchronous cleanup for process exit)
@@ -150,7 +90,7 @@ class MinimalIndexer {
       // Clear all tables in correct order (children first due to foreign key constraints)
       await supabase.from('asset_positions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       await supabase.from('user_vault_equities').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await supabase.from('user_rate_limits').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('user_rate_limits').delete().not('user_address', 'is', null);
       await supabase.from('spot_balances').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       await supabase.from('delegations').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       await supabase.from('clearinghouse_states').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -174,7 +114,7 @@ class MinimalIndexer {
 
       const { data: insertedData, error } = await supabase
         .from('clearinghouse_states')
-        .insert(record)
+        .upsert(record, { onConflict: 'wallet_address' })
         .select('id')
         .single();
 
@@ -315,7 +255,7 @@ class MinimalIndexer {
         .from('wallet_switch_requests')
         .select('*')
         .eq('status', 'pending')
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
 
@@ -324,7 +264,10 @@ class MinimalIndexer {
         return;
       }
 
-      if (switchRequests && switchRequests.requested_wallet_address !== CURRENT_WALLET_ADDRESS) {
+      if (switchRequests) {
+        // Requests arriving during a fetch stay pending for the next cycle.
+        await supabase.from('wallet_switch_requests').delete()
+          .eq('status', 'pending').lt('created_at', switchRequests.created_at);
         const newWallet = switchRequests.requested_wallet_address;
         const requestId = switchRequests.id;
         console.log(`[${new Date().toISOString()}] 📨 Processing wallet switch request: ${newWallet}`);
@@ -342,7 +285,7 @@ class MinimalIndexer {
           }
 
           // Switch wallet
-          await this.switchWallet(newWallet);
+          if (newWallet !== CURRENT_WALLET_ADDRESS) await this.switchWallet(newWallet);
           console.log(`[${new Date().toISOString()}] ✅ Successfully switched to wallet: ${newWallet}`);
 
           // Mark request as completed
@@ -545,7 +488,7 @@ class MinimalIndexer {
         console.log(`[${new Date().toISOString()}] No rate limit data available for ${CURRENT_WALLET_ADDRESS}`);
       }
 
-      // Fetch user vault equities every second, but only store when data changes
+      // Fetch user vault equities
       try {
         const vaultEquitiesData = await hyperliquidAPI.getUserVaultEquities(CURRENT_WALLET_ADDRESS);
         await this.storeUserVaultEquities(vaultEquitiesData, timestamp);
@@ -590,65 +533,19 @@ if (!createLock()) {
 
 const indexer = new MinimalIndexer();
 
-// Clear any stale data on startup to ensure fresh start
-async function initializeIndexer() {
-  console.log(`[${new Date().toISOString()}] 🧹 Clearing stale data on startup...`);
-
-  // Reset wallet address to ensure fresh start
-  CURRENT_WALLET_ADDRESS = '';
-
-  // Clear all trading data from previous sessions
-  await indexer.clearAllWalletData();
-
-  // Also clear wallet switch requests table
-  const { error } = await supabase
-    .from('wallet_switch_requests')
-    .delete()
-    .neq('id', '00000000-0000-0000-0000-000000000000');
-
-  if (error) {
-    console.error('⚠️ Failed to clear wallet switch requests on startup:', error.message);
-  } else {
-    console.log('✅ Cleared wallet switch requests table on startup');
-  }
-
-  console.log(`[${new Date().toISOString()}] 🚀 Minimal Clearinghouse Indexer started`);
-  console.log(`[${new Date().toISOString()}] 📊 Waiting for wallet address to be provided`);
-  console.log(`[${new Date().toISOString()}] ⏰ Will index every second once wallet is set`);
-}
-
-// Initialize with clean state
-initializeIndexer();
-
-// Indexing interval - adjust to optimize Quicknode API costs
-// Examples: 500ms (0.5 seconds), 1000ms (1 second), 2000ms (2 seconds)
-const startIndexer = () => {
-  setInterval(async () => {
-    // Check for wallet switch signals before each indexing cycle
+// One cycle at a time so slow responses never overlap a wallet change.
+async function poll() {
+  try {
     await indexer.checkForWalletSwitch();
     await indexer.indexData();
-  }, 500);
-};
+  } catch (error) {
+    console.error('Indexer polling failed', error);
+  } finally {
+    setTimeout(poll, 1000);
+  }
+}
 
-// Start the indexer
-startIndexer();
-
-// Keep the process running
-process.on('SIGINT', async () => {
-  console.log(`[${new Date().toISOString()}] 👋 Shutting down gracefully...`);
-  await indexer.clearAllWalletData();
-  await removeLock();
-  process.exit(0);
-});
-
-process.on('SIGTERM', async () => {
-  console.log(`[${new Date().toISOString()}] 👋 Shutting down gracefully...`);
-  await indexer.clearAllWalletData();
-  await removeLock();
-  process.exit(0);
-});
-
-// Clean up on unexpected exit
-process.on('exit', () => {
-  removeLockSync();
-});
+process.on('exit', removeLockSync);
+process.once('SIGINT', () => process.exit(0));
+process.once('SIGTERM', () => process.exit(0));
+void poll();

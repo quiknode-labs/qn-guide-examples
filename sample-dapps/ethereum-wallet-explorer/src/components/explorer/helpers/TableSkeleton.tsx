@@ -4,17 +4,19 @@ import { TableCell, TableRow } from "../..//ui/table";
 
 interface TableSkeletonProps {
     numRows: number;
+    numCols?: number;
 }
 
 const TableSkeleton = ({
-    numRows
+    numRows,
+    numCols = 3
 }: TableSkeletonProps) => {
     return (
         Array(numRows).fill({}).map((_, index) => (
-            <TableRow className="divide-x" key={index}>
-                <TableCell><Skeleton className="h-6 rounded-md" /></TableCell>
-                <TableCell><Skeleton className="h-6 rounded-md" /></TableCell>
-                <TableCell><Skeleton className="h-6 rounded-md" /></TableCell>
+            <TableRow key={index}>
+                {Array.from({ length: numCols }, (_, col) => (
+                    <TableCell key={col}><Skeleton className="h-4" /></TableCell>
+                ))}
             </TableRow>
         ))
     )

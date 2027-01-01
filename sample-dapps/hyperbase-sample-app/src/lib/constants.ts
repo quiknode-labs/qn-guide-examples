@@ -28,23 +28,8 @@ export const TABLE_DESCRIPTIONS: Record<string, string> = {
 };
 
 // ── Chart Colors ─────────────────────────────────────────
-// Brand primaries: #3EE148 (green), #A160F1 (purple)
-// Supporting palette: distinct hues that pair well with green/purple
-
-export const CHART_COLORS = [
-  "#3EE148", // green — brand primary
-  "#A160F1", // purple — brand primary
-  "#F2A93B", // warm amber
-  "#36B5E6", // sky blue
-  "#F06292", // rose
-  "#6CFF75", // bright green — brand primary
-  "#FF7043", // coral
-  "#26C6DA", // cyan
-  "#B77EFF", // soft purple — brand primary
-  "#FFCA28", // golden yellow
-  "#5C6BC0", // indigo
-  "#EF5350", // red
-];
+// Chart colours come from the Quicknode sample app kit tokens (--qn-chart-1…5) and follow the
+// light/dark theme: see useChartColors() in components/visualization/chart-utils.tsx.
 
 // ── Date Bucket Options ─────────────────────────────────
 

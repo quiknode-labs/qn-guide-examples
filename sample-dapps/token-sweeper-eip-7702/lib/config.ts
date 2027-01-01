@@ -1,39 +1,5 @@
-import type { Token, SupportedChainId } from "@/types"
+import type { SupportedChainId } from "@/types"
 import { SUPPORTED_CHAINS } from "@/types"
-
-/**
- * Mock token data for development/fallback
- */
-export const MOCK_TOKENS: Token[] = [
-  {
-    contract_address: "0x21cfcfc3d8f98fc728f48341d10ad8283f6eb7ab",
-    contract_name: "True",
-    contract_ticker_symbol: "TRUE",
-    contract_decimals: 18,
-    logo_urls: {
-      token_logo_url: "/placeholder.svg?height=40&width=40&text=TRUE",
-    },
-    supports_erc: ["erc20"],
-    native_token: false,
-    is_spam: false,
-    balance: "1066680000000000000000000",
-    quote: 124.56,
-  },
-  {
-    contract_address: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-    contract_name: "USD Coin",
-    contract_ticker_symbol: "USDC",
-    contract_decimals: 6,
-    logo_urls: {
-      token_logo_url: "/placeholder.svg?height=40&width=40&text=USDC",
-    },
-    supports_erc: ["erc20"],
-    native_token: false,
-    is_spam: false,
-    balance: "50000000",
-    quote: 50.0,
-  },
-] as const
 
 /**
  * Utility functions for chain operations

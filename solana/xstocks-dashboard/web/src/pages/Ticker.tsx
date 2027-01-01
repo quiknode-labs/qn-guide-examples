@@ -27,7 +27,7 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
   if (!detail) {
     return (
       <>
-        <a href="#/" className="text-sm text-(--foreground)">← All tickers</a>
+        <a href="#/" className="qn-inline-link w-fit text-sm">← All tickers</a>
         <Message variant="warning" title={`${symbol} is not a tracked xStocks ticker.`} description="Pick one from the main page." />
       </>
     );
@@ -77,10 +77,10 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
 
   return (
     <>
-      <a href="#/" className="text-sm text-(--foreground)">← All tickers</a>
+      <a href="#/" className="qn-inline-link w-fit text-sm">← All tickers</a>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-[80ch] flex-col gap-2">
-          <Badge>TOKENIZED EQUITY · BACKED</Badge>
+          <Badge>Tokenized equity · Backed</Badge>
           <Heading level={2}><span className="xs-num">{detail.symbol}</span></Heading>
           <span className="text-(--foreground-medium)">{detail.name} · tracks <span className="xs-num">{underlying}</span></span>
           <p className="m-0 text-lg text-(--foreground)">{headline}</p>
@@ -90,7 +90,7 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
             <span className="text-xs text-(--foreground-medium)">Mint address</span>
             <span className="xs-num text-sm" title={detail.mint}>{short(detail.mint)}</span>
             <CopyButton text={detail.mint} />
-            <a href={addressUrl(detail.mint)} target="_blank" rel="noopener noreferrer" className="text-sm text-(--foreground)">Explorer</a>
+            <a href={addressUrl(detail.mint)} target="_blank" rel="noopener noreferrer" className="qn-inline-link text-sm">Explorer</a>
           </span>
           <WindowBar controls={controls} setControls={setControls} />
         </div>
@@ -173,9 +173,9 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
               {QUOTE_SIZES.map((size) => {
                 const quote = quoteAt(signal, size);
                 return (
-                  <div key={size} className="flex flex-col gap-1 border border-(--border) bg-(--background-elevated) p-3">
-                    <span className="xs-num text-xs uppercase text-(--foreground-medium)">Buy ${size / 1000}K</span>
-                    <span className="xs-num text-2xl text-(--foreground)">{!quote ? "No route" : quote.impactPct !== null ? pct(quote.impactPct) : price(quote.price)}</span>
+                  <div key={size} className="flex flex-col gap-1 rounded-sm border border-(--border) p-3">
+                    <span className="qn-label qn-label--muted">Buy ${size / 1000}K</span>
+                    <span className="xs-num text-[22px] text-(--foreground)">{!quote ? "No route" : quote.impactPct !== null ? pct(quote.impactPct) : price(quote.price)}</span>
                     <span className="xs-num text-xs text-(--foreground-medium)">{quote ? quoteNote(quote.impactPct, quote.price, signal.slippageBaseline) : ""}</span>
                   </div>
                 );
@@ -234,7 +234,7 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
 
       <Frame label="Largest trades">
         {detail.largest.length > 0 ? (
-          <div className="-mx-4 overflow-x-auto">
+          <div className="xs-bleed overflow-x-auto">
             <Table className="w-full" hasBorder={false}>
               <Table.Header>
                 <Table.Column>Time</Table.Column>
@@ -257,8 +257,8 @@ export function Ticker({ snapshot, symbol, controls, setControls }: {
                     <Table.Cell align="right"><span className="xs-num text-sm">{event.price !== null && event.ref ? pct((event.price / event.ref - 1) * 100) : "n/a"}</span></Table.Cell>
                     <Table.Cell align="right"><span className="xs-num text-sm">{usd(event.usd, false)}</span></Table.Cell>
                     <Table.Cell><span className="text-sm">{event.venue ?? "Unknown"}</span></Table.Cell>
-                    <Table.Cell><a className="xs-num text-sm text-(--foreground)" href={addressUrl(event.wallet)} target="_blank" rel="noopener noreferrer">{short(event.wallet)}</a></Table.Cell>
-                    <Table.Cell><a className="text-sm text-(--foreground)" href={txUrl(event.signature)} target="_blank" rel="noopener noreferrer">View</a></Table.Cell>
+                    <Table.Cell><a className="qn-inline-link xs-num text-sm" href={addressUrl(event.wallet)} target="_blank" rel="noopener noreferrer">{short(event.wallet)}</a></Table.Cell>
+                    <Table.Cell><a className="qn-inline-link text-sm" href={txUrl(event.signature)} target="_blank" rel="noopener noreferrer">View</a></Table.Cell>
                   </Table.Row>
                 ))}
               </Table.Body>

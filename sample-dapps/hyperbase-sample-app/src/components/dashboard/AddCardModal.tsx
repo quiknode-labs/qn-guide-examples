@@ -5,6 +5,7 @@ import type { Question, VizType } from "@/lib/types";
 import Modal from "@/components/shared/Modal";
 import SearchInput from "@/components/shared/SearchInput";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { QnErrorState } from "@/qn-kit/react";
 
 interface AddCardModalProps {
   open: boolean;
@@ -79,14 +80,13 @@ export default function AddCardModal({ open, onClose, onAddQuestion, onAddText }
   );
 
   return (
-    <Modal open={open} onClose={onClose} title="Add to Dashboard">
+    <Modal open={open} onClose={onClose} title="Add to dashboard">
       <div className="space-y-4">
         {/* Quick add options */}
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => { onAddText("heading"); onClose(); }}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-left hover:bg-grid transition-colors"
-            style={{ boxShadow: "inset 0 0 0 1px var(--border)" }}
+            className="flex items-center gap-2 px-3 py-2.5 rounded border border-border text-sm text-left hover:bg-accent transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
               <path d="M3 3h10M5 3v10M11 3v10M5 8h6" />
@@ -95,8 +95,7 @@ export default function AddCardModal({ open, onClose, onAddQuestion, onAddText }
           </button>
           <button
             onClick={() => { onAddText("text"); onClose(); }}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-left hover:bg-grid transition-colors"
-            style={{ boxShadow: "inset 0 0 0 1px var(--border)" }}
+            className="flex items-center gap-2 px-3 py-2.5 rounded border border-border text-sm text-left hover:bg-accent transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
               <line x1="2" y1="4" x2="14" y2="4" /><line x1="2" y1="7" x2="14" y2="7" /><line x1="2" y1="10" x2="10" y2="10" /><line x1="2" y1="13" x2="8" y2="13" />
@@ -106,11 +105,11 @@ export default function AddCardModal({ open, onClose, onAddQuestion, onAddText }
         </div>
 
         <div className="border-t border-border pt-3">
-          <div className="label-mono mb-2">// Saved Questions</div>
+          <div className="qn-label qn-label--muted mb-2">Saved questions</div>
           <SearchInput value={search} onChange={setSearch} placeholder="Search questions..." className="mb-3" />
 
           {loading && <LoadingSpinner className="py-6" />}
-          {error && <div className="text-xs text-qn-red font-mono py-4">{error}</div>}
+          {error && <QnErrorState title="Couldn't load saved questions" error={error} />}
 
           {!loading && !error && (
             <div className="space-y-1 max-h-[340px] overflow-y-auto">
@@ -118,14 +117,14 @@ export default function AddCardModal({ open, onClose, onAddQuestion, onAddText }
                 <button
                   key={q.id}
                   onClick={() => { onAddQuestion(q.id); onClose(); }}
-                  className="w-full text-left px-3 py-3 rounded-lg hover:bg-grid transition-colors flex items-center gap-3 group"
+                  className="w-full text-left px-3 py-3 rounded hover:bg-accent transition-colors flex items-center gap-3 group"
                 >
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-foreground-light group-hover:text-accent transition-colors" style={{ boxShadow: "inset 0 0 0 1px var(--border)" }}>
+                  <div className="w-8 h-8 rounded flex items-center justify-center shrink-0 text-muted-foreground border border-border group-hover:text-foreground transition-colors">
                     <VizIcon type={q.viz_type} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate group-hover:text-accent transition-colors">{q.name}</div>
-                    <div className="text-[10px] text-foreground-light font-mono mt-0.5 flex items-center gap-2">
+                    <div className="text-sm truncate group-hover:text-foreground transition-colors">{q.name}</div>
+                    <div className="text-[11px] text-muted-foreground font-mono mt-0.5 flex items-center gap-2">
                       <span className="uppercase">{q.viz_type}</span>
                       <span>·</span>
                       <span>{q.query_type === "sql" ? "SQL" : "Builder"}</span>
@@ -143,10 +142,10 @@ export default function AddCardModal({ open, onClose, onAddQuestion, onAddText }
                 <div className="text-center py-8">
                   <div className="flex justify-center gap-2 mb-3">
                     {[0, 1, 2].map((i) => (
-                      <div key={i} className="w-2 h-2 rounded-full bg-foreground-light opacity-30" />
+                      <div key={i} className="w-2 h-2 rounded-full bg-border" />
                     ))}
                   </div>
-                  <div className="text-xs text-foreground-light">
+                  <div className="text-xs text-muted-foreground">
                     {questions.length === 0
                       ? "No saved questions yet. Create a question from the SQL editor or Query Builder first."
                       : "No questions match your search."}

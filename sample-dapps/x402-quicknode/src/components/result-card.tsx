@@ -15,53 +15,48 @@ export function ResultCard({ result }: ResultCardProps) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-lg border p-3",
-        result.ok ? "border-(--border)" : "border-red-200",
+        "flex flex-col gap-2 rounded-sm border p-3",
+        result.ok ? "border-border" : "border-destructive",
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
         {result.ok ? (
-          <CheckCircle className="h-4 w-4 shrink-0 text-green-600" />
+          <CheckCircle className="h-4 w-4 shrink-0 text-up" strokeWidth={1.6} aria-label="Succeeded" />
         ) : (
-          <XCircle className="h-4 w-4 shrink-0 text-red-500" />
+          <XCircle className="h-4 w-4 shrink-0 text-destructive" strokeWidth={1.6} aria-label="Failed" />
         )}
-        <span className="font-mono text-base font-semibold text-(--foreground)">
+        <span className="font-mono text-sm text-foreground">
           {result.methodName}
         </span>
         <Badge>{result.protocol}</Badge>
-        <span className="text-sm text-(--foreground-light)">
+        <span className="text-[13px] text-muted-foreground">
           {result.networkDisplay}
         </span>
-        <span className="ml-auto text-sm text-(--foreground-light)">
+        <span className="ml-auto font-mono text-[13px] text-muted-foreground">
           {time}
         </span>
       </div>
 
-      <pre
-        className={cn(
-          "max-h-32 overflow-auto rounded-md border border-(--border) p-2",
-          "bg-(--background) font-mono text-xs text-(--foreground) leading-snug",
-        )}
-      >
-        {JSON.stringify(result.data, null, 2)}
-      </pre>
+      <div className="qn-code">
+        <pre className="max-h-32 overflow-auto">{JSON.stringify(result.data, null, 2)}</pre>
+      </div>
 
       {result.error && (
-        <p className="text-sm text-red-600">{result.error}</p>
+        <p className="text-sm text-destructive">{result.error}</p>
       )}
 
       {result.paymentResponse != null && (
-        <details className="text-sm text-(--foreground-light)">
-          <summary className="cursor-pointer hover:text-(--foreground)">
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer hover:text-foreground">
             Payment details
           </summary>
-          <pre className="mt-2 overflow-auto rounded-md border border-(--border) bg-(--background) p-2 font-mono text-xs leading-relaxed">
-            {JSON.stringify(result.paymentResponse, null, 2)}
-          </pre>
+          <div className="qn-code mt-2">
+            <pre className="overflow-auto">{JSON.stringify(result.paymentResponse, null, 2)}</pre>
+          </div>
         </details>
       )}
 
-      <div className="flex items-center gap-2 text-sm text-(--foreground-light)">
+      <div className="flex items-center gap-2 font-mono text-[13px] text-muted-foreground">
         <span>HTTP {result.status}</span>
       </div>
     </div>

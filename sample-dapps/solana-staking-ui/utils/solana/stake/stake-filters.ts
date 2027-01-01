@@ -1,6 +1,9 @@
-import { GetProgramAccountsDatasizeFilter } from "@solana/kit";
-import { GetProgramAccountsMemcmpFilter } from "@solana/kit";
-import { Address } from "@solana/kit";
+import type {
+  Address,
+  Base58EncodedBytes,
+  GetProgramAccountsDatasizeFilter,
+  GetProgramAccountsMemcmpFilter
+} from "@solana/kit";
 import { STAKE_PROGRAM } from "../../constants";
 
 type GetProgramAccountsFilter =
@@ -17,12 +20,13 @@ export const stakeAccountsFilter = ({
   owner,
   vote
 }: StakeAccountsFilterInput): GetProgramAccountsFilters => {
-  const filters = [
+  // A Solana address is already a base58-encoded public key.
+  const filters: GetProgramAccountsFilters = [
     {
       memcmp: {
         offset: BigInt(STAKE_PROGRAM.STAKE_ACCOUNT_FILTERS.ownerOffset),
-        encoding: "base58" as const,
-        bytes: owner
+        encoding: "base58",
+        bytes: owner as string as Base58EncodedBytes
       }
     },
     {
@@ -34,8 +38,8 @@ export const stakeAccountsFilter = ({
     filters.push({
       memcmp: {
         offset: BigInt(STAKE_PROGRAM.STAKE_ACCOUNT_FILTERS.voteOffset),
-        encoding: "base58" as const,
-        bytes: vote
+        encoding: "base58",
+        bytes: vote as string as Base58EncodedBytes
       }
     });
   }

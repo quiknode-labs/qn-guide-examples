@@ -12,18 +12,12 @@ interface StatProps {
 
 function Stat({ label, value, sub, tone = "default" }: StatProps) {
   const toneClass =
-    tone === "bull"
-      ? "text-bull"
-      : tone === "bear"
-        ? "text-bear"
-        : tone === "muted"
-          ? "text-fg-muted"
-          : "text-fg";
+    tone === "bull" ? " qn-up" : tone === "bear" ? " qn-down" : tone === "muted" ? " text-muted-foreground" : "";
   return (
-    <div className="flex flex-col gap-1 px-5 py-3 min-w-[8rem]">
-      <span className="font-mono uppercase text-[10px] tracking-wider text-fg-ghost">{label}</span>
-      <span className={`font-mono tabular-nums text-base ${toneClass}`}>{value}</span>
-      {sub && <span className="font-mono text-[10px] text-fg-ghost tabular-nums">{sub}</span>}
+    <div className="qn-stat min-w-[8rem]">
+      <span className="qn-stat__label">{label}</span>
+      <span className={`qn-stat__value${toneClass}`}>{value}</span>
+      {sub && <span className="px-caption">{sub}</span>}
     </div>
   );
 }
@@ -57,48 +51,29 @@ export function MarketOverview({ config }: Props) {
     oiPct == null ? "default" : oiPct > 80 ? "bear" : oiPct > 50 ? "default" : "muted";
 
   return (
-    <header className="border border-border bg-bg-panel relative overflow-hidden">
-      <div className="qn-pattern-dots absolute inset-0 opacity-50 pointer-events-none" />
-      <div className="relative flex items-stretch flex-wrap">
-        <div className="flex items-center gap-4 px-6 py-5 border-r border-border min-w-[18rem]">
-          <img
-            src="/brand/logo-mark-on-dark.svg"
-            alt="QuickNode"
-            width={36}
-            height={36}
-            className="opacity-95"
-          />
-          <div className="flex flex-col gap-1">
-            <span className="qn-eyebrow">Phoenix · Perp</span>
-            <h1 className="font-display text-[2.25rem] leading-none tracking-[-0.04em] text-fg">
-              SOL<span className="text-fg-dim">-</span>
-              <span className="qn-highlight">PERP</span>
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-stretch flex-1 divide-x divide-border">
-          <Stat label="Mark" value={fmtUsd(stats.markPx, 3)} />
-          <Stat
-            label="24h Δ"
-            value={change ? fmtPct(change.pct, 2) : "—"}
-            sub={change ? fmtUsd(change.abs, 3) : undefined}
-            tone={changeTone}
-          />
-          <Stat label="Oracle" value={fmtUsd(stats.oraclePx, 3)} tone="muted" />
-          <Stat label="Mid" value={fmtUsd(stats.midPx, 3)} tone="muted" />
-          <Stat label="24h Volume" value={fmtNotional(stats.dayNtlVlm)} />
-          <Stat
-            label="Open Interest"
-            value={fmtPrice(stats.openInterest, 0) + " SOL"}
-            sub={oiPct != null ? `${oiPct.toFixed(1)}% of cap` : undefined}
-            tone={oiPctTone}
-          />
-        </div>
-
-        <div className="flex items-center px-5 border-l border-border">
-          <ConnectionStatus />
-        </div>
+    <header className="qn-statbar items-center">
+      <div className="qn-stat qn-stat--lg min-w-[10rem]">
+        <span className="qn-stat__label">Phoenix perp</span>
+        <h1 className="qn-stat__value m-0">SOL-PERP</h1>
+      </div>
+      <Stat label="Mark" value={fmtUsd(stats.markPx, 3)} />
+      <Stat
+        label="24h change"
+        value={change ? fmtPct(change.pct, 2) : "—"}
+        sub={change ? fmtUsd(change.abs, 3) : undefined}
+        tone={changeTone}
+      />
+      <Stat label="Oracle" value={fmtUsd(stats.oraclePx, 3)} tone="muted" />
+      <Stat label="Mid" value={fmtUsd(stats.midPx, 3)} tone="muted" />
+      <Stat label="24h volume" value={fmtNotional(stats.dayNtlVlm)} />
+      <Stat
+        label="Open interest"
+        value={fmtPrice(stats.openInterest, 0) + " SOL"}
+        sub={oiPct != null ? `${oiPct.toFixed(1)}% of cap` : undefined}
+        tone={oiPctTone}
+      />
+      <div className="qn-stat ml-auto justify-center">
+        <ConnectionStatus />
       </div>
     </header>
   );

@@ -30,14 +30,14 @@ export default function NumberCard({ result }: NumberCardProps) {
 
   return (
     <div className="flex flex-col items-center justify-center h-full px-4 py-3 gap-1">
-      <div className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-display font-mono leading-none" style={{ color: "var(--foreground)" }}>
+      <div className="text-3xl sm:text-4xl lg:text-5xl font-mono tabular-nums leading-none text-foreground">
         {formatted}
       </div>
-      <div className="text-[11px] text-foreground-light font-mono uppercase tracking-wider mt-1">
+      <div className="qn-label qn-label--muted mt-1">
         {columns[0].replace(/_/g, " ")}
       </div>
       {hasTrend && (
-        <div className={`flex items-center gap-1 mt-1 text-xs font-mono font-semibold ${isPositive ? "text-qn-green" : "text-qn-red"}`}>
+        <div className={`flex items-center gap-1 mt-1 text-xs font-mono ${isPositive ? "text-up" : "text-down"}`}>
           <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" style={{ transform: isPositive ? "none" : "rotate(180deg)" }}>
             <path d="M5 1L9 6H1L5 1Z" />
           </svg>

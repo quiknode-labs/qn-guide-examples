@@ -1,21 +1,11 @@
 @import "tailwindcss";
+/* qn-kit/index.css is imported in layout.tsx, before this file (the kit README's Next.js setup). */
+@import "../qn-kit/tailwind/theme.css";
 
-body {
-  color: #171717;
-  background: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+/* Colours, type and radius come from qn-kit. */
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
-  
-  .dotted-background {
-    background-image: radial-gradient(circle, #e5e7eb 1.5px, transparent 1.5px);
-    background-size: 20px 20px;
-    background-position: 0 0;
-    background-color: #ffffff;
-  }
 }
-

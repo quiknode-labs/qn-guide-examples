@@ -3,8 +3,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useWalletAccount } from "@/app/providers/WalletProvider";
 import { SwapCard } from "@/components/SwapCard";
-import { WalletButton } from "@/components/WalletButton";
 import { TokenInput } from "@/components/TokenInput";
+import { WalletButton } from "@/components/WalletButton";
 import { SwapButton } from "@/components/SwapButton";
 import { StatusMessage } from "@/components/StatusMessage";
 import { ProviderRace } from "@/components/ProviderRace";
@@ -18,6 +18,7 @@ import { useQuote } from "@/hooks/useQuote";
 import { useTitanMeta } from "@/hooks/useTitanMeta";
 import { COMMON_TOKENS } from "@/lib/tokens";
 import type { Token } from "@/lib/types";
+import { QnEmptyState, QnErrorState, QnSkeletonRows } from "../qn-kit/react";
 
 const DEFAULT_FROM_TOKEN = COMMON_TOKENS[0]; // SOL
 const DEFAULT_TO_TOKEN = COMMON_TOKENS[1]; // USDC
@@ -27,7 +28,7 @@ export default function Home() {
   const { tokens } = useTokenList();
   const { balances, getBalance, refreshBalances, loading: balancesLoading } =
     useTokenBalances();
-  const { providers, venues, info } = useTitanMeta();
+  const { providers, venues, info, error: metaError } = useTitanMeta();
   const { executeSwap, status, error, txSignature, estimatedOutput, reset } =
     useSwap();
 
@@ -48,7 +49,8 @@ export default function Home() {
 
   // Tokens with a positive balance, richest first (for the "From" selector).
   const fromTokens = useMemo(() => {
-    if (!address || balancesLoading) return [];
+    if (!address) return tokens;
+    if (balancesLoading) return [];
     const balanceMap = new Map<string, number>();
     balances.forEach((b) =>
       balanceMap.set(b.mint, b.balance / Math.pow(10, b.decimals))
@@ -70,7 +72,7 @@ export default function Home() {
   // Default the "From" token to the wallet's richest holding.
   useEffect(() => {
     if (!address) {
-      setFromToken(DEFAULT_FROM_TOKEN);
+      setFromToken((current) => current ?? DEFAULT_FROM_TOKEN);
       return;
     }
     if (balancesLoading || fromTokens.length === 0) return;
@@ -84,7 +86,7 @@ export default function Home() {
   const toBalance = toToken ? getBalance(toToken.address) : 0;
   const amountNum = parseFloat(amount) || 0;
 
-  const hasInsufficientBalance = amountNum > fromBalance;
+  const hasInsufficientBalance = !!address && amountNum > fromBalance;
   const hasAmount = amountNum > 0;
   const tokensAreDifferent =
     fromToken && toToken && fromToken.address !== toToken.address;
@@ -156,26 +158,27 @@ export default function Home() {
 
   return (
     <SwapCard>
-      {/* Header */}
-      <div className="flex items-start justify-between">
+      {/* Section head: the wallet button lives in the app header (QnAppShell headerAction). */}
+      <div className="qn-section__head">
         <div>
-          <h1 className="text-[2rem] leading-none">
-            <span className="qn-highlight">Titan</span> DeFi Meta-Aggregation Swap
-          </h1>
-          <p className="mt-2 font-mono text-[11px] text-fg-dim uppercase tracking-wide flex items-center gap-2">
-            Solana · via Quicknode
-            {info && <span className="text-fg-ghost">{`protocol ${info.protocolVersion}`}</span>}
+          <h2 className="qn-section__title">Swap</h2>
+          <p className="qn-section__desc">
+            Solana mainnet via Quicknode
+            {info && <> · protocol <span className="qn-mono">{info.protocolVersion}</span></>}
           </p>
         </div>
-        <WalletButton />
       </div>
+
+      {metaError && (
+        <QnErrorState title="Couldn't load Titan providers and venues" error={metaError} />
+      )}
 
       {/* Two columns: swap form (left) · meta-aggregation (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {/* Left column — swap form */}
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
       {/* Controls */}
-      <div className="panel">
+      <section className="qn-card qn-card--app qn-card--flush" aria-label="Swap">
         <div className="p-3 flex flex-wrap items-center justify-between gap-3 border-b border-border">
           <SlippageControl slippageBps={slippageBps} onChange={setSlippageBps} />
           <SimulationToggle simulate={simulate} onChange={setSimulate} disabled={inFlight} />
@@ -186,11 +189,11 @@ export default function Home() {
             label="From"
             token={fromToken}
             amount={amount}
-            balance={fromBalance}
+            balance={address ? fromBalance : undefined}
             tokens={fromTokens}
             onTokenSelect={handleFromTokenSelect}
             onAmountChange={setAmount}
-            disabled={inFlight || !address}
+            disabled={inFlight}
           />
 
           <div className="flex justify-center">
@@ -204,7 +207,7 @@ export default function Home() {
                 }
               }}
               disabled={inFlight}
-              className="p-1.5 border border-border bg-bg-elev hover:bg-bg-hover text-fg-dim hover:text-fg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="qn-btn qn-btn--secondary qn-btn--size-icon"
               aria-label="Reverse tokens"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,62 +220,67 @@ export default function Home() {
             label="To (estimated)"
             token={toToken}
             amount={status === "idle" ? quoteInfo.outAmount || "" : estimatedOutput || ""}
-            balance={toBalance}
+            balance={address ? toBalance : undefined}
             tokens={tokens}
             onTokenSelect={setToToken}
             onAmountChange={() => {}}
-            disabled={inFlight || !address}
+            disabled={inFlight}
             readOnly
           />
 
           {fromToken && toToken && fromToken.address === toToken.address && (
-            <p className="font-mono text-[10px] text-bear uppercase tracking-wide">
+            <p className="m-0 text-[13px] text-destructive">
               Select a different token to swap to.
             </p>
           )}
         </div>
 
-        {/* Quote details */}
-        {showQuoteDetails && (
-          <div className="px-3 pb-3 space-y-1.5 font-mono text-xs">
-            <div className="flex justify-between">
-              <span className="text-fg-dim">Rate</span>
-              <span className="text-fg tabular-nums">
-                1 {fromToken!.symbol} = {quoteInfo.exchangeRate} {toToken!.symbol}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-fg-dim">Price impact</span>
-              <span
-                className="tabular-nums"
-                style={{
-                  color:
-                    parseFloat(quoteInfo.priceImpactPct) > 1
-                      ? "var(--bear)"
-                      : "var(--foreground)",
-                }}
-              >
-                {parseFloat(quoteInfo.priceImpactPct || "0").toFixed(4)}%
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-fg-dim">Slippage</span>
-              <span className="text-fg tabular-nums">
-                {(quoteInfo.slippageBps / 100).toFixed(2)}%
-              </span>
-            </div>
-            {quoteInfo.mode === "price" && (
-              <div className="text-fg-ghost text-[10px] pt-1">
-                Connect a wallet for full provider routing and execution.
-              </div>
-            )}
+        {/* Quote loading: skeleton rows shaped like the details below */}
+        {!inFlight && hasAmount && tokensAreDifferent && quoteInfo.loading && !quoteInfo.outAmount && (
+          <div className="px-3 pb-3" aria-busy="true" aria-label="Fetching quote">
+            <QnSkeletonRows rows={3} height={16} />
           </div>
         )}
 
-        {quoteInfo.error && (
-          <div className="px-3 pb-3 font-mono text-xs text-bear">{quoteInfo.error}</div>
+        {/* Quote details */}
+        {showQuoteDetails && (
+          <dl className="m-0 mx-3 mb-3 grid gap-2 border-t border-border pt-3 text-[13px]">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">Rate</dt>
+              <dd className="m-0 font-mono tabular-nums text-right">
+                1 {fromToken!.symbol} = {quoteInfo.exchangeRate} {toToken!.symbol}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">Price impact</dt>
+              <dd
+                className={`m-0 font-mono tabular-nums ${
+                  parseFloat(quoteInfo.priceImpactPct) > 1 ? "text-down" : "text-foreground"
+                }`}
+              >
+                {quoteInfo.priceImpactPct ? parseFloat(quoteInfo.priceImpactPct).toFixed(4) + "%" : "—"}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">Slippage</dt>
+              <dd className="m-0 font-mono tabular-nums">
+                {(quoteInfo.slippageBps / 100).toFixed(2)}%
+              </dd>
+            </div>
+            {quoteInfo.mode === "price" && (
+              <p className="m-0 text-muted-foreground">
+                Connect a wallet for full provider routing and execution.
+              </p>
+            )}
+          </dl>
         )}
-      </div>
+
+        {quoteInfo.error && (
+          <div className="px-3 pb-3">
+            <QnErrorState title="No quote" error={quoteInfo.error} />
+          </div>
+        )}
+      </section>
 
       <StatusMessage
         status={status}
@@ -281,20 +289,24 @@ export default function Home() {
         estimatedOutput={estimatedOutput}
       />
 
-      <SwapButton
-        status={status}
-        onClick={handleSwap}
-        disabled={!canSwap}
-        walletConnected={!!address}
-        hasAmount={hasAmount}
-        hasInsufficientBalance={hasInsufficientBalance}
-      />
+      {address ? (
+        <SwapButton
+          status={status}
+          onClick={handleSwap}
+          disabled={!canSwap}
+          walletConnected={!!address}
+          hasAmount={hasAmount}
+          hasInsufficientBalance={hasInsufficientBalance}
+        />
+      ) : (
+        <WalletButton />
+      )}
 
       {status === "error" && (
         <button
           type="button"
           onClick={handleTryAgain}
-          className="w-full py-2 font-mono text-[11px] uppercase tracking-wide text-accent hover:opacity-80"
+          className="qn-btn qn-btn--secondary qn-btn--size-sm qn-btn--block"
         >
           Try again
         </button>
@@ -303,7 +315,7 @@ export default function Home() {
         <button
           type="button"
           onClick={handleReset}
-          className="w-full py-2 font-mono text-[11px] uppercase tracking-wide text-fg-dim hover:text-fg"
+          className="qn-btn qn-btn--ghost qn-btn--size-sm qn-btn--block"
         >
           Start new swap
         </button>
@@ -311,7 +323,7 @@ export default function Home() {
         </div>
 
         {/* Right column — meta-aggregation */}
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           {address && hasAmount && tokensAreDifferent ? (
             <>
               <ProviderRace
@@ -324,22 +336,26 @@ export default function Home() {
               <VenueSplit venues={venues} route={quoteInfo.winnerRoute} />
             </>
           ) : (
-            <div className="panel">
-              <div className="panel-header">
-                <span className="qn-eyebrow">Provider Race</span>
+            <section className="qn-card qn-card--app qn-card--flush" aria-labelledby="race-empty-title">
+              <div className="qn-card__bar">
+                <h2 id="race-empty-title" className="qn-card__title">Provider race</h2>
               </div>
-              <div className="p-4 font-mono text-xs text-fg-ghost leading-relaxed">
-                {address
-                  ? "Enter an amount to watch Titan's providers compete and see the route split across venues."
-                  : "Connect a wallet and enter an amount to watch Titan's providers compete for the best route."}
-              </div>
-            </div>
+              <QnEmptyState
+                bordered={false}
+                title={address ? "Enter an amount" : "Connect a wallet to compare routes"}
+                description={
+                  address
+                    ? "Enter an amount to watch Titan's providers compete and see the route split across venues."
+                    : "Preview a price without a wallet. Connect to compare providers and see the route across venues."
+                }
+              />
+            </section>
           )}
         </div>
       </div>
 
       {/* Footer */}
-      <div className="font-mono text-[10px] uppercase tracking-wide text-fg-ghost pt-1 space-y-2">
+      <div className="grid gap-2 text-[13px] text-muted-foreground">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1">
             {providers.length > 0 ? (
@@ -347,7 +363,8 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => { setProvidersOpen((v) => !v); setVenuesOpen(false); }}
-                  className="flex items-center gap-0.5 hover:text-fg transition-colors"
+                  aria-expanded={providersOpen}
+                  className="flex items-center gap-1 border-0 bg-transparent p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   {`${providers.length} providers`}
                   <svg
@@ -363,7 +380,8 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => { setVenuesOpen((v) => !v); setProvidersOpen(false); }}
-                  className="flex items-center gap-0.5 hover:text-fg transition-colors"
+                  aria-expanded={venuesOpen}
+                  className="flex items-center gap-1 border-0 bg-transparent p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   {`${venues.labels.length} venues`}
                   <svg
@@ -383,17 +401,13 @@ export default function Home() {
         </div>
 
         {providersOpen && providers.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1 border-t border-border">
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border">
             {providers.map((p) => {
               const active = quoteInfo.quotes.some((q) => q.provider === p.id);
               return (
                 <span
                   key={p.id}
-                  className={`px-1.5 py-0.5 border text-[9px] ${
-                    active
-                      ? "border-accent text-accent"
-                      : "border-border text-fg-ghost"
-                  }`}
+                  className={`qn-badge ${active ? "qn-badge--success" : "qn-badge--outline"}`}
                 >
                   {p.id}
                 </span>
@@ -403,17 +417,13 @@ export default function Home() {
         )}
 
         {venuesOpen && venues.labels.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1 border-t border-border">
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border">
             {[...venues.labels].sort((a, b) => a.localeCompare(b)).map((label) => {
               const active = activeVenueLabels.has(label);
               return (
                 <span
                   key={label}
-                  className={`px-1.5 py-0.5 border text-[9px] ${
-                    active
-                      ? "border-accent text-accent"
-                      : "border-border text-fg-ghost"
-                  }`}
+                  className={`qn-badge ${active ? "qn-badge--success" : "qn-badge--outline"}`}
                 >
                   {label}
                 </span>

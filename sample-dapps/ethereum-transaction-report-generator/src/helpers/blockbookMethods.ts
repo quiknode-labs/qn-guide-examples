@@ -10,7 +10,7 @@ export async function bb_getAddress(address: string): Promise<Result> {
       method: "bb_getAddress",
       params: [
         address,
-        { page: "1", size: "1000", fromHeight: "0", details: "txs" }, // Query parameters
+        { page: 1, size: 1000, fromHeight: 0, details: "txs" }, // Query parameters
       ],
       id: 1,
       jsonrpc: "2.0",

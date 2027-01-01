@@ -32,13 +32,13 @@ export default function SummarizeStep({ aggregations, columns, onChange }: Summa
   return (
     <div className="step-card">
       <div className="flex items-center justify-between mb-3">
-        <div className="label-mono">// Summarize</div>
-        <button onClick={addAggregation} className="text-xs text-accent hover:underline">
+        <div className="qn-label qn-label--muted">Summarize</div>
+        <button onClick={addAggregation} className="qn-inline-link text-xs">
           + Add metric
         </button>
       </div>
       {aggregations.length === 0 ? (
-        <div className="text-xs text-foreground-light">Click &quot;+ Add metric&quot; to aggregate data</div>
+        <div className="text-xs text-muted-foreground">Click &quot;+ Add metric&quot; to aggregate data</div>
       ) : (
         <div className="space-y-2">
           {aggregations.map((agg, i) => {
@@ -68,7 +68,7 @@ export default function SummarizeStep({ aggregations, columns, onChange }: Summa
                   </select>
                 )}
 
-                <button onClick={() => removeAgg(i)} className="text-foreground-light hover:text-qn-red text-sm ml-1">
+                <button onClick={() => removeAgg(i)} className="text-muted-foreground hover:text-destructive text-sm ml-1">
                   x
                 </button>
               </div>

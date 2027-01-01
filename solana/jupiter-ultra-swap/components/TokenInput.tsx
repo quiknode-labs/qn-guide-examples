@@ -33,21 +33,22 @@ export function TokenInput({
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-gray-700">{label}</label>
+    <div className="qn-field">
+      <div className="flex items-center justify-between gap-3">
+        <label className="qn-field__label" htmlFor={`amount-${label}`}>{label}</label>
         {balance !== undefined && token && (
-          <div className="text-sm text-gray-500">
+          <div className="text-[13px] text-muted-foreground">
             Balance:{" "}
             <button
               type="button"
               onClick={!readOnly && balance > 0 && !disabled ? handleMaxClick : undefined}
               disabled={readOnly || balance <= 0 || disabled}
-              className={`${
+              className={`font-mono ${
                 !readOnly && balance > 0 && !disabled
-                  ? "text-gray-900 hover:text-gray-700 cursor-pointer underline"
-                  : "text-gray-500 cursor-default"
+                  ? "cursor-pointer text-foreground underline decoration-[var(--qn-link-rule)] underline-offset-4 hover:decoration-current"
+                  : "cursor-default text-muted-foreground"
               }`}
+              title={!readOnly && balance > 0 && !disabled ? "Use the full balance" : undefined}
             >
               {balance.toFixed(6)}
             </button>
@@ -55,8 +56,9 @@ export function TokenInput({
         )}
       </div>
       <div className="flex gap-2">
-        <div className="flex-1 relative">
+        <div className="relative min-w-0 flex-1">
           <input
+            id={`amount-${label}`}
             type="text"
             inputMode="decimal"
             placeholder="0.0"
@@ -70,18 +72,18 @@ export function TokenInput({
             }}
             disabled={disabled || readOnly}
             readOnly={readOnly}
-            className="w-full px-4 py-3 pr-10 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-gray-100 disabled:cursor-not-allowed"
+            className="qn-input pr-10 font-mono tabular-nums"
           />
           {!readOnly && amount && amount.length > 0 && (
             <button
               type="button"
               onClick={() => onAmountChange("")}
               disabled={disabled}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Clear amount"
             >
               <svg
-                className="w-5 h-5"
+                className="h-4 w-4"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

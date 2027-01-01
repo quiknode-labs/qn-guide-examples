@@ -32,13 +32,13 @@ export default function FilterBuilder({ filters, columns, onChange }: FilterBuil
   return (
     <div className="step-card">
       <div className="flex items-center justify-between mb-3">
-        <div className="label-mono">// Filter</div>
-        <button onClick={addFilter} className="text-xs text-accent hover:underline">
+        <div className="qn-label qn-label--muted">Filter</div>
+        <button onClick={addFilter} className="qn-inline-link text-xs">
           + Add filter
         </button>
       </div>
       {filters.length === 0 ? (
-        <div className="text-xs text-foreground-light">No filters applied</div>
+        <div className="text-xs text-muted-foreground">No filters applied</div>
       ) : (
         <div className="space-y-2">
           {filters.map((f, i) => (

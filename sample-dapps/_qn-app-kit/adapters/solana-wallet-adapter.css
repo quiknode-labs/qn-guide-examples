@@ -1,0 +1,32 @@
+/*
+ * Quicknode sample app kit: Solana wallet adapter UI. Edit sample-dapps/_qn-app-kit/ and run:
+ * node scripts/sync-qn-app-kit.mjs --all. Copied only into apps that depend on @solana/wallet-adapter-react-ui.
+ *
+ * Import after "@solana/wallet-adapter-react-ui/styles.css". Restyles the connect button, modal and
+ * dropdown with kit tokens: one weight, radius 4, hairline borders, no purple.
+ */
+.wallet-adapter-button { height: var(--qn-app-control-height, 36px); padding: 0 14px; border: 1px solid transparent; border-radius: var(--qn-radius-button); background-color: var(--qn-primary); color: var(--qn-primary-foreground); font-family: var(--qn-font-sans); font-size: 14px; font-weight: 400; line-height: 1; }
+.wallet-adapter-button:not([disabled]):hover { background-color: var(--qn-primary-hover); }
+.wallet-adapter-button:not([disabled]):focus-visible { outline: 2px solid var(--qn-ring); outline-offset: 2px; }
+.wallet-adapter-button[disabled] { background: var(--qn-muted); color: var(--qn-muted-foreground); }
+.wallet-adapter-button-trigger { background-color: var(--qn-primary); }
+.wallet-adapter-button-start-icon, .wallet-adapter-button-end-icon { width: 18px; height: 18px; }
+.wallet-adapter-dropdown-list { border: 1px solid var(--qn-border); border-radius: var(--qn-radius-button); background: var(--qn-popover); box-shadow: var(--qn-shadow-popover); font-family: var(--qn-font-sans); }
+.wallet-adapter-dropdown-list-item { height: 36px; border-radius: var(--qn-radius); color: var(--qn-popover-foreground); font-family: var(--qn-font-sans); font-size: 14px; font-weight: 400; }
+.wallet-adapter-dropdown-list-item:not([disabled]):hover { background-color: var(--qn-accent); }
+.wallet-adapter-modal-overlay { background: var(--qn-overlay); }
+.wallet-adapter-modal-wrapper { border: 1px solid var(--qn-border); border-radius: var(--qn-radius-button); background: var(--qn-popover); box-shadow: var(--qn-shadow-popover); color: var(--qn-popover-foreground); font-family: var(--qn-font-sans); }
+.wallet-adapter-modal-title { font-family: var(--qn-font-display); font-size: 22px; font-weight: 400; line-height: 1.25; color: var(--qn-popover-foreground); }
+.wallet-adapter-modal-button-close { border-radius: var(--qn-radius-button); background: var(--qn-secondary); }
+.wallet-adapter-modal-button-close svg { fill: var(--qn-muted-foreground); }
+.wallet-adapter-modal-button-close:hover svg { fill: var(--qn-foreground); }
+.wallet-adapter-modal-list .wallet-adapter-button { height: 44px; border-radius: var(--qn-radius-button); background: transparent; color: var(--qn-popover-foreground); font-size: 14px; }
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover { background: var(--qn-accent); }
+.wallet-adapter-modal-list .wallet-adapter-button span { font-family: var(--qn-font-mono); font-size: 11px; letter-spacing: .075em; text-transform: uppercase; color: var(--qn-muted-foreground); }
+.wallet-adapter-modal-list-more { color: var(--qn-muted-foreground); font-family: var(--qn-font-sans); font-size: 14px; font-weight: 400; }
+.wallet-adapter-modal-list-more svg { fill: var(--qn-muted-foreground); }
+.wallet-adapter-modal-middle-button { border-radius: var(--qn-radius-button); background-color: var(--qn-primary); color: var(--qn-primary-foreground); font-family: var(--qn-font-sans); font-weight: 400; }
+/* The modal's "You'll need a wallet" illustration has a purple/teal gradient baked into its SVG. */
+.wallet-adapter-modal-middle svg circle:first-of-type { fill: var(--qn-muted); fill-opacity: 1; }
+.wallet-adapter-modal-middle svg circle:nth-of-type(2) { stroke: var(--qn-border); stroke-opacity: 1; }
+.wallet-adapter-modal-middle svg path { fill: var(--qn-foreground); }

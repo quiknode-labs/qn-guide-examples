@@ -12,11 +12,11 @@ interface WalletPageProps {
 
 export default function Page({ params: { wallet } }: WalletPageProps) {
   return (
-    <div className="flex flex-col w-full min-h-screen p-4 md:p-10 space-y-4">
+    <>
       <BalanceCard walletAddress={wallet} />
       <TransactionCard walletAddress={wallet} />
       <TokenCard walletAddress={wallet} />
       <NFTCard walletAddress={wallet} />
-    </div>
+    </>
   );
 }

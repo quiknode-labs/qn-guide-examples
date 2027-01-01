@@ -1,5 +1,6 @@
 // src/components/ExpandableCell.tsx
 import React, { useState } from "react";
+import { IconCopy, QnAddress } from "../qn-kit/react";
 
 interface ExpandableCellProps {
   content: string; // Comma-separated string of addresses
@@ -7,9 +8,9 @@ interface ExpandableCellProps {
 
 const ExpandableCell: React.FC<ExpandableCellProps> = ({ content }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const addresses = content.split(",");
-  const firstAddress = addresses[0];
-  const remainingAddresses = addresses.slice(1).join(",\n");
+  const addresses = content.split(",").map((a) => a.trim()).filter(Boolean);
+  const firstAddress = addresses[0] ?? "";
+  const remainingAddresses = addresses.slice(1);
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text).then(
@@ -19,39 +20,35 @@ const ExpandableCell: React.FC<ExpandableCellProps> = ({ content }) => {
   };
 
   return (
-    <td className="p-2 overflow-hidden text-ellipsis whitespace-nowrap text-xs">
-      <div className="flex items-center">
-        {isExpanded ? (
-          <span>{firstAddress}</span>
-        ) : (
-          <span
-            title={firstAddress}
-            onClick={() => copyToClipboard(firstAddress)}
-          >
-            {firstAddress.slice(0, 6)}...{firstAddress.slice(-4)}
+    <td className="align-top">
+      <div className="flex flex-col items-start gap-1">
+        {firstAddress ? <QnAddress value={firstAddress} chars={4} /> : <span className="qn-muted">N/A</span>}
+        {isExpanded &&
+          remainingAddresses.map((address, i) => (
+            <QnAddress key={`${address}-${i}`} value={address} chars={4} />
+          ))}
+        {remainingAddresses.length > 0 && (
+          <span className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="qn-link qn-link--inline"
+              style={{ fontSize: 13 }}
+            >
+              {isExpanded ? "Show less" : `${remainingAddresses.length} more`}
+            </button>
+            <button
+              type="button"
+              onClick={() => copyToClipboard(content)}
+              className="qn-addr__copy"
+              title="Copy all addresses"
+              aria-label="Copy all addresses"
+            >
+              <IconCopy size={14} />
+            </button>
           </span>
         )}
-        <span
-          onClick={() => copyToClipboard(content)}
-          className="cursor-pointer"
-          title="Copy to clipboard"
-        >
-          📋
-        </span>
       </div>
-
-      {addresses.length > 1 && (
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="text-blue-500 ml-1"
-        >
-          {isExpanded ? "(less)" : "(... more)"}
-        </button>
-      )}
-
-      {isExpanded && (
-        <div className="whitespace-pre mt-1 ">{remainingAddresses}</div>
-      )}
     </td>
   );
 };

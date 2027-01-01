@@ -9,7 +9,9 @@ import type { DetailedPool } from "@/types/pool";
 import { generateOptimizedStrategy } from "@/lib/optimizer";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { ArrowLeft, Target, TrendingUp, Shield, Zap } from "lucide-react";
+import { ArrowLeft, Zap } from "lucide-react";
+import { QnErrorState, QnMetric } from "../../qn-kit/react";
+import { useQnChartTheme } from "../../qn-kit/adapters/chart";
 
 interface StrategyResultsProps {
   riskProfile: RiskProfile;
@@ -25,6 +27,7 @@ export function StrategyResults({
   const [strategy, setStrategy] = useState<OptimizedStrategy | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const chart = useQnChartTheme();
 
   useEffect(() => {
     const generateStrategy = async () => {
@@ -41,7 +44,8 @@ export function StrategyResults({
         setStrategy(optimizedStrategy);
       } catch (error) {
         console.error("Failed to generate strategy:", error);
-        setError("Failed to generate optimized strategy. Please try again.");
+        // Show the error as returned (for example "Claude AI not configured"), so readers can act on it.
+        setError(error instanceof Error ? error.message : String(error));
       } finally {
         setLoading(false);
       }
@@ -52,18 +56,20 @@ export function StrategyResults({
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto w-full">
         <Card>
           <CardContent className="p-8">
-            <div className="text-center space-y-4">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <h3 className="text-lg font-semibold">
-                {"Claude AI Optimizing Strategy..."}
-              </h3>
-              <p className="text-gray-600">
-                {`Claude AI analyzing your risk profile against ${poolData.length} real-time pools`}
+            <div className="space-y-4" aria-busy="true">
+              <h3 className="text-base">Claude is optimizing your strategy…</h3>
+              <p className="text-sm text-muted-foreground">
+                {`Analyzing your risk profile against ${poolData.length} real-time pools`}
               </p>
-              <Progress value={75} className="w-full max-w-md mx-auto" />
+              <Progress value={75} className="w-full max-w-md" aria-label="Optimizing" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                <span className="qn-skeleton h-20" />
+                <span className="qn-skeleton h-20" />
+                <span className="qn-skeleton h-20" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -73,116 +79,83 @@ export function StrategyResults({
 
   if (error) {
     return (
-      <div className="max-w-4xl mx-auto">
-        <Card>
-          <CardContent className="p-8">
-            <div className="text-center space-y-4">
-              <h3 className="text-lg font-semibold text-red-600">
-                Optimization Failed
-              </h3>
-              <p className="text-gray-600">{error}</p>
-              <Button onClick={() => window.location.reload()}>
-                Try Again
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="max-w-4xl mx-auto w-full space-y-4">
+        <QnErrorState
+          title="Optimization failed"
+          error={error}
+          onRetry={() => window.location.reload()}
+        />
+        <Button variant="outline" onClick={onBack}>
+          <ArrowLeft className="w-4 h-4" />
+          Back to pools
+        </Button>
       </div>
     );
   }
 
   if (!strategy) return null;
 
+  // Series colours come from the kit's chart tokens, re-read when the theme changes.
   const pieData = strategy.recommendations.map((rec, index) => ({
     name: rec.pool.symbol,
     value: rec.allocation,
-    color: `hsl(${(index * 137.5) % 360}, 70%, 50%)`,
+    color: chart.series[index % chart.series.length],
   }));
 
-  const riskScoreColor =
+  const riskScoreTone =
     strategy.portfolioMetrics.riskScore < 30
-      ? "text-green-600"
+      ? "text-up"
       : strategy.portfolioMetrics.riskScore < 70
-      ? "text-yellow-600"
-      : "text-red-600";
+      ? "text-warning"
+      : "text-down";
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
+    <section className="qn-section">
+      <div className="qn-section__head">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            Your AI-Optimized Strategy
-          </h2>
-          <p className="text-gray-600">
+          <h2 className="qn-section__title">Your AI-optimized strategy</h2>
+          <p className="qn-section__desc">
             Claude AI recommendations based on analysis of {poolData.length} pools
           </p>
         </div>
         <Button variant="outline" onClick={onBack}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Pools
+          <ArrowLeft className="w-4 h-4" />
+          Back to pools
         </Button>
       </div>
 
       {/* Portfolio Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Expected APR</CardTitle>
-            <TrendingUp className="h-4 w-4 ml-auto text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {formatPercentage(strategy.portfolioMetrics.expectedAPR)}
-            </div>
-            <p className="text-xs text-gray-600">
-              Weighted average across all positions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Risk Score</CardTitle>
-            <Shield className="h-4 w-4 ml-auto" />
-          </CardHeader>
-          <CardContent>
-            <div className={`text-2xl font-bold ${riskScoreColor}`}>
-              {strategy.portfolioMetrics.riskScore}/100
-            </div>
-            <p className="text-xs text-gray-600">
-              {strategy.portfolioMetrics.riskScore < 30
-                ? "Conservative"
-                : strategy.portfolioMetrics.riskScore < 70
-                ? "Moderate"
-                : "Aggressive"}{" "}
-              risk level
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Diversification
-            </CardTitle>
-            <Target className="h-4 w-4 ml-auto text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              {strategy.portfolioMetrics.diversificationScore}/100
-            </div>
-            <p className="text-xs text-gray-600">
-              Spread across {strategy.recommendations.length} pools
-            </p>
-          </CardContent>
-        </Card>
+      <div className="qn-metrics">
+        <QnMetric
+          label="Expected APR"
+          value={<span className="text-up">{formatPercentage(strategy.portfolioMetrics.expectedAPR)}</span>}
+          meta="Weighted average across all positions"
+        />
+        <QnMetric
+          label="Risk score"
+          value={<span className={riskScoreTone}>{strategy.portfolioMetrics.riskScore}</span>}
+          unit="/100"
+          meta={`${
+            strategy.portfolioMetrics.riskScore < 30
+              ? "Conservative"
+              : strategy.portfolioMetrics.riskScore < 70
+              ? "Moderate"
+              : "Aggressive"
+          } risk level`}
+        />
+        <QnMetric
+          label="Diversification"
+          value={strategy.portfolioMetrics.diversificationScore}
+          unit="/100"
+          meta={`Spread across ${strategy.recommendations.length} pools`}
+        />
       </div>
 
       {/* Allocation Chart and Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>Portfolio Allocation</CardTitle>
+            <CardTitle>Portfolio allocation</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -192,15 +165,29 @@ export function StrategyResults({
                   cx="50%"
                   cy="50%"
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill={chart.series[0]}
+                  stroke={chart.background}
                   dataKey="value"
                   label={({ name, value }) => `${name}: ${value}%`}
+                  labelLine={{ stroke: chart.axis }}
+                  style={{ fontFamily: chart.fontMono, fontSize: 11 }}
                 >
                   {pieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    background: chart.tooltipBackground,
+                    border: `1px solid ${chart.tooltipBorder}`,
+                    borderRadius: 2,
+                    fontFamily: chart.fontSans,
+                    fontSize: 13,
+                  }}
+                  itemStyle={{ color: chart.text }}
+                  labelStyle={{ color: chart.mutedText }}
+                  formatter={(value) => [`${value}%`, "Allocation"]}
+                />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
@@ -208,29 +195,30 @@ export function StrategyResults({
 
         <Card>
           <CardHeader>
-            <CardTitle>Investment Breakdown</CardTitle>
+            <CardTitle>Investment breakdown</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-2">
             {strategy.recommendations.map((rec, index) => (
               <div
                 key={rec.pool.address}
-                className="flex items-center justify-between p-3 border rounded-lg"
+                className="flex items-center justify-between gap-3 p-3 border rounded-sm"
               >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-4 h-4 rounded-full"
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-2 h-2 rounded-sm flex-shrink-0"
                     style={{ backgroundColor: pieData[index].color }}
+                    aria-hidden="true"
                   />
-                  <div>
-                    <div className="font-medium">{rec.pool.symbol}</div>
-                    <div className="text-sm text-gray-600">
+                  <div className="min-w-0">
+                    <div className="truncate">{rec.pool.symbol}</div>
+                    <div className="font-mono tabular-nums text-[13px] text-muted-foreground">
                       {formatPercentage(rec.expectedReturn)} APR
                     </div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="font-semibold">{rec.allocation}%</div>
-                  <div className="text-sm text-gray-600">
+                <div className="text-right font-mono tabular-nums">
+                  <div>{rec.allocation}%</div>
+                  <div className="text-[13px] text-muted-foreground">
                     {formatCurrency(
                       (riskProfile.investmentAmount * rec.allocation) / 100
                     )}
@@ -245,61 +233,58 @@ export function StrategyResults({
       {/* Detailed Recommendations */}
       <Card>
         <CardHeader>
-          <CardTitle>Recommended Pools</CardTitle>
+          <CardTitle>Recommended pools</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-6">
+          <div className="space-y-4">
             {strategy.recommendations.map((rec) => (
-              <div key={rec.pool.address} className="border rounded-lg p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h4 className="text-lg font-semibold">{rec.pool.symbol}</h4>
-                    <p className="text-gray-600">
+              <div key={rec.pool.address} className="border rounded-sm p-4 sm:p-6">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="min-w-0">
+                    <h4 className="text-base truncate">{rec.pool.symbol}</h4>
+                    <p className="text-[13px] text-muted-foreground">
                       {rec.pool.tokens.token0.symbol} /{" "}
                       {rec.pool.tokens.token1.symbol}
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-green-600">
+                    <div className="font-mono tabular-nums text-[22px] text-up">
                       {formatPercentage(rec.expectedReturn)}
                     </div>
-                    <div className="text-sm text-gray-600">Expected APR</div>
+                    <div className="qn-label qn-label--muted">Expected APR</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                   <div>
-                    <p className="text-sm text-gray-600">Allocation</p>
-                    <p className="font-semibold">{rec.allocation}%</p>
+                    <p className="qn-label qn-label--muted">Allocation</p>
+                    <p className="font-mono tabular-nums">{rec.allocation}%</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Investment</p>
-                    <p className="font-semibold">
+                    <p className="qn-label qn-label--muted">Investment</p>
+                    <p className="font-mono tabular-nums">
                       {formatCurrency(
                         (riskProfile.investmentAmount * rec.allocation) / 100
                       )}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">TVL</p>
-                    <p className="font-semibold">
+                    <p className="qn-label qn-label--muted">TVL</p>
+                    <p className="font-mono tabular-nums">
                       {formatCurrency(rec.pool.liquidity.tvl)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Risk Score</p>
-                    <p className="font-semibold">{rec.riskScore}/100</p>
+                    <p className="qn-label qn-label--muted">Risk score</p>
+                    <p className="font-mono tabular-nums">{rec.riskScore}/100</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <h5 className="font-medium">Why this pool?</h5>
-                  <ul className="text-sm text-gray-600 space-y-1">
+                  <h5 className="text-sm">Why this pool?</h5>
+                  <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
                     {rec.reasoning.map((reason, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="text-blue-600 mt-1">•</span>
-                        {reason}
-                      </li>
+                      <li key={index}>{reason}</li>
                     ))}
                   </ul>
                 </div>
@@ -313,15 +298,15 @@ export function StrategyResults({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Zap className="w-5 h-5" />
-            Implementation Guide
+            <Zap className="w-4 h-4" />
+            Implementation guide
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <div className="p-4 bg-blue-50 rounded-lg">
-              <h4 className="font-semibold text-blue-900 mb-2">Next Steps</h4>
-              <ol className="list-decimal list-inside space-y-2 text-blue-800">
+            <div className="p-4 bg-muted rounded-sm">
+              <h4 className="text-sm mb-2">Next steps</h4>
+              <ol className="list-decimal list-inside space-y-2 text-sm">
                 <li>Connect your wallet to Aerodrome Finance</li>
                 <li>Ensure you have the required tokens for each pool</li>
                 <li>
@@ -332,11 +317,9 @@ export function StrategyResults({
               </ol>
             </div>
 
-            <div className="p-4 bg-yellow-50 rounded-lg">
-              <h4 className="font-semibold text-yellow-900 mb-2">
-                Important Considerations
-              </h4>
-              <ul className="list-disc list-inside space-y-1 text-yellow-800 text-sm">
+            <div className="p-4 bg-warning-subtle rounded-sm">
+              <h4 className="text-sm mb-2">Important considerations</h4>
+              <ul className="list-disc list-inside space-y-1 text-sm">
                 <li>
                   These are just for educational purposes. Always DYOR before
                   investing
@@ -355,6 +338,6 @@ export function StrategyResults({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </section>
   );
 }

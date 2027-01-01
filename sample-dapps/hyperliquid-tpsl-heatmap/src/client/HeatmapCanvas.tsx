@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BboState, ClusterBucket } from '../shared/types';
+import { CanvasTheme, useCanvasTheme, withAlpha } from './canvasTheme';
 
 interface Props {
   buckets: ClusterBucket[];
@@ -10,18 +11,20 @@ export function HeatmapCanvas({ buckets, bbo }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<ClusterBucket | null>(null);
+  // Colours come from the kit tokens and update when the reader switches light/dark.
+  const theme = useCanvasTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
 
-    const resize = () => draw(canvas, wrap, buckets, bbo, hovered);
+    const resize = () => draw(canvas, wrap, buckets, bbo, hovered, theme);
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(wrap);
     return () => observer.disconnect();
-  }, [buckets, bbo, hovered]);
+  }, [buckets, bbo, hovered, theme]);
 
   function handleMove(event: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -36,10 +39,16 @@ export function HeatmapCanvas({ buckets, bbo }: Props) {
 
   return (
     <div className="heatmapWrap" ref={wrapRef}>
-      <canvas ref={canvasRef} onPointerMove={handleMove} onPointerLeave={() => setHovered(null)} />
+      <canvas
+        ref={canvasRef}
+        onPointerMove={handleMove}
+        onPointerLeave={() => setHovered(null)}
+        role="img"
+        aria-label="Heatmap of resting TP/SL trigger orders by price level, with the current bid and ask"
+      />
       {hovered && (
         <div className="hoverCard">
-          <strong>${hovered.label}</strong>
+          <strong className="qn-mono">${hovered.label}</strong>
           <span>{money(hovered.totalNotional)} known notional</span>
           <span>TP {hovered.tpCount} / SL {hovered.slCount}</span>
           {hovered.positionSizedCount > 0 && <span>{hovered.positionSizedCount} position-sized</span>}
@@ -54,7 +63,8 @@ function draw(
   wrap: HTMLDivElement,
   buckets: ClusterBucket[],
   bbo: BboState | undefined,
-  hovered: ClusterBucket | null
+  hovered: ClusterBucket | null,
+  theme: CanvasTheme
 ) {
   const rect = wrap.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -67,7 +77,7 @@ function draw(
   if (!ctx) return;
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, rect.width, rect.height);
-  ctx.fillStyle = '#131313';
+  ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, rect.width, rect.height);
 
   const rows = layoutRows(buckets, bbo);
@@ -76,11 +86,11 @@ function draw(
   const chartRight = rect.width - 24;
   const rowHeight = rect.height / Math.max(rows.length, 1);
 
-  ctx.font = '12px IBM Plex Mono, ui-monospace, monospace';
+  ctx.font = `12px ${theme.fontMono}`;
   ctx.textBaseline = 'middle';
 
   if (rows.length === 0) {
-    ctx.fillStyle = '#D9D9D9';
+    ctx.fillStyle = theme.mutedText;
     ctx.fillText('Waiting for trigger-order clusters', 28, rect.height / 2);
     return;
   }
@@ -89,47 +99,44 @@ function draw(
     const y = index * rowHeight;
     const intensity = Math.sqrt(bucket.totalNotional / maxNotional);
     const width = Math.max(4, (chartRight - chartLeft) * Math.max(intensity, bucket.positionSizedCount > 0 ? 0.05 : 0));
-    const tpRatio = bucket.tpCount / Math.max(1, bucket.tpCount + bucket.slCount);
 
-    ctx.fillStyle = index % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.01)';
+    ctx.fillStyle = index % 2 === 0 ? theme.stripe : theme.background;
     ctx.fillRect(0, y, rect.width, rowHeight);
 
-    ctx.fillStyle = 'rgba(217,217,217,0.62)';
+    ctx.fillStyle = theme.mutedText;
     ctx.fillText(`$${bucket.label}`, 18, y + rowHeight / 2);
 
-    const gradient = ctx.createLinearGradient(chartLeft, 0, chartLeft + width, 0);
-    gradient.addColorStop(0, `rgba(74,87,96,${0.24 + intensity * 0.24})`);
-    gradient.addColorStop(Math.max(0.2, tpRatio), `rgba(66,174,194,${0.22 + intensity * 0.42})`);
-    gradient.addColorStop(1, `rgba(108,255,117,${0.2 + intensity * 0.54})`);
-    ctx.fillStyle = gradient;
-    roundRect(ctx, chartLeft, y + rowHeight * 0.18, width, Math.max(4, rowHeight * 0.64), 4);
+    // One hue (--qn-chart-1); more known notional reads as a stronger fill and a longer bar.
+    ctx.fillStyle = withAlpha(theme.heat, 0.22 + intensity * 0.68);
+    roundRect(ctx, chartLeft, y + rowHeight * 0.18, width, Math.max(4, rowHeight * 0.64), 2);
     ctx.fill();
 
-    drawBalanceMarker(ctx, chartLeft, y, rowHeight, bucket);
+    drawBalanceMarker(ctx, chartLeft, y, rowHeight, bucket, theme);
 
     if (hovered?.price === bucket.price) {
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = theme.text;
       ctx.lineWidth = 1;
       ctx.strokeRect(chartLeft - 1, y + 1, chartRight - chartLeft + 2, rowHeight - 2);
     }
   });
 
-  drawBboLines(ctx, rows, bbo, rect.width, rect.height, rowHeight);
+  drawBboLines(ctx, rows, bbo, rect.width, rect.height, rowHeight, theme);
 }
 
-function drawBalanceMarker(ctx: CanvasRenderingContext2D, x: number, y: number, rowHeight: number, bucket: ClusterBucket) {
+function drawBalanceMarker(ctx: CanvasRenderingContext2D, x: number, y: number, rowHeight: number, bucket: ClusterBucket, theme: CanvasTheme) {
   const total = Math.max(1, bucket.tpCount + bucket.slCount);
   const tpShare = bucket.tpCount / total;
   const markerWidth = 44;
   const markerHeight = Math.max(3, rowHeight * 0.18);
   const markerY = y + rowHeight * 0.72;
 
-  ctx.fillStyle = 'rgba(255,107,95,0.62)';
-  roundRect(ctx, x, markerY, markerWidth, markerHeight, markerHeight / 2);
+  // Stop-loss share in --qn-down, take-profit share over it in --qn-up.
+  ctx.fillStyle = theme.down;
+  roundRect(ctx, x, markerY, markerWidth, markerHeight, 1);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(108,255,117,0.72)';
-  roundRect(ctx, x, markerY, markerWidth * tpShare, markerHeight, markerHeight / 2);
+  ctx.fillStyle = theme.up;
+  roundRect(ctx, x, markerY, markerWidth * tpShare, markerHeight, 1);
   ctx.fill();
 }
 
@@ -151,11 +158,12 @@ function drawBboLines(
   bbo: BboState | undefined,
   width: number,
   height: number,
-  rowHeight: number
+  rowHeight: number,
+  theme: CanvasTheme
 ) {
   const lines = [
-    { price: bbo?.ask, color: '#FF6B5F', label: 'ASK', labelOffset: -10 },
-    { price: bbo?.bid, color: '#6CFF75', label: 'BID', labelOffset: 14 },
+    { price: bbo?.ask, color: theme.down, label: 'ASK', labelOffset: -10 },
+    { price: bbo?.bid, color: theme.up, label: 'BID', labelOffset: 14 },
   ]
     .filter((line): line is { price: number; color: string; label: string; labelOffset: number } => Boolean(line.price))
     .map((line) => ({ ...line, y: bboY(rows, line.price, height, rowHeight) }));
@@ -177,9 +185,9 @@ function drawBboLines(
 
     const labelY = Math.min(height - 8, Math.max(10, line.y + line.labelOffset));
     const labelX = width - 58;
-    ctx.font = 'bold 11px IBM Plex Mono, ui-monospace, monospace';
-    ctx.fillStyle = '#131313';
-    roundRect(ctx, labelX - 4, labelY - 7, 34, 14, 3);
+    ctx.font = `11px ${theme.fontMono}`;
+    ctx.fillStyle = theme.background;
+    roundRect(ctx, labelX - 4, labelY - 7, 34, 14, 2);
     ctx.fill();
     ctx.fillStyle = line.color;
     ctx.fillText(line.label, labelX, labelY);

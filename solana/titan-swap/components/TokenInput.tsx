@@ -50,27 +50,26 @@ export function TokenInput({
   const canUseMax = !readOnly && maxAmount > 0 && !disabled;
 
   return (
-    <div className="border border-border bg-bg-elev p-3 space-y-2">
+    <div className="rounded-sm border border-border bg-muted p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="stat-label">{label}</span>
+        <label className="qn-label qn-label--muted" htmlFor={`amount-${label}`}>{label}</label>
         {balance !== undefined && token && (
           <button
             type="button"
             onClick={canUseMax ? handleMaxClick : undefined}
             disabled={!canUseMax}
-            className={`font-mono text-[10px] tabular-nums ${
-              canUseMax
-                ? "text-fg-dim hover:text-accent cursor-pointer"
-                : "text-fg-ghost cursor-default"
+            className={`border-0 bg-transparent p-0 font-mono text-[13px] tabular-nums text-muted-foreground ${
+              canUseMax ? "hover:text-foreground cursor-pointer" : "cursor-default"
             }`}
           >
-            BAL {balance.toFixed(4)}
-            {canUseMax && <span className="ml-1 text-accent">MAX</span>}
+            Balance {balance.toFixed(4)}
+            {canUseMax && <span className="ml-2 underline underline-offset-2 text-foreground">Max</span>}
           </button>
         )}
       </div>
       <div className="flex items-center gap-2">
         <input
+          id={`amount-${label}`}
           type="text"
           inputMode="decimal"
           placeholder="0.0"
@@ -81,7 +80,7 @@ export function TokenInput({
           }}
           disabled={disabled || readOnly}
           readOnly={readOnly}
-          className="flex-1 min-w-0 bg-transparent font-mono tabular-nums text-2xl text-fg focus:outline-none placeholder:text-fg-ghost disabled:cursor-not-allowed"
+          className="flex-1 min-w-0 border-0 bg-transparent p-0 font-mono tabular-nums text-2xl text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed"
         />
         <TokenSelector
           tokens={tokens}

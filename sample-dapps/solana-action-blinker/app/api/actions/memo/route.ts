@@ -2,7 +2,7 @@ import { initializeConnection, handleError } from "@/utils/solana";
 import { ACTIONS_CORS_HEADERS, ActionGetResponse, ActionPostRequest, ActionPostResponse, MEMO_PROGRAM_ID, createPostResponse } from "@solana/actions";
 import { ComputeBudgetProgram, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 
-export const GET = async (req: Request, res: Response) => {
+export const GET = async (req: Request) => {
     const payload: ActionGetResponse = {
         title: "Quick Actions Example - Simple On-chain Memo",
         icon: new URL("/qn-pixel.png", new URL(req.url).origin).toString(),
@@ -53,6 +53,7 @@ export const POST = async (req: Request) => {
 
         const payload: ActionPostResponse = await createPostResponse({
             fields: {
+                type: "transaction",
                 transaction,
                 message: "A Quick Example memo transaction.",
             },

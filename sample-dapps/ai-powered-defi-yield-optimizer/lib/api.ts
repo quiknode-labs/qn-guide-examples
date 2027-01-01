@@ -130,6 +130,10 @@ export class AerodromeAPI {
     // Get listed tokens first
     const listedTokens = await this.getListedTokens();
 
+    if (listedTokens.size < 2) {
+      return { pools: [], nextOffset: params.offset ?? 0, hasMore: false };
+    }
+
     const allPools: DetailedPool[] = [];
     let offset = params.offset || 0;
     const targetCount = params.limit || 10;

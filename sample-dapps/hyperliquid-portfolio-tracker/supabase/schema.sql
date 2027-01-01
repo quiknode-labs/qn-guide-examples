@@ -1,5 +1,5 @@
 -- Minimal Clearinghouse Dashboard Schema
--- No user management, no authentication, just data storage
+-- Single-wallet demo. The indexer writes data and public clients request a wallet.
 
 -- Create clearinghouse_states table for main account data
 CREATE TABLE clearinghouse_states (
@@ -96,7 +96,8 @@ CREATE TABLE delegations (
 );
 
 -- Create indexes for efficient querying
-CREATE INDEX idx_clearinghouse_states_wallet_address ON clearinghouse_states(wallet_address);
+-- Only the latest snapshot is displayed. Keep storage bounded across polls.
+CREATE UNIQUE INDEX idx_clearinghouse_states_wallet_address ON clearinghouse_states(wallet_address);
 CREATE INDEX idx_clearinghouse_states_timestamp ON clearinghouse_states(timestamp);
 CREATE INDEX idx_clearinghouse_states_created_at ON clearinghouse_states(created_at);
 
@@ -216,3 +217,29 @@ begin
   -- Transaction commits automatically on function success
 end;
 $$;
+
+-- Browser clients read public portfolio data and submit validated wallet addresses.
+-- All portfolio writes and queue management belong to the server-side indexer.
+DO $$
+DECLARE
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['clearinghouse_states', 'asset_positions', 'user_rate_limits',
+                            'user_vault_equities', 'spot_balances', 'delegations']
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, anon, authenticated', t);
+    EXECUTE format('GRANT SELECT ON public.%I TO anon, authenticated', t);
+    EXECUTE format('CREATE POLICY dashboard_reads ON public.%I FOR SELECT TO anon, authenticated USING (true)', t);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO service_role', t);
+  END LOOP;
+END $$;
+
+ALTER TABLE public.wallet_switch_requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.wallet_switch_requests FROM PUBLIC, anon, authenticated;
+GRANT INSERT (requested_wallet_address) ON public.wallet_switch_requests TO anon, authenticated;
+CREATE POLICY request_wallet ON public.wallet_switch_requests FOR INSERT TO anon, authenticated
+  WITH CHECK (status = 'pending' AND requested_wallet_address ~ '^0x[0-9a-fA-F]{40}$');
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.wallet_switch_requests TO service_role;
+REVOKE EXECUTE ON FUNCTION public.replace_asset_positions(text, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.replace_asset_positions(text, jsonb) TO service_role;

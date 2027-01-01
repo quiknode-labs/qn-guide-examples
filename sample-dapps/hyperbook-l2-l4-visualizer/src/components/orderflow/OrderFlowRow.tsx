@@ -27,11 +27,11 @@ const TYPE_BADGE_VARIANT: Record<DiffType, "new" | "updated" | "removed" | "fill
 };
 
 const DOT_COLORS: Record<DiffType, string> = {
-  [DiffType.NEW]: "bg-[var(--bid)]",
-  [DiffType.UPDATED]: "bg-[var(--warn)]",
-  [DiffType.REMOVED]: "bg-[var(--ask)]",
-  [DiffType.FILLED]: "bg-[var(--purple)]",
-  [DiffType.CANCELED]: "bg-[var(--text-muted)]",
+  [DiffType.NEW]: "bg-up",
+  [DiffType.UPDATED]: "bg-warning",
+  [DiffType.REMOVED]: "bg-down",
+  [DiffType.FILLED]: "bg-foreground",
+  [DiffType.CANCELED]: "bg-muted-foreground",
 };
 
 export const OrderFlowRow = memo(function OrderFlowRow({ event }: OrderFlowRowProps) {
@@ -43,10 +43,10 @@ export const OrderFlowRow = memo(function OrderFlowRow({ event }: OrderFlowRowPr
 
   return (
     <div
-      className={`of-row h-[28px] text-[11px] font-mono border-b border-[var(--border-subtle)] hover:bg-[var(--bg-card-hover)] transition-colors duration-100 ${flashClass}`}
+      className={`of-row h-[28px] qn-mono border-b border-border hover:bg-accent transition-colors duration-100 ${flashClass}`}
     >
       {/* Dot */}
-      <div className={`w-[5px] h-[5px] rounded-full ${DOT_COLORS[event.type]}`} />
+      <div className={`w-[6px] h-[6px] rounded-full ${DOT_COLORS[event.type]}`} />
 
       {/* Type */}
       <Badge variant={TYPE_BADGE_VARIANT[event.type]}>
@@ -59,16 +59,16 @@ export const OrderFlowRow = memo(function OrderFlowRow({ event }: OrderFlowRowPr
       </Badge>
 
       {/* Price */}
-      <span className={`text-right tabular-nums ${isSell ? "text-[var(--ask)]" : "text-[var(--bid)]"}`}>
+      <span className={`text-right tabular-nums ${isSell ? "text-down" : "text-up"}`}>
         {formatPrice(event.px, event.coin)}
       </span>
 
       {/* Size */}
-      <span className="text-right tabular-nums text-[var(--text-primary)]">
+      <span className="text-right tabular-nums text-foreground">
         {event.type === DiffType.UPDATED && event.origSz && event.newSz ? (
           <>
-            <span className="text-[var(--text-muted)]">{formatSize(event.origSz)}</span>
-            <span className="text-[var(--text-muted)] mx-0.5">&rarr;</span>
+            <span className="text-muted-foreground">{formatSize(event.origSz)}</span>
+            <span className="text-muted-foreground mx-0.5">&rarr;</span>
             {formatSize(event.newSz)}
           </>
         ) : (
@@ -77,7 +77,7 @@ export const OrderFlowRow = memo(function OrderFlowRow({ event }: OrderFlowRowPr
       </span>
 
       {/* Wallet */}
-      <span className="text-[var(--text-muted)] truncate text-[10px] pl-2 text-right">
+      <span className="text-muted-foreground truncate pl-2 text-right">
         {event.user ? truncateAddress(event.user) : ""}
       </span>
     </div>

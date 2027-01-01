@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { IconX } from "@/qn-kit/react";
 
 interface ModalProps {
   open: boolean;
@@ -26,14 +27,14 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
   return (
     <div
       ref={backdropRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--qn-overlay)]"
       onClick={(e) => e.target === backdropRef.current && onClose()}
     >
-      <div className="card p-6 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto">
+      <div className="card p-6 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label={title}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="text-foreground-light hover:text-foreground text-xl leading-none">
-            x
+          <h2 className="text-base">{title}</h2>
+          <button onClick={onClose} className="qn-btn qn-btn--ghost qn-btn--size-xs qn-btn--size-icon" aria-label="Close">
+            <IconX size={16} />
           </button>
         </div>
         {children}

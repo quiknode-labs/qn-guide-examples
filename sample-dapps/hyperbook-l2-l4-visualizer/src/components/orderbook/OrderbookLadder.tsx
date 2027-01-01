@@ -4,15 +4,18 @@ import { useMemo } from "react";
 import { OrderbookRow } from "./OrderbookRow";
 import { SpreadDisplay } from "./SpreadDisplay";
 import type { L2BookState } from "@/types/orderbook";
+import type { StreamStatus } from "@/types/stream";
 import { useOrderbook } from "@/hooks/useOrderbook";
+import { QnErrorState, QnSkeletonRows } from "@/qn-kit/react";
 
 interface OrderbookLadderProps {
   data: L2BookState | null;
   prevData: L2BookState | null;
   coin: string;
+  status: StreamStatus;
 }
 
-export function OrderbookLadder({ data, prevData, coin }: OrderbookLadderProps) {
+export function OrderbookLadder({ data, prevData, coin, status }: OrderbookLadderProps) {
   const { spread, spreadBps, midPrice, maxSize, bidsEnriched, asksEnriched } =
     useOrderbook(data);
 
@@ -29,9 +32,24 @@ export function OrderbookLadder({ data, prevData, coin }: OrderbookLadderProps) 
   }, [prevData]);
 
   if (!data) {
+    if (status === "error" || status === "disconnected") {
+      return (
+        <div className="p-4">
+          <QnErrorState
+            title="The L2 stream stopped"
+            error={
+              status === "error"
+                ? "StreamL2Book worker crashed. Check the dev server log for the gRPC error."
+                : "StreamL2Book connection closed."
+            }
+            onRetry={() => window.location.reload()}
+          />
+        </div>
+      );
+    }
     return (
-      <div className="flex items-center justify-center h-full text-[var(--text-muted)] text-[12px]">
-        Waiting for data...
+      <div className="p-4">
+        <QnSkeletonRows rows={14} height={18} />
       </div>
     );
   }
@@ -41,15 +59,16 @@ export function OrderbookLadder({ data, prevData, coin }: OrderbookLadderProps) 
   return (
     <div className="flex flex-col h-full">
       {/* Column headers */}
-      <div className="ob-row h-8 shrink-0 text-[10px] uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+      <div className="ob-row hb-thead">
         <span>Price</span>
         <span className="text-right">Size</span>
         <span className="text-right">Cnt</span>
       </div>
 
-      {/* Asks (anchored to bottom, best ask next to spread) */}
+      {/* Asks (anchored to bottom, best ask next to spread). shrink-0 lets the list overflow
+          upward, so the far asks are clipped instead of the best ones. */}
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col justify-end">
-        <div className="overflow-hidden">
+        <div className="shrink-0">
           {reversedAsks.map((level) => (
             <OrderbookRow
               key={`a-${level.px}`}

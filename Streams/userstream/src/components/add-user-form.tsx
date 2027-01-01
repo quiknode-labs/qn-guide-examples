@@ -137,22 +137,22 @@ export function AddUserForm() {
   };
 
   return (
-    <Card className="shadow-sm">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Add Monitored User</CardTitle>
-          <div className="flex bg-muted/80 rounded-lg p-1 text-xs font-medium border border-border/60">
+    <Card>
+      <CardHeader className="mb-5">
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle>Add monitored user</CardTitle>
+          <div className="qn-segmented" role="group" aria-label="Add mode">
             <button
+              type="button"
               onClick={() => setMode('single')}
-              className={`px-3 py-1 rounded-md transition-all cursor-pointer ${mode === 'single' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
+              aria-pressed={mode === 'single'}
             >
               Single
             </button>
             <button
+              type="button"
               onClick={() => setMode('bulk')}
-              className={`px-3 py-1 rounded-md transition-all cursor-pointer ${mode === 'bulk' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
+              aria-pressed={mode === 'bulk'}
             >
               Bulk
             </button>
@@ -163,7 +163,7 @@ export function AddUserForm() {
         {mode === 'single' ? (
           <form onSubmit={handleSingleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Name <span className="text-muted-foreground font-normal">(Optional)</span></Label>
+              <Label htmlFor="name">Name <span className="text-muted-foreground">(optional)</span></Label>
               <Input
                 id="name"
                 placeholder="e.g. Whale Wallet"
@@ -172,13 +172,13 @@ export function AddUserForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="address">Wallet Address</Label>
+              <Label htmlFor="address">Wallet address</Label>
               <Input
                 id="address"
                 placeholder="0x..."
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className={!isValidSingle && address ? "border-red-500 focus-visible:ring-red-500" : ""}
+                aria-invalid={!isValidSingle && !!address}
                 required
               />
               {!isValidSingle && address && (
@@ -190,20 +190,21 @@ export function AddUserForm() {
             </div>
             <Button
               type="submit"
-              className="w-full rounded-full cursor-pointer"
+              className="qn-btn--block"
               disabled={loading || !isValidSingle || !address}
             >
-              {loading ? 'Adding...' : 'Monitor User'}
+              {loading ? 'Adding...' : 'Monitor user'}
             </Button>
           </form>
         ) : (
           <form onSubmit={handleBulkSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="bulk-addresses">Wallet Addresses <span className="text-muted-foreground font-normal">(Address, Label)</span></Label>
+              <Label htmlFor="bulk-addresses">Wallet addresses <span className="text-muted-foreground">(address, label)</span></Label>
               <Textarea
                 id="bulk-addresses"
                 placeholder={`0x123... , My Wallet\n0xabc...`}
-                className={`min-h-[120px] font-mono text-sm ${bulkStatus.invalidCount > 0 ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                className="min-h-[120px] font-mono"
+                aria-invalid={bulkStatus.invalidCount > 0}
                 value={bulkAddresses}
                 onChange={(e) => setBulkAddresses(e.target.value)}
                 required
@@ -217,10 +218,10 @@ export function AddUserForm() {
             </div>
             <Button
               type="submit"
-              className="w-full rounded-full"
+              className="qn-btn--block"
               disabled={loading || !bulkStatus.isValid || !bulkAddresses.trim()}
             >
-              {loading ? 'Processing...' : 'Bulk Add Users'}
+              {loading ? 'Processing...' : 'Bulk add users'}
             </Button>
           </form>
         )}

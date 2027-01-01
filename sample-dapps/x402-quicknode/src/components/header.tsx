@@ -1,44 +1,34 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { ConnectKitButton } from "connectkit";
 
-export function Header() {
+// The header bar, guide and source links are QnAppShell's (app/layout.tsx). This is the control it
+// shows on the right: ConnectKit's connect flow drawn with the kit's qn-btn. Same modal as <ConnectKitButton />.
+export function Header({
+  variant = "default",
+  size = "xs",
+  label = "Connect wallet",
+}: {
+  /** The header button is the page's one primary action; in-page copies use "secondary". */
+  variant?: "default" | "secondary";
+  size?: "xs" | "sm";
+  label?: string;
+}) {
+  const sizeClass = size === "xs" ? "qn-btn--size-xs" : "qn-btn--size-sm";
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-30 flex items-center justify-between",
-        "border-b border-(--border) bg-(--background) px-4 py-2 backdrop-blur-xl md:px-8",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <h1 className="font-display text-xl font-semibold tracking-tight text-(--foreground)">
-          x402 Playground
-        </h1>
-        <Badge>Pay-per-request blockchain APIs by Quicknode</Badge>
-      </div>
-      <div className="flex shrink-0 items-center gap-4">
-        <nav className="hidden items-center gap-3 text-base text-(--foreground-light) md:flex">
-          <a
-            href="https://www.quicknode.com/guides/x402/access-quicknode-endpoints-with-x402-payments"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-(--foreground) transition-colors"
-          >
-            Guide
-          </a>
-          <a
-            href="https://github.com/quiknode-labs/qn-x402-examples"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-(--foreground) transition-colors"
-          >
-            GitHub
-          </a>
-        </nav>
-        <ConnectKitButton />
-      </div>
-    </header>
+    <ConnectKitButton.Custom>
+      {({ isConnected, show, truncatedAddress, ensName }) =>
+        isConnected ? (
+          <button type="button" className={cn("qn-btn qn-btn--secondary", sizeClass)} onClick={show}>
+            <span className="font-mono text-[13px]">{ensName ?? truncatedAddress}</span>
+          </button>
+        ) : (
+          <button type="button" className={cn("qn-btn", `qn-btn--${variant}`, sizeClass)} onClick={show}>
+            {label}
+          </button>
+        )
+      }
+    </ConnectKitButton.Custom>
   );
 }

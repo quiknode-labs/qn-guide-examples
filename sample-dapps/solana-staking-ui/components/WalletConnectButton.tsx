@@ -8,16 +8,20 @@ import {
 } from "@wallet-standard/react";
 import { SelectedWalletAccountContext } from "../context/SelectedWalletAccountContext";
 import {
+  Close as DialogPrimitiveClose,
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogOverlay,
   DialogTrigger,
   DialogPortal,
   DialogTitle
 } from "@radix-ui/react-dialog";
-import { Button, Flex, Text, Card, Link, Separator } from "@radix-ui/themes";
 import { StandardConnect, StandardDisconnect } from "@wallet-standard/core";
-import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
+import { useIsWalletConnected } from "@/hooks/useIsWalletConnected";
+import { WalletDisconnectButton } from "./WalletDisconnectButton";
+import { IconExternal, IconX } from "../qn-kit/react";
 
 /** Utility function to compare wallet accounts */
 function uiWalletAccountsAreSame(
@@ -27,125 +31,78 @@ function uiWalletAccountsAreSame(
   return account1.address === account2.address;
 }
 
-/** Main Wallet Connection Component */
-function WalletConnectButton() {
+/** Main Wallet Connection Component.
+ *  `compact` is the header version (QnAppShell headerAction): the connected address, which disconnects. */
+function WalletConnectButton({ compact = false }: { compact?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [, setSelectedWalletAccount] = useContext(SelectedWalletAccountContext);
+  const isConnected = useIsWalletConnected();
 
   const handleAccountSelect = (account: UiWalletAccount | undefined) => {
     setSelectedWalletAccount(account);
     setIsDialogOpen(false);
   };
 
+  if (compact && isConnected) return <WalletDisconnectButton compact />;
+
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} modal={true}>
       <DialogTrigger asChild>
-        <Button
-          size="3"
-          className="hover:bg-blue-600 transition-colors"
-          style={{
-            width: "100%",
-            background: "#009fd1",
-            color: "white",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            zIndex: 100
-          }}
+        <button
+          type="button"
+          className={`qn-btn qn-btn--default ${
+            compact ? "qn-btn--size-xs" : "qn-btn--size-sm qn-btn--block"
+          }`}
         >
-          Connect Wallet
-        </Button>
+          Connect wallet
+        </button>
       </DialogTrigger>
 
       <DialogPortal>
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
-        <DialogContent
-          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[420px] rounded-xl bg-[#1C1C1C] border border-[#2C2C2C] p-6 shadow-2xl focus:outline-none z-50 data-[state=open]:animate-contentShow"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Flex direction="column" gap="5">
-            {/* Header */}
-            <Flex direction="column" gap="2" style={{ textAlign: "center" }}>
-              <div style={{ margin: "0 auto", position: "relative" }}>
-                <Image
-                  src="/quicknode.svg"
-                  alt="Quicknode Logo"
-                  width={64}
-                  height={64}
-                  style={{
-                    padding: "8px"
-                  }}
-                />
+        <DialogOverlay className="qn-overlay">
+          <DialogContent className="qn-dialog qn-dialog--md max-w-[440px]">
+            <div className="qn-dialog__body grid gap-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="qn-dialog__header">
+                  <DialogTitle className="qn-dialog__title">Connect wallet</DialogTitle>
+                  <DialogDescription className="qn-dialog__description">
+                    Select a wallet to start staking your SOL
+                  </DialogDescription>
+                </div>
+                <DialogClose />
               </div>
-              <DialogTitle asChild>
-                <Text
-                  size="8"
-                  weight="bold"
-                  style={{
-                    fontSize: "20px",
-                    fontWeight: "bold",
-                    color: "#009fd1",
-                    marginTop: "12px"
-                  }}
-                >
-                  Connect Wallet
-                </Text>
-              </DialogTitle>
-              <Text
-                size="3"
-                style={{
-                  marginTop: "-4px",
-                  color: "#999999",
-                  marginBottom: "10px"
-                }}
-              >
-                Select a wallet to start staking your SOL
-              </Text>
-            </Flex>
 
-            <Separator
-              size="4"
-              style={{ margin: "0 0 5px 0", background: "#2C2C2C" }}
-            />
-
-            {/* Wallet Options */}
-            <Card
-              style={{
-                background: "transparent",
-                padding: "0px",
-                border: "none",
-                boxShadow: "none",
-                margin: "0 0 5px 0"
-              }}
-            >
               <ConnectWalletDialog onAccountSelect={handleAccountSelect} />
-            </Card>
 
-            {/* Footer */}
-            <Flex direction="column" gap="3" style={{ textAlign: "center" }}>
-              <Text size="2" style={{ color: "#999999" }}>
+              <p className="m-0 text-[13px] text-muted-foreground">
                 New to Solana?{" "}
-                <Link
+                <a
+                  className="qn-inline-link inline-flex items-center gap-1"
                   href="https://docs.solana.com/wallet-guide"
                   target="_blank"
-                  style={{ color: "#009fd1", cursor: "pointer" }}
+                  rel="noreferrer"
                 >
                   Learn about wallets
-                  <ExternalLinkIcon
-                    style={{
-                      display: "inline",
-                      marginLeft: "4px",
-                      verticalAlign: "middle"
-                    }}
-                  />
-                </Link>
-              </Text>
-            </Flex>
-          </Flex>
-        </DialogContent>
+                  <IconExternal size={12} />
+                </a>
+              </p>
+            </div>
+          </DialogContent>
+        </DialogOverlay>
       </DialogPortal>
     </Dialog>
+  );
+}
+
+/** Close button for the kit dialogs (icon only, so it carries a label). */
+function DialogClose() {
+  return (
+    <DialogPrimitiveClose
+      className="qn-btn qn-btn--ghost qn-btn--size-icon"
+      aria-label="Close"
+    >
+      <IconX size={16} />
+    </DialogPrimitiveClose>
   );
 }
 
@@ -172,11 +129,14 @@ function ConnectWalletDialog({ onAccountSelect }: ConnectWalletDialogProps) {
     }, []);
 
   return (
-    <Flex direction="column" gap="2">
+    <div className="grid gap-2">
       {connectableWallets.length === 0 ? (
-        <Text size="2" color="gray" align="center">
-          No compatible wallets found
-        </Text>
+        <div className="qn-empty qn-empty--bordered py-8">
+          <p className="qn-empty__title text-base">No compatible wallets found</p>
+          <p className="qn-empty__description">
+            Install a Wallet Standard wallet such as Phantom or Solflare, then reload this page.
+          </p>
+        </div>
       ) : (
         connectableWallets.map((wallet: UiWallet) => (
           <WalletConnectItem
@@ -186,7 +146,7 @@ function ConnectWalletDialog({ onAccountSelect }: ConnectWalletDialogProps) {
           />
         ))
       )}
-    </Flex>
+    </div>
   );
 }
 
@@ -201,7 +161,6 @@ function WalletConnectItem({
   onAccountSelect
 }: WalletConnectItemProps) {
   const [isConnecting, connect] = useConnect(wallet);
-  const [isHovered, setIsHovered] = useState(false);
 
   const handleClick = async () => {
     try {
@@ -223,83 +182,18 @@ function WalletConnectItem({
   };
 
   return (
-    <Button
-      size="3"
+    <button
+      type="button"
       onClick={handleClick}
       disabled={isConnecting}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="wallet-connect-item"
-      style={{
-        width: "100%",
-        background: isConnecting
-          ? "#2C2C2C"
-          : isHovered
-            ? "rgba(0, 159, 209, 0.1)"
-            : "#242424",
-        color: isConnecting ? "#999999" : "white",
-        cursor: isConnecting ? "not-allowed" : "pointer",
-        display: "flex",
-        alignItems: "center",
-        gap: "12px",
-        padding: "20px",
-        margin: "1% 0",
-        borderRadius: "12px",
-        transition: "all 0.2s ease",
-        border: `1px solid ${isHovered ? "#009fd1" : "#2C2C2C"}`,
-        boxShadow: isHovered ? "0 2px 8px rgba(0,159,209,0.15)" : "none",
-        fontWeight: "500"
-      }}
+      className="qn-btn qn-btn--secondary qn-btn--size-sm qn-btn--block justify-start gap-3"
     >
-      <Image
-        src={wallet.icon}
-        alt={wallet.name}
-        width={32}
-        height={32}
-        style={{
-          borderRadius: "8px",
-          padding: "0px",
-          background: "transparent"
-        }}
-      />
-      <Text
-        size="3"
-        style={{
-          flex: 1,
-          textAlign: "left",
-          fontWeight: "500",
-          color: isConnecting ? "#999999" : "white"
-        }}
-      >
+      <Image src={wallet.icon} alt="" width={20} height={20} unoptimized />
+      <span className="flex-1 text-left">
         {isConnecting ? "Connecting..." : wallet.name}
-      </Text>
-    </Button>
+      </span>
+    </button>
   );
 }
 
 export { WalletConnectButton };
-
-// Add global styles for animations
-const styles = `
-  @keyframes contentShow {
-    from {
-      opacity: 0;
-      transform: translate(-50%, -48%) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-  }
-
-  .wallet-connect-item:hover {
-    transform: translateY(-1px);
-  }
-`;
-
-// Add style tag to document
-if (typeof document !== "undefined") {
-  const styleTag = document.createElement("style");
-  styleTag.textContent = styles;
-  document.head.appendChild(styleTag);
-}

@@ -1,10 +1,10 @@
 // UI Constants for the Portfolio Tracker
 
+// Marks for the spot holdings list: the kit's chart series tokens, in order.
 export const COLORS = [
-  '#3B82F6', // Blue
-  '#EF4444', // Red
-  '#10B981', // Emerald
-  '#F59E0B', // Amber
-  '#8B5CF6', // Violet
-  '#EC4899'  // Pink
+  'var(--qn-chart-1)',
+  'var(--qn-chart-2)',
+  'var(--qn-chart-3)',
+  'var(--qn-chart-4)',
+  'var(--qn-chart-5)'
 ];

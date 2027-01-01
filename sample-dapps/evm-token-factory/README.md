@@ -3,7 +3,7 @@
 
 ## Overview
 
-This simple demo lets you create an ERC-20 token on any EVM-compatible blockchain. The demo will allow you to set an ERC-20 token's `name`, `symbol`, and `initialSupply`. Current supported networks include Sepolia and Holesky (feel free to add more!)
+This simple demo lets you create an ERC-20 token on any EVM-compatible blockchain. The demo will allow you to set an ERC-20 token's `name`, `symbol`, and `initialSupply`. The demo uses Sepolia. You can add other networks by deploying your own factory.
 
 ![Preview](public/preview.png)
 
@@ -27,7 +27,7 @@ cd sample-dapps/evm-token-factory
 
 2. Update the `factoryAddress` value in `evm-token-factory/app/utils/ethereum.ts` with your deployed factory contract address. This is the address you received in the output during the [Deployment](https://quicknode.com/guides/ethereum-development/dapps/how-to-create-an-evm-token-factory-dapp#deployment) section.
 
-3. Remove any unused chains (e.g., mainnet) from the `src/context/web3modal.tsx` file.
+3. Remove any unused chains (e.g., mainnet) from the `context/web3modal.tsx` file.
 
 ### RPC Configuration
 
@@ -36,7 +36,7 @@ This app requires a valid RPC URL for each blockchain you want to support. Here 
 - The RPC URLs referenced in the `.env.local` file are for the WalletConnect modal.
 - To send transactions, the app utilizes the `ethers.BrowserProvider` class to wrap an injected provider (e.g., MetaMask, Rabby, Coinbase Wallet) and use the providers RPC configuration. Therefore, users interacting with the app should have the network they're creating tokens on added to their wallet and switched to that RPC network. Failing to do so will result in the app displaying a "This app doesn’t support your current network. Switch to an available option following to continue." message.
 
-If you do not want to support a blockchain(s), you can remove references of the chain(s) from the `src/context/web3modal.tsx` file.
+If you do not want to support a blockchain(s), you can remove references of the chain(s) from the `context/web3modal.tsx` file.
 
 ### Install Dependencies
 
@@ -128,7 +128,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Smart Contracts
 
-The ERC-20 Token Factory backend built on smart contracts with Solidity can be deployed on any EVM-compatible blockchain. For demonstration purposes, we have deployed the Token Factory to the Sepolia and Holesky testnet. It has not been deployed to any mainnet or L2 chains yet due to gas fee constraints but feel free to deploy it and open a PR in this repo.
+The ERC-20 Token Factory backend built on smart contracts with Solidity can be deployed on any EVM-compatible blockchain. The sample uses the existing Sepolia deployment. Holesky has been retired.
 
 The ERC-20 Token Factory is built with two smart contracts:
 
@@ -139,7 +139,6 @@ The ERC-20 Token Factory is built with two smart contracts:
 ### Supported Chains & Addresses
 
 - **Sepolia**: 0x28D99a0A1B430B3669B8A2799dCDd7d332ceDb1C
-- **Holesky**: 0x5fCCa8dCeD28B13f2924CB78B934Ab0AF445542A
 
 ### Deploy the Factory to another EVM blockchain
 
@@ -164,7 +163,7 @@ forge create --rpc-url QUICKNODE_HTTP_URL \
 src/Factory.sol:TokenFactory
 ```
 
-5. Edit the `src/context/web3modal.tsx` file and add a new chain object with its chain ID (find a list [here](https://chainlist.org/)), name, native gas token currency, explorer URL, and RPC URL (e.g., Quicknode):
+5. Edit the `context/web3modal.tsx` file and add a new chain object with its chain ID (find a list [here](https://chainlist.org/)), name, native gas token currency, explorer URL, and RPC URL (e.g., Quicknode):
 
 ```javascript
 export const mainnet = {

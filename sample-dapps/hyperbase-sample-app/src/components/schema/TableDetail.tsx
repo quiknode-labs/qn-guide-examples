@@ -22,57 +22,57 @@ export default function TableDetail({ table }: TableDetailProps) {
     <div>
       <div className="flex items-start justify-between mb-4">
         <div>
-          <h2 className="text-xl font-semibold font-mono">{table.name}</h2>
+          <h2 className="text-[22px] font-mono break-all">{table.name}</h2>
           {table.description && (
-            <p className="text-sm text-foreground-medium mt-1">{table.description}</p>
+            <p className="text-sm text-muted-foreground mt-1">{table.description}</p>
           )}
         </div>
         <Link
           href={`/question/new?table=${table.name}`}
-          className="btn-secondary text-xs"
+          className="qn-btn qn-btn--secondary qn-btn--size-sm"
         >
           Explore
         </Link>
       </div>
 
-      <div className="flex gap-4 mb-4">
+      <div className="flex flex-wrap gap-4 mb-4">
         {table.row_count !== undefined && (
           <div className="text-sm">
-            <span className="text-foreground-light">Rows: </span>
+            <span className="text-muted-foreground">Rows: </span>
             <span className="font-mono">{table.row_count.toLocaleString()}</span>
           </div>
         )}
         {table.sorting_key && (
           <div className="text-sm">
-            <span className="text-foreground-light">Sort key: </span>
+            <span className="text-muted-foreground">Sort key: </span>
             <span className="font-mono text-xs">{table.sorting_key}</span>
           </div>
         )}
         {table.partition_key && (
           <div className="text-sm">
-            <span className="text-foreground-light">Partition: </span>
+            <span className="text-muted-foreground">Partition: </span>
             <span className="font-mono text-xs">{table.partition_key}</span>
           </div>
         )}
       </div>
 
-      <div className="step-card">
-        <table className="w-full">
+      <div className="overflow-x-auto">
+        <table className="qn-table qn-table--dense">
           <thead>
-            <tr className="border-b border-border">
-              <th className="th-mono text-left">Column</th>
-              <th className="th-mono text-left">Type</th>
-              <th className="th-mono text-left">Nullable</th>
+            <tr>
+              <th>Column</th>
+              <th>Type</th>
+              <th>Nullable</th>
             </tr>
           </thead>
           <tbody>
             {table.columns.map((col) => (
-              <tr key={col.name} className="border-b border-border last:border-0">
-                <td className="px-4 py-2.5 font-mono text-sm">{col.name}</td>
-                <td className="px-4 py-2.5">
+              <tr key={col.name}>
+                <td className="qn-mono">{col.name}</td>
+                <td>
                   <Badge color={columnTypeColor(col.type)}>{col.type}</Badge>
                 </td>
-                <td className="px-4 py-2.5">
+                <td>
                   {col.is_nullable && <Badge color="yellow">nullable</Badge>}
                 </td>
               </tr>
