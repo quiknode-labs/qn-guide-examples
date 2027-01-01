@@ -32,6 +32,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onSubmit, isLoading }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || startDate > endDate) return;
     onSubmit(address, startDate, endDate, timezone);
   };
 
@@ -113,6 +114,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onSubmit, isLoading }) => {
               type="date"
               id="endDate"
               name="endDate"
+              min={startDate}
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="qn-input qn-input--sm"
@@ -153,7 +155,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onSubmit, isLoading }) => {
           </div>
           <button
             type="submit"
-            disabled={!isValidAddress}
+            disabled={!isValidAddress || isLoading}
             className="qn-btn qn-btn--default qn-btn--size-sm min-w-[148px]"
           >
             {isLoading ? "Generating…" : "Generate report"}
