@@ -35,7 +35,6 @@ export default function App() {
               description="Retired example of gas estimates and swap routes on Base. Quicknode no longer offers the Base DeFi Power Bundle required for swaps."
               chain={{ name: "Base", network: "Mainnet", color: "#0052ff" }}
               products={["Core RPC", "OpenOcean v4 Swap API", "Gas Estimation API"]}
-              guideUrl="https://www.quicknode.com/guides/add-ons/base-dex-aggregator-app"
               sourceUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/base-dex-aggregator"
             >
               <div className="grid gap-8">
