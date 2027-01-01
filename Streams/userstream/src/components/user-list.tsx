@@ -110,7 +110,7 @@ export function UserList({
                         <Input
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          
+
                           autoFocus
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') saveEdit(user.id);
@@ -190,7 +190,7 @@ export function UserList({
                           ) : (
                             <Trash2 className="h-4 w-4" />
                           )}
-                          
+
                         </Button>
                       </>
                     )}

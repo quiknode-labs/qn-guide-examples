@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Jupiter Ultra swap · Quicknode sample app",
-  description: "Swap Solana tokens with the Jupiter Ultra API: quote, sign once in your wallet, and track the swap to confirmation.",
+  description: "This demo uses the legacy Jupiter Ultra API to quote and sign a Solana swap. Use Jupiter Swap V2 for new integrations.",
 };
 
 // What the app needs to run end to end (see .env.example). Only the names reach the page.
@@ -33,7 +33,7 @@ export default function RootLayout({
           <QnAppShell
             appId="jupiter-ultra-swap"
             name="Jupiter Ultra swap"
-            description="Swap Solana tokens with the Jupiter Ultra API: quote, sign once in your wallet, and track the swap to confirmation."
+            description="This demo uses the legacy Jupiter Ultra API to quote and sign a Solana swap. Use Jupiter Swap V2 for new integrations."
             chain={{ name: "Solana", network: "Mainnet", color: "#9945ff" }}
             products={["Core RPC"]}
             guideUrl="https://www.quicknode.com/guides/solana-development/3rd-party-integrations/jupiter-ultra-swap"

@@ -8,7 +8,7 @@ import { QnThemeScript } from "@/qn-kit/react";
 export const metadata: Metadata = {
   title: "Risk-based staking · Quicknode sample app",
   description:
-    "Stake ETH on Base only after your wallet passes an AML and CFT risk check from the Quicknode Risk Assessment API, enforced onchain with Chainlink Functions.",
+    "Historical example of AML and CFT checks before staking ETH on Base. Chainlink Functions has shut down, so risk checks cannot complete.",
 };
 
 export default function RootLayout({

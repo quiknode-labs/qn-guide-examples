@@ -6,13 +6,13 @@ export const CTASection: React.FC = () => {
   const links = [
     {
       title: "Quicknode guide",
-      description: "Complete guide to implementing Flashblocks",
+      description: "How the original comparison worked",
       url: QUICKNODE_LINKS.GUIDE,
       icon: BookOpen,
     },
     {
-      title: "Flashblocks docs",
-      description: "Technical documentation and API reference",
+      title: "Denim migration guide",
+      description: "Read canonical state on Base",
       url: QUICKNODE_LINKS.DOCS,
       icon: ExternalLink,
     },
@@ -33,7 +33,7 @@ export const CTASection: React.FC = () => {
   return (
     <section className="qn-section">
       <div className="qn-section__head">
-        <h2 className="qn-section__title">Implement Flashblocks in your dapp</h2>
+        <h2 className="qn-section__title">Historical resources and migration</h2>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {links.map((link) => {

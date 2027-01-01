@@ -32,43 +32,31 @@ const metadata = {
 }
 
 // 4. Create Ethers config
-const ethersConfig = defaultConfig({
-  /*Required*/
-  metadata,
-  /*Optional*/
-  enableEIP6963: true, // true by default
-  enableInjected: true, // true by default
-  enableCoinbase: true, // true by default
-})
+// Next can evaluate this module even when the layout shows the setup notice.
+const chains = [sepolia, mainnet].filter(chain => chain.rpcUrl && !chain.rpcUrl.includes('RPC_URL'));
+if (chains.length && /^[a-f0-9]{32}$/i.test(projectId)) {
+  const ethersConfig = defaultConfig({
+    /*Required*/
+    metadata,
+    /*Optional*/
+    enableEIP6963: true, // true by default
+    enableInjected: true, // true by default
+    enableCoinbase: true, // true by default
+  })
 
-const validateConstants = (chains: any[], projectId: string) => {
-  const invalidChains = chains.filter(chain => !chain.rpcUrl || chain.rpcUrl.includes('RPC_URL'));
-  if (invalidChains.length > 0) {
-    throw new Error(`Update context/web3modal.tsx. Missing RPC URLs for the following chains: ${invalidChains.map(chain => chain.name).join(', ')}.`);
-  }
-  if (!projectId || !projectId.match(/^[a-f0-9]{32}$/i)) {
-    throw new Error(`Update context/web3modal.tsx. Invalid or missing projectId: '${projectId}'. It should be a 32-character hexadecimal string.`);
-  }
+  // 5. Create a Web3Modal instance
+  const modal = createWeb3Modal({
+    ethersConfig,
+    chains,
+    projectId,
+    enableAnalytics: true, // Optional - defaults to your Cloud configuration
+    enableOnramp: true, // Optional - false as default
+    // Quicknode sample app look: kit tokens, following the page's light/dark theme
+    themeMode: qnWeb3ModalThemeMode(),
+    themeVariables: qnWeb3ModalThemeVariables
+  })
+  syncWeb3ModalTheme(modal)
 }
-
-const chains = [sepolia, mainnet].filter(chain => chain.rpcUrl);
-if (chains.length === 0) {
-  throw new Error("Configure a browser-facing RPC URL for at least one chain in .env.local.");
-}
-validateConstants(chains, projectId);
-
-// 5. Create a Web3Modal instance
-const modal = createWeb3Modal({
-  ethersConfig,
-  chains,
-  projectId,
-  enableAnalytics: true, // Optional - defaults to your Cloud configuration
-  enableOnramp: true, // Optional - false as default
-  // Quicknode sample app look: kit tokens, following the page's light/dark theme
-  themeMode: qnWeb3ModalThemeMode(),
-  themeVariables: qnWeb3ModalThemeVariables
-})
-syncWeb3ModalTheme(modal)
 
 export function Web3Modal({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

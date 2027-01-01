@@ -24,7 +24,7 @@ function missingEnv(): string[] {
       : network === "testnet"
         ? "TESTNET_RPC_ENDPOINT"
         : "DEVNET_RPC_ENDPOINT";
-  return [rpcVar, "NEXT_PUBLIC_VALIDATOR_ADDRESS", "JUPITER_API_KEY"].filter(
+  return [rpcVar, "NEXT_PUBLIC_VALIDATOR_ADDRESS"].filter(
     (name) => !process.env[name]
   );
 }
@@ -35,8 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const missing = missingEnv();
-  const isMainnet =
-    (process.env.NEXT_PUBLIC_NETWORK_ENV || "devnet").toLowerCase() === "mainnet";
+  const network = (process.env.NEXT_PUBLIC_NETWORK_ENV || "devnet").toLowerCase();
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -51,7 +50,7 @@ export default function RootLayout({
             description="Stake SOL to a validator from your browser wallet, then see your stake accounts."
             chain={{
               name: "Solana",
-              network: isMainnet ? "Mainnet" : "Devnet",
+              network: network === "mainnet" ? "Mainnet" : network === "testnet" ? "Testnet" : network === "devnet" ? "Devnet" : "Unknown network",
               color: "#9945ff"
             }}
             products={["Core RPC"]}
@@ -62,7 +61,7 @@ export default function RootLayout({
               <QnConfigNotice
                 missing={missing}
                 envFile=".env"
-                title="Add your Quicknode Solana endpoint, validator and Jupiter API key to run this app"
+                title="Add your Quicknode Solana endpoint and validator to run this app"
                 docsUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/solana-staking-ui#set-environment-variables"
               />
               <Nav />

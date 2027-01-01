@@ -52,7 +52,7 @@ export const ComparisonPanel: React.FC = () => {
         <div className="flex items-center gap-3 rounded-sm border border-border bg-card p-4">
           <Wallet className="h-4 w-4 text-muted-foreground" aria-hidden />
           <p className="text-[14px] text-muted-foreground">
-            Connect your wallet to unlock full features
+            Archived view. Wallet actions are disabled.
           </p>
         </div>
       )}
@@ -86,7 +86,7 @@ export const ComparisonPanel: React.FC = () => {
           ) : (
             <Button disabled className="flex-1">
               <AlertCircle className="h-4 w-4" aria-hidden />
-              Connect wallet to send test transaction
+              Transactions disabled
             </Button>
           )}
         </div>

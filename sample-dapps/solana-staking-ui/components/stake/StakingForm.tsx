@@ -27,7 +27,7 @@ install();
 export function StakingForm() {
   const [selectedWalletAccount] = useContext(SelectedWalletAccountContext);
   const [balance, setBalance] = useState<number>(0);
-  const [solPrice, setSolPrice] = useState<number>(0);
+  const [solPrice, setSolPrice] = useState<number | null>(null);
   const [stakeAmount, setStakeAmount] = useState<string>("");
   const [formattedStakeAmount, setFormattedStakeAmount] = useState<string>("");
   const [stakeAccounts, setStakeAccounts] = useState<GetStakeAccountResponse[]>(
@@ -79,12 +79,9 @@ export function StakingForm() {
         }
         const priceData = await response.json();
         const price = priceData?.[WRAPPED_SOL_ADDRESS]?.usdPrice;
-        if (price) {
-          setSolPrice(price);
-        } else {
-          console.error("Invalid price data structure:", priceData);
-        }
+        setSolPrice(Number.isFinite(price) && price > 0 ? price : null);
       } catch (error) {
+        setSolPrice(null);
         console.error("Failed to fetch SOL price:", error);
       }
     };
@@ -233,7 +230,7 @@ export function StakingForm() {
                   Please enter a valid number
                 </FormMessage>
                 <span className="qn-field__hint">
-                  ≈ {formatUsdPrice(stakeAmount, solPrice)}
+                  {solPrice === null ? "USD estimate unavailable" : `≈ ${formatUsdPrice(stakeAmount, solPrice)}`}
                 </span>
               </FormField>
             </Form>

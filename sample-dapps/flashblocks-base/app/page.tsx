@@ -5,7 +5,7 @@ import { QUICKNODE_LINKS } from "@/lib/constants"
 
 export default function Home() {
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <QnAlert
         tone="warning"
         title="Historical demo"
@@ -20,7 +20,9 @@ export default function Home() {
       </QnAlert>
 
       {/* Main Comparison */}
-      <ComparisonPanel />
+      <fieldset disabled className="min-w-0 border-0 p-0 m-0">
+        <ComparisonPanel />
+      </fieldset>
 
       {/* Call to Action */}
       <CTASection />

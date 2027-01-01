@@ -12,16 +12,10 @@ import TokenPerformanceTable from "./components/TokenPerformanceTable";
 import {
   QnAlert,
   QnAppShell,
-  QnConfigNotice,
   QnEmptyState,
   QnErrorState,
   QnSkeletonRows,
 } from "./qn-kit/react";
-
-// The endpoint is read in the browser (see services/api.ts), so the setup check happens here too.
-// Only its presence is checked; the value is already part of the client bundle by design.
-const endpoint = import.meta.env.VITE_QUICKNODE_ENDPOINT as string | undefined;
-const missingConfig = !endpoint || endpoint.startsWith("YOUR_") ? ["VITE_QUICKNODE_ENDPOINT"] : [];
 
 // Show the RPC error as the endpoint returned it, so readers can search it.
 function errorDetail(err: unknown): string {
@@ -78,7 +72,7 @@ const App: React.FC = () => {
     <QnAppShell
       appId="ethereum-dex-trade-performance-analyzer"
       name="DEX trade performance analyzer"
-      description="Enter an Ethereum wallet to see its DEX trading profit and loss, win rate and per-token performance."
+      description="Retired example of analyzing Ethereum DEX trades with the discontinued Syve add-on."
       chain={{ name: "Ethereum", network: "Mainnet", color: "#627eea" }}
       products={["Core RPC", "DEX Price Data & Wallet Tracking APIs"]}
       sourceUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/ethereum-dex-trade-performance-analyzer"
@@ -93,12 +87,6 @@ const App: React.FC = () => {
           for current alternatives.
         </p>
       </QnAlert>
-
-      <QnConfigNotice
-        missing={missingConfig}
-        envFile=".env"
-        docsUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/ethereum-dex-trade-performance-analyzer#setting-environment-variables"
-      />
 
       <WalletSearch onSearch={handleSearch} />
 

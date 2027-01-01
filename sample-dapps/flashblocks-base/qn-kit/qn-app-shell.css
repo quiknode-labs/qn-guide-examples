@@ -21,6 +21,7 @@
 .qn-app__bar-in { display: flex; align-items: center; gap: 16px; height: var(--qn-app-header-height); }
 .qn-app__brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--qn-foreground); text-decoration: none; }
 .qn-app__brand svg { display: block; }
+.qn-app__brand .qn-app__qmark { display: none; }
 .qn-app__qmark { width: 22px; height: 19px; }
 .qn-app__wordmark { width: auto; height: 15px; }
 .qn-app__divider { flex: 0 0 auto; width: 1px; height: 16px; background: color-mix(in srgb, var(--qn-foreground) 22%, transparent); }
@@ -166,7 +167,9 @@
   .qn-app__container { width: calc(100% - 32px); }
   /* Header on phones: wordmark, Guide and Source as icons, theme, the one button. The app name is in the intro. */
   .qn-app__bar-in { gap: 12px; }
-  .qn-app__divider, .qn-app__name, .qn-app__bar .qn-network, .qn-app__navlink span { display: none; }
+  .qn-app__divider, .qn-app__name, .qn-app__bar .qn-network { display: none; }
+  /* Keep the icon links named for screen readers. */
+  .qn-app__navlink span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .qn-app__nav { gap: 12px; }
   .qn-app__intro { padding-top: 28px; }
   .qn-grid, .qn-grid--3, .qn-grid--4 { --qn-cols: 1; }
@@ -178,6 +181,16 @@
   .qn-alert__body { flex-basis: calc(100% - 32px); }
   .qn-alert__action { margin-left: 32px; align-self: flex-start; }
   .qn-statbar > .qn-stat + .qn-stat { border-left: 0; }
+}
+
+@media (max-width: 420px) {
+  .qn-app__bar-in { gap: 6px; }
+  .qn-app__brand:has(.qn-app__qmark) .qn-app__wordmark { display: none; }
+  .qn-app__brand .qn-app__qmark { display: block; }
+  .qn-app__nav { gap: 0; }
+  .qn-app__navlink { justify-content: center; width: 30px; height: 32px; }
+  .qn-app__actions { gap: 4px; }
+  .qn-app__actions > .qn-btn { padding-inline: 8px; }
 }
 
 /* An inline input sized by its content or a width utility (qn-input is full width by default). */

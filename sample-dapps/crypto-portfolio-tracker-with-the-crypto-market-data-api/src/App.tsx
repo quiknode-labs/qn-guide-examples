@@ -19,7 +19,6 @@ import {
 import {
   QnAlert,
   QnAppShell,
-  QnConfigNotice,
   QnEmptyState,
   QnSkeletonRows,
 } from "./qn-kit/react";
@@ -94,7 +93,7 @@ const App: React.FC = () => {
     <QnAppShell
       appId="crypto-portfolio-tracker-with-the-crypto-market-data-api"
       name="Crypto portfolio tracker"
-      description="Add your crypto holdings to see what they are worth today and how their value changed over time."
+      description="Retired example of tracking crypto holdings and historical prices with the discontinued Crypto Market Data API."
       products={["Crypto Market Data API"]}
       sourceUrl="https://github.com/quiknode-labs/qn-guide-examples/tree/main/sample-dapps/crypto-portfolio-tracker-with-the-crypto-market-data-api"
     >
@@ -108,14 +107,6 @@ const App: React.FC = () => {
             .
           </p>
         </QnAlert>
-
-        {endpointMissing ? (
-          <QnConfigNotice
-            missing={["VITE_QUICKNODE_ENDPOINT"]}
-            envFile=".env"
-            title="Add your Quicknode endpoint to run this app"
-          />
-        ) : null}
 
         {assetsLoaded && assets.cryptos.length === 0 && !endpointMissing ? (
           <QnEmptyState

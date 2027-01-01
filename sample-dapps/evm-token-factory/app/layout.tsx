@@ -10,7 +10,7 @@ export const metadata = {
   description: 'Create your own ERC-20 token from a factory contract on Sepolia, in one transaction.'
 }
 
-// What context/web3modal.tsx needs before it can start (it throws without them).
+// What context/web3modal.tsx needs before it can start.
 // Only the variable names reach the page, never the values.
 const RPC_ENV = ['NEXT_PUBLIC_SEPOLIA_RPC_URL', 'NEXT_PUBLIC_MAINNET_RPC_URL'];
 

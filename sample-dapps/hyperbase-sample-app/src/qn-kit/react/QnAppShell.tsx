@@ -67,6 +67,7 @@ export function QnAppShell({
         <div className="qn-app__container qn-app__bar-in">
           <a className="qn-app__brand" href="https://www.quicknode.com/" aria-label="Quicknode home">
             <QnWordmark />
+            <QnQMark className="qn-app__qmark" />
           </a>
           <span className="qn-app__divider" aria-hidden="true" />
           <p className="qn-app__name">
